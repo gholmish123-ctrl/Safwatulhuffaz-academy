@@ -707,6 +707,14 @@
             border-color: rgba(229,184,92,.45) !important;
         }
 </style>
+
+    <!-- [Safwat CursorFix] شكل الماوس يبقى إيد (pointer) على كل حاجة بتتداس -->
+    <style>
+        button, a, [onclick], select, summary,
+        input[type="submit"], input[type="button"], input[type="checkbox"], input[type="radio"], input[type="file"],
+        label[for] { cursor: pointer; }
+        button:disabled, a[disabled], [onclick][disabled] { cursor: not-allowed; }
+    </style>
 </head>
 <body class="bg-slate-50/70 flex flex-col h-screen overflow-hidden text-slate-800">
 
