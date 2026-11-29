@@ -1414,7 +1414,13 @@
                         </div>
                     </div>
 
-                    <!-- [Safwat PrivateSlots] فورم المواعيد الخاصة — طلاب خارج الأكاديمية (حجز وقت فقط) -->
+                                        <!-- [Safwat PrivateSlots Fix] تثبيت ألوان حقول الفورم في الوضعين النهاري والليلي -->
+                    <style>
+                        #ps-label, #ps-day, #ps-h, #ps-m, #ps-ampm, #ps-dur { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; }
+                        #ps-label::placeholder { color: #94a3b8 !important; }
+                        #ps-day option, #ps-h option, #ps-m option, #ps-ampm option, #ps-dur option { background-color: #0f172a; color: #f1f5f9; }
+                    </style>
+<!-- [Safwat PrivateSlots] فورم المواعيد الخاصة — طلاب خارج الأكاديمية (حجز وقت فقط) -->
                     <div class="bg-slate-800/80 border border-dashed border-rose-500/40 rounded-2xl p-4 mb-4 relative z-10">
                         <div class="flex flex-wrap items-center gap-2 mb-3">
                             <span class="font-black text-rose-300 text-sm" data-ar="🔒 موعد خاص (اكتب اسم الطالب)" data-en="🔒 Private Slot (type the student name)">🔒 موعد خاص (اكتب اسم الطالب)</span>
@@ -4999,11 +5005,39 @@ if (lessonNumInput) {
             } catch(e) { showToast('❌ ' + e.message, 'error'); }
         };
 
+        // [Safwat PrivateSlots Fix] الحذف بيمسح كل خلايا الموعد (المدة بتتخزن خلايا 30 دقيقة متتالية بنفس الاسم)
         window.deletePrivateSlot = async function(d, h, label) {
             const isAr = (currentLang === 'ar');
             if(!confirm(isAr ? `حذف الموعد الخاص "${label}" من الشبكة؟` : `Delete private slot "${label}" from the grid?`)) return;
-            await supabaseClient.from('teacher_slots').delete().match({ teacher_id: currentTeacherId, day_index: d, hour_index: h, status: 'private' });
-            renderBookingGrid();
+            try {
+                const { data: privRows, error: loadErr } = await supabaseClient.from('teacher_slots')
+                    .select('day_index, hour_index, notes')
+                    .eq('teacher_id', currentTeacherId).eq('status', 'private');
+                if (loadErr) throw loadErr;
+                const norm = v => (v === null || v === undefined) ? '' : String(v);
+                const target = norm(label);
+                const cells = new Set();
+                (privRows || []).forEach(r => { if (norm(r.notes) === target) cells.add(r.day_index + '_' + r.hour_index); });
+                const nextCell = (dd, hh) => hh < 47 ? [dd, hh + 1] : [(dd + 1) % 7, 0];
+                const prevCell = (dd, hh) => hh > 0 ? [dd, hh - 1] : [(dd + 6) % 7, 47];
+                const run = [];
+                if (cells.has(d + '_' + h)) {
+                    let cd = d, ch = h;
+                    while (cells.has(cd + '_' + ch) && run.length < 336) { run.push([cd, ch]); [cd, ch] = nextCell(cd, ch); }
+                    [cd, ch] = prevCell(d, h);
+                    while (cells.has(cd + '_' + ch) && run.length < 336) { run.push([cd, ch]); [cd, ch] = prevCell(cd, ch); }
+                } else {
+                    run.push([d, h]);
+                }
+                const results = await Promise.all(run.map(([dd, hh]) =>
+                    supabaseClient.from('teacher_slots').delete()
+                        .match({ teacher_id: currentTeacherId, day_index: dd, hour_index: hh, status: 'private' })
+                ));
+                const delErr = results.find(r => r.error);
+                if (delErr) throw delErr.error;
+                showToast(isAr ? '🗑️ اتحذف الموعد الخاص بالكامل' : '🗑️ Private slot fully deleted', 'success');
+                renderBookingGrid();
+            } catch(e) { showToast('❌ ' + e.message, 'error'); }
         };
 
         window.renderBookingGrid = async function() {
