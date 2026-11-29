@@ -712,7 +712,8 @@
     <style>
         button, a, [onclick], select, summary,
         input[type="submit"], input[type="button"], input[type="checkbox"], input[type="radio"], input[type="file"],
-        label[for] { cursor: pointer; }
+        label[for], [role="button"], .sg-head { cursor: pointer; }
+        .sg-head, [role="button"] { user-select: none; }
         button:disabled, a[disabled], [onclick][disabled] { cursor: not-allowed; }
     </style>
 </head>
