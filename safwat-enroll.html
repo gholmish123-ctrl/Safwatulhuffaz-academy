@@ -4,12 +4,29 @@
     <link rel="icon" type="image/png" href="logo.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f6efe1">
+    <meta name="description" content="سجّل الآن في أكاديمية صفوة الحفاظ لتعليم وتحفيظ القرآن الكريم والتجويد والإجازة بالسند أونلاين مع نخبة من المعلمين والمعلمات.">
+
+    <!-- Open Graph / WhatsApp & Facebook Preview -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="أكاديمية صفوة الحفاظ">
+    <meta property="og:title" content="طلب الالتحاق | أكاديمية صفوة الحفاظ الملكية">
+    <meta property="og:description" content="املأ استمارة الالتحاق في دقائق لحجز حصص تحفيظ القرآن الكريم والتجويد والإجازة بالسند أونلاين.">
+    <meta property="og:image" content="logo.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="طلب الالتحاق | أكاديمية صفوة الحفاظ">
+    <meta name="twitter:description" content="استمارة التسجيل الرسمية في أكاديمية صفوة الحفاظ لتعليم وتحفيظ القرآن الكريم أونلاين.">
+    <meta name="twitter:image" content="logo.png">
+
     <title>طلب الالتحاق | أكاديمية صفوة الحفاظ</title>
 
     <!-- Tailwind CSS v4 -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <!-- Supabase JS v2 -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Google libphonenumber-js (Full Global Metadata for 240+ countries & mobile type detection) -->
+    <script src="https://cdn.jsdelivr.net/npm/libphonenumber-js@1/bundle/libphonenumber-max.js"></script>
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,13 +35,15 @@
     <style>
         :root {
             --cream-bg: #f6efe1;
-            --card-bg: rgba(255, 253, 248, 0.97);
+            --card-bg: rgba(255, 253, 248, 0.96);
             --gold-main: #c99b3f;
-            --gold-deep: #8a6a1f;
-            --navy-ink: #1e2a52;
-            --emerald-ink: #0e6b57;
+            --gold-bright: #e5c158;
+            --gold-deep: #856318;
+            --navy-ink: #1b284f;
+            --navy-soft: #2b3f77;
+            --emerald-ink: #0d6955;
             --input-bg: #ffffff;
-            --input-border: rgba(184, 134, 11, 0.38);
+            --input-border: rgba(184, 134, 11, 0.36);
             --input-text: #0f172a;
             --input-placeholder: #94a3b8;
         }
@@ -32,11 +51,12 @@
         body {
             font-family: 'Tajawal', sans-serif;
             min-height: 100vh;
+            min-height: 100dvh;
             color: var(--navy-ink);
             background:
-                radial-gradient(125% 95% at 50% 45%, transparent 55%, rgba(150, 110, 25, 0.11) 100%),
-                radial-gradient(1100px 650px at 85% -10%, rgba(201, 155, 63, 0.2), transparent 60%),
-                radial-gradient(850px 550px at -10% 110%, rgba(14, 107, 87, 0.12), transparent 55%),
+                radial-gradient(125% 95% at 50% 42%, transparent 52%, rgba(145, 104, 22, 0.13) 100%),
+                radial-gradient(1100px 650px at 85% -10%, rgba(201, 155, 63, 0.22), transparent 60%),
+                radial-gradient(850px 550px at -10% 110%, rgba(13, 105, 85, 0.14), transparent 55%),
                 url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='96'%20height='96'%20viewBox='0%200%2096%2096'%3E%3Cg%20fill='none'%20stroke='%23a8842c'%20stroke-opacity='.09'%3E%3Crect%20x='25'%20y='25'%20width='46'%20height='46'/%3E%3Crect%20x='25'%20y='25'%20width='46'%20height='46'%20transform='rotate(45%2048%2048)'/%3E%3C/g%3E%3Ccircle%20cx='0'%20cy='0'%20r='3'%20fill='%23a8842c'%20fill-opacity='.07'/%3E%3Ccircle%20cx='96'%20cy='0'%20r='3'%20fill='%23a8842c'%20fill-opacity='.07'/%3E%3Ccircle%20cx='0'%20cy='96'%20r='3'%20fill='%23a8842c'%20fill-opacity='.07'/%3E%3Ccircle%20cx='96'%20cy='96'%20r='3'%20fill='%23a8842c'%20fill-opacity='.07'/%3E%3C/svg%3E"),
                 var(--cream-bg);
             background-size: auto, auto, auto, 96px 96px, auto;
@@ -47,17 +67,17 @@
         body::after {
             content: '';
             position: fixed;
-            width: 320px;
-            height: 320px;
+            width: 340px;
+            height: 340px;
             z-index: -1;
             pointer-events: none;
-            background: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20200%20200'%3E%3Cg%20fill='none'%20stroke='%23b8860b'%3E%3Ccircle%20cx='100'%20cy='100'%20r='96'%20stroke-opacity='.14'/%3E%3Ccircle%20cx='100'%20cy='100'%20r='80'%20stroke-opacity='.08'/%3E%3Cg%20stroke-opacity='.12'%3E%3Crect%20x='54'%20y='54'%20width='92'%20height='92'/%3E%3Crect%20x='54'%20y='54'%20width='92'%20height='92'%20transform='rotate(45%20100%20100)'/%3E%3C/g%3E%3Ccircle%20cx='100'%20cy='100'%20r='30'%20stroke-opacity='.15'/%3E%3Cpath%20d='M100%2086l4.5%209.5%209.5%204.5-9.5%204.5-4.5%209.5-4.5-9.5-9.5-4.5%209.5-4.5z'%20fill='%23b8860b'%20fill-opacity='.18'%20stroke='none'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
-            opacity: 0.35;
+            background: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20200%20200'%3E%3Cg%20fill='none'%20stroke='%23b8860b'%3E%3Ccircle%20cx='100'%20cy='100'%20r='96'%20stroke-opacity='.15'/%3E%3Ccircle%20cx='100'%20cy='100'%20r='80'%20stroke-opacity='.08'/%3E%3Cg%20stroke-opacity='.12'%3E%3Crect%20x='54'%20y='54'%20width='92'%20height='92'/%3E%3Crect%20x='54'%20y='54'%20width='92'%20height='92'%20transform='rotate(45%20100%20100)'/%3E%3C/g%3E%3Ccircle%20cx='100'%20cy='100'%20r='30'%20stroke-opacity='.15'/%3E%3Cpath%20d='M100%2086l4.5%209.5%209.5%204.5-9.5%204.5-4.5%209.5-4.5-9.5-9.5-4.5%209.5-4.5z'%20fill='%23b8860b'%20fill-opacity='.18'%20stroke='none'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+            opacity: 0.36;
         }
-        body::before { top: -115px; left: -115px; }
-        body::after { bottom: -115px; right: -115px; transform: rotate(180deg); }
+        body::before { top: -120px; left: -120px; }
+        body::after { bottom: -120px; right: -120px; transform: rotate(180deg); }
         @media (max-width: 640px) {
-            body::before, body::after { width: 200px; height: 200px; }
+            body::before, body::after { width: 210px; height: 210px; }
             body::before { top: -75px; left: -75px; }
             body::after { bottom: -75px; right: -75px; }
         }
@@ -67,43 +87,107 @@
         html[lang="ar"] #t-brand {
             font-family: 'Aref Ruqaa', 'Amiri', serif;
             font-size: 2.35rem;
-            line-height: 1.5;
+            line-height: 1.48;
         }
         @media (min-width: 640px) {
-            html[lang="ar"] #t-brand { font-size: 2.85rem; }
+            html[lang="ar"] #t-brand { font-size: 2.9rem; }
+        }
+
+        /* ميدالية الشعار الملكية ذات الإطار المزدوج والهالة الذهبية */
+        .logo-medallion {
+            position: relative;
+            width: 82px;
+            height: 82px;
+            margin: 0 auto;
+            border-radius: 9999px;
+            padding: 4px;
+            background: linear-gradient(135deg, #f3dc97 0%, #c99b3f 48%, #856318 100%);
+            box-shadow:
+                0 0 0 4px rgba(255, 253, 248, 0.92),
+                0 0 0 5.5px rgba(201, 155, 63, 0.45),
+                0 14px 32px -8px rgba(154, 111, 24, 0.45);
+        }
+        .logo-medallion img {
+            width: 100%;
+            height: 100%;
+            border-radius: 9999px;
+            object-fit: cover;
+            background: #ffffff;
+            padding: 2px;
+        }
+
+        /* الفاصل الزخرفي الهندسي أسفل الآية */
+        .verse-ornament {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .verse-ornament .line {
+            width: 56px;
+            height: 1.5px;
+            background: linear-gradient(90deg, transparent, rgba(184, 134, 11, 0.65), transparent);
+        }
+        .verse-ornament .diamond {
+            width: 7px;
+            height: 7px;
+            transform: rotate(45deg);
+            background: var(--gold-main);
+            box-shadow: 0 0 0 3px rgba(201, 155, 63, 0.18);
         }
 
         .gold-foil-text {
-            background: linear-gradient(100deg, #7c5a10 0%, #b8860b 25%, #e4c158 50%, #b8860b 75%, #7c5a10 100%);
+            background: linear-gradient(100deg, #74510c 0%, #b8860b 26%, #edd06b 50%, #b8860b 74%, #74510c 100%);
             background-size: 220% auto;
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
-            animation: foilSweep 5s linear infinite;
+            animation: foilSweep 5.5s linear infinite;
         }
         @keyframes foilSweep { to { background-position: 220% center; } }
 
+        /* البطاقة الزجاجية الملكية مع زخارف الأركان الأربعة */
         .glass-card {
+            position: relative;
             background: var(--card-bg);
-            backdrop-filter: blur(18px);
-            border: 1.5px solid rgba(201, 155, 63, 0.5);
-            border-top: 3px solid var(--gold-main);
-            box-shadow: 0 24px 60px -28px rgba(120, 90, 20, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(201, 155, 63, 0.52);
+            border-top: 3.5px solid var(--gold-main);
+            box-shadow:
+                0 28px 65px -26px rgba(112, 82, 16, 0.34),
+                0 4px 18px -6px rgba(27, 40, 79, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.92),
+                inset 0 0 0 5px rgba(201, 155, 63, 0.06);
+            overflow: hidden;
         }
+        .card-filigree {
+            position: absolute;
+            width: 58px;
+            height: 58px;
+            pointer-events: none;
+            opacity: 0.22;
+            color: var(--gold-deep);
+            z-index: 0;
+        }
+        .card-filigree.tl { top: 10px; left: 10px; }
+        .card-filigree.tr { top: 10px; right: 10px; transform: scaleX(-1); }
+        .card-filigree.bl { bottom: 10px; left: 10px; transform: scaleY(-1); }
+        .card-filigree.br { bottom: 10px; right: 10px; transform: scale(-1); }
 
         .royal-chip {
             background: rgba(255, 253, 248, 0.96);
             border: 1.5px solid rgba(201, 155, 63, 0.55);
             backdrop-filter: blur(10px);
             color: #065f46;
-            box-shadow: 0 6px 16px -8px rgba(120, 90, 20, 0.25);
+            box-shadow: 0 6px 16px -8px rgba(120, 90, 20, 0.28);
         }
 
         /* عناوين الحقول */
         #enroll-form label:not(.enroll-chip) {
             color: var(--navy-ink);
             font-size: 0.82rem;
-            margin-bottom: 0.35rem;
+            margin-bottom: 0.38rem;
             line-height: 1.35;
         }
         #enroll-form label:not(.enroll-chip)::before {
@@ -122,13 +206,13 @@
             bottom: 0;
             left: 50%;
             transform: translateX(-50%);
-            width: 120px;
+            width: 130px;
             height: 2px;
             border-radius: 2px;
-            background: linear-gradient(90deg, transparent, #b8860b 30%, #e8cc6d 50%, #b8860b 70%, transparent);
+            background: linear-gradient(90deg, transparent, #b8860b 28%, #edd06b 50%, #b8860b 72%, transparent);
         }
 
-        /* حقول الإدخال الموحدة: خلفية بيضاء صافية + كتابة واضحة جداً + تباين ممتاز */
+        /* حقول الإدخال الموحدة */
         .lux-input {
             background-color: var(--input-bg);
             border: 1.5px solid var(--input-border);
@@ -137,39 +221,47 @@
             font-weight: 700;
             min-height: 46px;
             padding: 0.6rem 0.9rem;
-            box-shadow: 0 2px 6px -2px rgba(30, 42, 82, 0.06), inset 0 1px 2px rgba(15, 23, 42, 0.03);
+            box-shadow: 0 2px 6px -2px rgba(27, 40, 79, 0.06), inset 0 1px 2px rgba(15, 23, 42, 0.03);
             transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
         }
         .lux-input::placeholder {
             color: var(--input-placeholder);
             font-weight: 500;
         }
-        .lux-input:hover {
-            border-color: rgba(184, 134, 11, 0.72);
-        }
+        .lux-input:hover { border-color: rgba(184, 134, 11, 0.72); }
         .lux-input:focus {
             outline: none;
             background-color: #ffffff;
             border-color: var(--gold-main);
             box-shadow: 0 0 0 3.5px rgba(201, 155, 63, 0.22), 0 4px 12px -4px rgba(184, 134, 11, 0.2);
         }
-        select.lux-input {
-            color-scheme: light;
-            padding-inline-end: 2rem;
-        }
-        select.lux-input option {
-            background: #ffffff;
-            color: #0f172a;
-        }
-        select.lux-input:invalid {
-            color: #64748b;
-            font-weight: 600;
-        }
 
-        .lux-input.enroll-invalid {
+        /* توحيد شكل القوائم المنسدلة */
+        select.lux-input {
+            appearance: none;
+            -webkit-appearance: none;
+            color-scheme: light;
+            padding-inline-end: 2.35rem;
+            background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2020%2020'%20fill='none'%3E%3Cpath%20d='M5.5%207.75L10%2012.25L14.5%207.75'%20stroke='%23856318'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-size: 16px 16px;
+            background-position: left 0.85rem center;
+        }
+        html[dir="ltr"] select.lux-input { background-position: right 0.85rem center; }
+        select.lux-input option { background: #ffffff; color: #0f172a; }
+        select.lux-input.is-empty,
+        select.lux-input:invalid { color: #64748b; font-weight: 600; }
+
+        .lux-input.enroll-invalid,
+        .phone-capsule.enroll-invalid,
+        .seg-group.enroll-invalid {
             border-color: #e11d48 !important;
             background-color: #fff5f6 !important;
             box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.14) !important;
+        }
+        .phone-capsule.enroll-valid {
+            border-color: #10b981 !important;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14) !important;
         }
         .enroll-field-err {
             color: #be123c;
@@ -179,48 +271,255 @@
             line-height: 1.5;
         }
 
-        /* شارة كود الدولة المتناسقة مع الحقول الفاتحة */
-        #f-phone-code {
-            background: linear-gradient(135deg, #fbf4e2 0%, #f3e4bd 100%);
-            color: #6b4e0d;
-            border: 1.5px solid var(--input-border);
-            min-width: 62px;
+        /* شارة المرحلة العمرية داخل حقل السن */
+        .age-wrap { position: relative; }
+        .age-stage-badge {
+            position: absolute;
+            top: 50%;
+            inset-inline-end: 8px;
+            transform: translateY(-50%);
+            padding: 3px 9px;
+            border-radius: 9999px;
+            font-size: 10.5px;
+            font-weight: 900;
+            pointer-events: none;
+            white-space: nowrap;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+        .age-stage-badge.is-kids { background: #ecfdf5; color: #047857; border: 1px solid rgba(16, 185, 129, 0.35); }
+        .age-stage-badge.is-youth { background: #fef9e7; color: #856318; border: 1px solid rgba(201, 155, 63, 0.45); }
+        .age-stage-badge.is-adult { background: #eef2ff; color: #1b284f; border: 1px solid rgba(27, 40, 79, 0.25); }
+
+        /* كبسولة الهاتف الموحدة (كود الدولة + رقم الواتساب كقطعة واحدة) */
+        .phone-capsule {
+            display: flex;
+            align-items: stretch;
             min-height: 46px;
-            padding-inline: 0.6rem;
-            font-size: 0.9rem;
-            transition: opacity 0.2s, border-color 0.2s;
+            background: #ffffff;
+            border: 1.5px solid var(--input-border);
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 2px 6px -2px rgba(27, 40, 79, 0.06), inset 0 1px 2px rgba(15, 23, 42, 0.03);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+        .phone-capsule:hover { border-color: rgba(184, 134, 11, 0.72); }
+        .phone-capsule:focus-within {
+            border-color: var(--gold-main);
+            box-shadow: 0 0 0 3.5px rgba(201, 155, 63, 0.22), 0 4px 12px -4px rgba(184, 134, 11, 0.2);
+        }
+        #f-phone-code {
+            appearance: none;
+            -webkit-appearance: none;
+            color-scheme: light;
+            background-color: #faf2df;
+            background-image:
+                url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2020%2020'%20fill='none'%3E%3Cpath%20d='M6%208l4%204%204-4'%20stroke='%236b4e0d'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E"),
+                linear-gradient(135deg, #fcf6e8 0%, #f4e6c3 100%);
+            background-repeat: no-repeat, no-repeat;
+            background-size: 13px 13px, 100% 100%;
+            background-position: right 0.45rem center, 0 0;
+            color: #6b4e0d;
+            border: none;
+            border-right: 1.5px solid rgba(184, 134, 11, 0.28);
+            min-width: 98px;
+            max-width: 118px;
+            padding: 0 1.45rem 0 0.6rem;
+            font-size: 0.84rem;
+            font-weight: 900;
+            cursor: pointer;
+            outline: none;
+        }
+        #f-phone-code option { background: #ffffff; color: #0f172a; font-weight: 700; }
+        #f-parent-phone {
+            flex: 1;
+            min-width: 0;
+            border: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            padding: 0.6rem 0.85rem;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--input-text);
+            outline: none;
+        }
+        #f-parent-phone::placeholder { color: var(--input-placeholder); font-weight: 500; }
+
+        .phone-live-status { font-size: 11px; font-weight: 800; margin-top: 4px; line-height: 1.45; }
+        .phone-live-status.is-ok { color: #047857; }
+        .phone-live-status.is-warn { color: #b45309; }
+
+        /* أزرار الاختيار البصرية (One-Tap Segmented Pills) */
+        .seg-group {
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: 1fr;
+            gap: 6px;
+            min-height: 46px;
+            padding: 4px;
+            background: #faf5ea;
+            border: 1.5px solid var(--input-border);
+            border-radius: 1rem;
+            box-shadow: inset 0 1px 2px rgba(27, 40, 79, 0.04);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .seg-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            border-radius: 0.72rem;
+            padding: 6px 8px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--navy-ink);
+            background: transparent;
+            border: 1.5px solid transparent;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+        .seg-btn:hover { background: rgba(255, 255, 255, 0.8); border-color: rgba(201, 155, 63, 0.35); }
+        .seg-btn.is-selected {
+            background: linear-gradient(135deg, #1b284f 0%, #2a3e78 100%);
+            color: #fef9e7;
+            border-color: var(--gold-main);
+            box-shadow: 0 6px 14px -5px rgba(27, 40, 79, 0.48), 0 0 0 1px rgba(229, 193, 88, 0.28);
         }
 
-        /* شرائح أيام الأسبوع */
+        /* بطاقة مخطط المواعيد الذكي (عدد الحصص + الأيام + أوقات مقترحة) */
+        .schedule-card {
+            background: linear-gradient(180deg, rgba(250, 245, 234, 0.78) 0%, rgba(255, 253, 248, 0.96) 100%);
+            border: 1.5px solid rgba(201, 155, 63, 0.42);
+            border-radius: 1.35rem;
+            padding: 16px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+        .days-limit-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 900;
+            background: rgba(201, 155, 63, 0.15);
+            color: var(--gold-deep);
+            border: 1px solid rgba(201, 155, 63, 0.4);
+            transition: all 0.2s ease;
+        }
+        .days-limit-badge.is-full {
+            background: rgba(16, 185, 129, 0.12);
+            color: #047857;
+            border-color: rgba(16, 185, 129, 0.45);
+        }
+
+        /* شرائح أيام الأسبوع مع حالة القفل */
         #f-days .enroll-chip {
             background: #ffffff;
             border: 1.5px solid rgba(201, 155, 63, 0.45);
             color: var(--navy-ink);
-            padding: 5px 12px;
+            padding: 6px 13px;
             font-size: 12px;
             transition: all 0.2s ease;
+            user-select: none;
         }
-        #f-days .enroll-chip:hover {
+        #f-days .enroll-chip:hover:not(.is-locked) {
             border-color: var(--gold-main);
             background: #fdf9ee;
+            transform: translateY(-1px);
         }
         #f-days .enroll-chip:has(input:checked) {
-            background: var(--navy-ink);
-            border-color: var(--navy-ink);
+            background: linear-gradient(135deg, #1b284f 0%, #2a3e78 100%);
+            border-color: var(--gold-main);
             color: #fef9e7;
-            box-shadow: 0 6px 14px -6px rgba(30, 42, 82, 0.5);
+            box-shadow: 0 6px 14px -6px rgba(27, 40, 79, 0.55);
+        }
+        #f-days .enroll-chip.is-locked {
+            opacity: 0.42;
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            color: #64748b;
+            cursor: not-allowed;
         }
         #f-days input { accent-color: var(--gold-main); }
 
-        /* الأزرار الرئيسية */
+        /* بطاقات اقتراح الوقت لكل يوم مختار */
+        .day-times-panel {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px dashed rgba(201, 155, 63, 0.42);
+            animation: stepFadeIn 0.25s ease-out both;
+        }
+        .day-times-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        @media (min-width: 640px) { .day-times-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (min-width: 1024px) { .day-times-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        .day-time-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #ffffff;
+            border: 1.5px solid rgba(201, 155, 63, 0.36);
+            border-radius: 0.95rem;
+            padding: 7px 10px;
+            box-shadow: 0 2px 6px -3px rgba(27, 40, 79, 0.08);
+        }
+        .day-time-name {
+            font-size: 12px;
+            font-weight: 900;
+            color: var(--navy-ink);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        .day-time-input {
+            border: 1px solid rgba(184, 134, 11, 0.38);
+            background: #faf7ef;
+            color: #0f172a;
+            border-radius: 0.65rem;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: 800;
+            font-family: inherit;
+            outline: none;
+            min-width: 112px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .day-time-input:focus {
+            background: #ffffff;
+            border-color: var(--gold-main);
+            box-shadow: 0 0 0 2.5px rgba(201, 155, 63, 0.22);
+        }
+
+        /* الأزرار الرئيسية مع بريق ذهبي متحرك (Gold Sheen) */
         .btn-royal {
-            background: linear-gradient(120deg, #8a6a1f, #d4af37 48%, #b8912f);
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(120deg, #8a6a1f 0%, #d9b443 48%, #b8912f 100%);
             color: #0f172a;
             letter-spacing: 0.2px;
             transition: transform 0.2s, box-shadow 0.25s, filter 0.25s;
-            box-shadow: 0 14px 32px -12px rgba(184, 134, 11, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            box-shadow: 0 14px 32px -12px rgba(184, 134, 11, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.48);
         }
-        .btn-royal:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+        .btn-royal::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -75%;
+            width: 55%;
+            height: 200%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+            transform: skewX(-24deg);
+            transition: left 0.65s ease;
+            pointer-events: none;
+        }
+        .btn-royal:hover:not(:disabled)::after { left: 135%; }
+        .btn-royal:hover:not(:disabled) { filter: brightness(1.05); transform: translateY(-1px); }
         .btn-royal:disabled { opacity: 0.6; cursor: not-allowed; }
 
         .spin {
@@ -249,37 +548,70 @@
 
         .reveal { opacity: 0; transform: translateY(16px); animation: rise 0.75s cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
         @keyframes rise { to { opacity: 1; transform: none; } }
+        @keyframes stepFadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-        /* شريط التقدم والخطوات */
-        .step-progress { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 auto 20px; }
-        .step-seg { display: flex; align-items: center; gap: 6px; }
+        /* شريط التقدم المطور مع خط يمتلئ تدريجيًا وهالة نبض للخطوة النشطة */
+        .step-progress { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 auto 22px; flex-wrap: wrap; }
+        .step-seg {
+            display: flex; align-items: center; gap: 6px;
+            background: transparent; border: none; padding: 4px 8px; border-radius: 9999px;
+            cursor: default; transition: background-color 0.2s, transform 0.2s;
+        }
+        .step-seg.is-done { cursor: pointer; }
+        .step-seg.is-done:hover { background: rgba(4, 120, 87, 0.08); transform: translateY(-1px); }
         .step-dot {
-            width: 28px; height: 28px; border-radius: 9999px;
+            width: 30px; height: 30px; border-radius: 9999px;
             display: flex; align-items: center; justify-content: center;
             font-size: 12px; font-weight: 900;
             background: #ffffff; border: 1.5px solid rgba(201, 155, 63, 0.6); color: var(--gold-deep);
-            transition: all 0.25s;
+            transition: all 0.3s ease;
         }
         .step-lab { font-size: 11.5px; font-weight: 800; color: var(--gold-deep); white-space: nowrap; }
-        .step-link { flex: 0 0 28px; height: 2px; border-radius: 2px; background: rgba(201, 155, 63, 0.38); }
+        .step-link {
+            position: relative;
+            flex: 0 0 34px;
+            height: 3px;
+            border-radius: 9999px;
+            background: rgba(201, 155, 63, 0.28);
+            overflow: hidden;
+        }
+        .step-link-fill {
+            position: absolute;
+            inset: 0;
+            width: 0%;
+            background: linear-gradient(90deg, #0d6955, #c99b3f);
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .step-link.is-filled .step-link-fill { width: 100%; }
+
         .step-seg.is-active .step-dot {
-            background: linear-gradient(135deg, #1e2a52, #2f437d);
-            border-color: #1e2a52; color: #f6f0e2;
-            box-shadow: 0 6px 14px -5px rgba(30, 42, 82, 0.45);
+            background: linear-gradient(135deg, #1b284f, #2f4584);
+            border-color: var(--gold-main); color: #fef9e7;
+            box-shadow: 0 0 0 4px rgba(201, 155, 63, 0.24), 0 6px 14px -4px rgba(27, 40, 79, 0.5);
+            animation: activeStepPulse 2.4s ease-in-out infinite;
+        }
+        @keyframes activeStepPulse {
+            0%, 100% { box-shadow: 0 0 0 4px rgba(201, 155, 63, 0.22), 0 6px 14px -4px rgba(27, 40, 79, 0.5); }
+            50% { box-shadow: 0 0 0 7px rgba(201, 155, 63, 0.12), 0 6px 16px -4px rgba(27, 40, 79, 0.5); }
         }
         .step-seg.is-active .step-lab { color: var(--navy-ink); }
-        .step-seg.is-done .step-dot { background: rgba(4, 120, 87, 0.12); border-color: #047857; color: #047857; }
-        .step-seg.is-done .step-lab { color: #047857; }
+        .step-seg.is-done .step-dot { background: rgba(13, 105, 85, 0.12); border-color: #0d6955; color: #0d6955; }
+        .step-seg.is-done .step-lab { color: #0d6955; }
 
-        /* شبكة الحقول المتوازنة (1 عمود موبايل، 2 تابلت، 3 ديسكتوب = 3×3 متماثل تماماً) */
+        /* شبكة الحقول المتوازنة */
         #enroll-form.hidden { display: none !important; }
         #enroll-form .step-field,
         #enroll-form .step-3-only { display: none; }
         #enroll-form[data-step="1"] .step-1:not(.hidden),
         #enroll-form[data-step="2"] .step-2:not(.hidden),
-        #enroll-form[data-step="3"] .step-3-only:not(.hidden) { display: block; }
+        #enroll-form[data-step="3"] .step-3-only:not(.hidden) {
+            display: block;
+            animation: stepFadeIn 0.28s ease-out both;
+        }
 
         #enroll-form {
+            position: relative;
+            z-index: 1;
             display: grid;
             grid-template-columns: 1fr;
             gap: 14px 16px;
@@ -289,18 +621,31 @@
         }
         @media (min-width: 1024px) {
             #enroll-form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            #enroll-form .adult-span-2 { grid-column: span 2 / span 2; }
+            #enroll-form .lg-span-2 { grid-column: span 2 / span 2; }
         }
         #enroll-form .span-full { grid-column: 1 / -1; }
         #f-note { min-height: 76px; }
 
-        /* لوحة المراجعة */
-        .review-box { background: #ffffff; border: 1.5px solid rgba(201, 155, 63, 0.45); border-radius: 1.25rem; padding: 16px; }
-        .review-grid { display: grid; grid-template-columns: 1fr; gap: 8px 14px; }
+        .hp-trap {
+            position: absolute; left: -9999px; top: -9999px;
+            width: 1px; height: 1px; opacity: 0; pointer-events: none;
+        }
+
+        /* لوحة المراجعة المقسمة إلى بطاقتين منظمتين */
+        .review-section-card {
+            background: #ffffff;
+            border: 1.5px solid rgba(201, 155, 63, 0.42);
+            border-radius: 1.25rem;
+            padding: 15px;
+            box-shadow: 0 6px 18px -12px rgba(27, 40, 79, 0.14);
+        }
+        .review-grid { display: grid; grid-template-columns: 1fr; gap: 8px 12px; }
         @media (min-width: 640px) { .review-grid { grid-template-columns: 1fr 1fr; } }
         .review-row {
-            display: flex; justify-content: space-between; gap: 10px;
-            font-size: 12px; font-weight: 700; padding: 8px 12px;
-            background: #faf5ea; border: 1px solid rgba(201, 155, 63, 0.22); border-radius: 0.75rem;
+            display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+            font-size: 12px; font-weight: 700; padding: 8px 11px;
+            background: #faf5ea; border: 1px solid rgba(201, 155, 63, 0.22); border-radius: 0.78rem;
         }
         .review-row .k { color: var(--gold-deep); white-space: nowrap; }
         .review-row .v { color: #0f172a; text-align: end; word-break: break-word; }
@@ -308,12 +653,58 @@
 
         /* شارة المسودة وزر الواتساب العائم */
         .draft-pill {
-            display: inline-flex; align-items: center; gap: 8px;
+            display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 8px;
             background: rgba(201, 155, 63, 0.14); border: 1.5px solid rgba(201, 155, 63, 0.5);
             color: var(--gold-deep); border-radius: 9999px; padding: 6px 14px;
             font-size: 11.5px; font-weight: 800; margin: 0 auto 14px;
         }
         .draft-pill.hidden { display: none; }
+        .draft-clear-btn {
+            background: #ffffff; border: 1px solid rgba(184, 134, 11, 0.45);
+            color: #9f1239; border-radius: 9999px; padding: 2px 10px;
+            font-size: 10.5px; font-weight: 900; cursor: pointer; transition: background-color 0.2s;
+        }
+        .draft-clear-btn:hover { background: #fff1f2; }
+
+        .ref-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: #faf5ea; border: 1.5px dashed rgba(184, 134, 11, 0.68);
+            color: var(--navy-ink); border-radius: 9999px;
+            padding: 6px 16px; font-size: 12.5px; font-weight: 900;
+        }
+
+        /* مسار "ماذا يحدث الآن؟" في شاشة النجاح */
+        .next-steps-track {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            max-width: 34rem;
+            margin: 0 auto;
+        }
+        @media (min-width: 640px) { .next-steps-track { grid-template-columns: repeat(3, 1fr); } }
+        .next-step-pill {
+            background: #faf6ec;
+            border: 1px solid rgba(201, 155, 63, 0.35);
+            border-radius: 1rem;
+            padding: 10px 8px;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--navy-ink);
+        }
+        .next-step-pill.is-done {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.45);
+            color: #065f46;
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 80;
+        }
 
         .wa-float-btn {
             position: fixed; bottom: 18px; right: 18px; z-index: 60;
@@ -342,12 +733,16 @@
         .wa-confirm-link:hover { transform: translateY(-1px); filter: brightness(1.06); }
 
         @media (prefers-reduced-motion: reduce) {
-            .star, .gold-foil-text, .reveal, .wa-float-btn::after { animation: none !important; opacity: 1 !important; transform: none !important; }
+            .star, .gold-foil-text, .reveal, .wa-float-btn::after, .step-seg.is-active .step-dot,
+            #enroll-form .step-field, #enroll-form .step-3-only {
+                animation: none !important; opacity: 1 !important; transform: none !important;
+            }
         }
     </style>
 </head>
-<body class="flex items-center justify-center p-4 sm:p-8">
+<body class="flex flex-col items-center p-4 sm:p-8">
     <div id="stars-bg" class="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true"></div>
+    <canvas id="confetti-canvas" class="hidden" aria-hidden="true"></canvas>
 
     <!-- زر واتساب الاستفسار العائم -->
     <a id="safwat-wa-float" href="https://wa.me/201099471391" target="_blank" rel="noopener noreferrer" class="wa-float-btn" aria-label="تواصل واتساب مع الأكاديمية">
@@ -364,58 +759,93 @@
         </select>
     </div>
 
-    <main class="relative z-10 w-full max-w-4xl">
+    <main class="relative z-10 w-full max-w-4xl my-auto pt-8 sm:pt-4 pb-6">
         <!-- شعار وهوية الأكاديمية -->
         <div class="text-center mb-6 reveal">
-            <img src="logo.png" alt="أكاديمية صفوة الحفاظ" class="w-16 h-16 mx-auto rounded-3xl shadow-xl border border-amber-500/45 object-cover bg-white p-0.5" onerror="this.style.display='none'">
-            <h1 class="font-royal text-3xl sm:text-4xl font-extrabold gold-foil-text mt-3" id="t-brand">أكاديمية صفوة الحفاظ</h1>
-            <p class="text-[#8a6a1f] text-xs font-bold mt-1 tracking-widest">ROYAL QUR'AN ACADEMY</p>
-            <p class="font-amiri text-[#0e6b57] text-sm mt-2">﴿ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا ﴾</p>
+            <div class="logo-medallion" id="logo-medallion">
+                <img src="logo.png" alt="أكاديمية صفوة الحفاظ" onerror="this.parentElement.style.display='none'">
+            </div>
+            <h1 class="font-royal text-3xl sm:text-4xl font-extrabold gold-foil-text mt-3.5" id="t-brand">أكاديمية صفوة الحفاظ</h1>
+            <p class="text-[#856318] text-[11px] font-extrabold mt-1 tracking-[0.22em]">ROYAL QUR'AN ACADEMY</p>
+            <p class="font-amiri text-[#0d6955] text-base mt-2">﴿ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا ﴾</p>
+            <div class="verse-ornament" aria-hidden="true">
+                <span class="line"></span>
+                <span class="diamond"></span>
+                <span class="line"></span>
+            </div>
         </div>
 
         <div class="glass-card rounded-[2rem] p-5 sm:p-8 reveal" style="animation-delay:.12s">
-            <h2 class="font-royal text-xl font-bold text-center" id="t-heading">📝 طلب الالتحاق بالأكاديمية</h2>
-            <p class="text-slate-500 text-xs font-bold text-center mt-1.5 mb-5" id="t-sub">املأ البيانات وسيتواصل معك فريق الأكاديمية بعد مراجعة الطلب إن شاء الله</p>
+            <!-- زخارف الأركان الداخلية الأربعة -->
+            <svg class="card-filigree tl" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M4 36V10a6 6 0 0 1 6-6h26M4 22c9 0 18-9 18-18M12 12l7 7M4 14h6v-4"/>
+                <circle cx="14" cy="14" r="2.2" fill="currentColor" stroke="none"/>
+            </svg>
+            <svg class="card-filigree tr" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M4 36V10a6 6 0 0 1 6-6h26M4 22c9 0 18-9 18-18M12 12l7 7M4 14h6v-4"/>
+                <circle cx="14" cy="14" r="2.2" fill="currentColor" stroke="none"/>
+            </svg>
+            <svg class="card-filigree bl" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M4 36V10a6 6 0 0 1 6-6h26M4 22c9 0 18-9 18-18M12 12l7 7M4 14h6v-4"/>
+                <circle cx="14" cy="14" r="2.2" fill="currentColor" stroke="none"/>
+            </svg>
+            <svg class="card-filigree br" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M4 36V10a6 6 0 0 1 6-6h26M4 22c9 0 18-9 18-18M12 12l7 7M4 14h6v-4"/>
+                <circle cx="14" cy="14" r="2.2" fill="currentColor" stroke="none"/>
+            </svg>
+
+            <h2 class="relative z-10 font-royal text-xl font-bold text-center" id="t-heading">📝 طلب الالتحاق بالأكاديمية</h2>
+            <p class="relative z-10 text-slate-500 text-xs font-bold text-center mt-1.5 mb-5" id="t-sub">املأ البيانات وسيتواصل معك فريق الأكاديمية بعد مراجعة الطلب إن شاء الله</p>
 
             <!-- إشعار استعادة المسودة -->
-            <div class="text-center">
+            <div class="relative z-10 text-center">
                 <div id="draft-note" class="draft-pill hidden">
                     <span id="draft-note-text">✨ استعدنا مسودتك المحفوظة تلقائيًا — أكمّل من حيث توقفت</span>
+                    <button type="button" id="btn-clear-draft" class="draft-clear-btn">مسح والبدء من جديد</button>
                 </div>
             </div>
 
-            <!-- شريط التقدم (3 خطوات) -->
-            <div id="step-progress" class="step-progress" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1">
-                <div class="step-seg is-active" data-s="1"><span class="step-dot">1</span><span class="step-lab" id="sp-1">بياناتك</span></div>
-                <div class="step-link"></div>
-                <div class="step-seg" data-s="2"><span class="step-dot">2</span><span class="step-lab" id="sp-2">التفضيلات</span></div>
-                <div class="step-link"></div>
-                <div class="step-seg" data-s="3"><span class="step-dot">3</span><span class="step-lab" id="sp-3">مراجعة وتأكيد</span></div>
+            <!-- شريط التقدم المتدرج -->
+            <div id="step-progress" class="relative z-10 step-progress" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1">
+                <button type="button" class="step-seg is-active" data-s="1"><span class="step-dot">1</span><span class="step-lab" id="sp-1">بياناتك</span></button>
+                <div class="step-link" data-link="1" aria-hidden="true"><span class="step-link-fill"></span></div>
+                <button type="button" class="step-seg" data-s="2"><span class="step-dot">2</span><span class="step-lab" id="sp-2">التفضيلات</span></button>
+                <div class="step-link" data-link="2" aria-hidden="true"><span class="step-link-fill"></span></div>
+                <button type="button" class="step-seg" data-s="3"><span class="step-dot">3</span><span class="step-lab" id="sp-3">مراجعة وتأكيد</span></button>
             </div>
 
             <!-- النموذج الموحد -->
             <form id="enroll-form" data-step="1" novalidate>
+                <!-- حقل Honeypot مخفي لمكافحة البوتات -->
+                <div class="hp-trap" aria-hidden="true">
+                    <label for="f-website">Website</label>
+                    <input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off">
+                </div>
+
                 <!-- ========== الخطوة 1: البيانات الأساسية (9 حقول = 3×3 متوازنة تماماً) ========== -->
                 <div class="step-field step-1">
                     <label for="f-student-name" class="block font-black" id="t-l-name">اسم الطالب الكامل *</label>
-                    <input type="text" id="f-student-name" required maxlength="120" placeholder="مثال: أحمد محمد علي" class="lux-input w-full rounded-2xl">
-                    <p class="enroll-field-err hidden" id="err-name"></p>
+                    <input type="text" id="f-student-name" required maxlength="120" autocomplete="name" placeholder="مثال: أحمد محمد علي" class="lux-input w-full rounded-2xl">
+                    <p class="enroll-field-err hidden" id="err-name" aria-live="polite"></p>
                 </div>
 
                 <div class="step-field step-1">
                     <label for="f-age" class="block font-black" id="t-l-age">السن *</label>
-                    <input type="number" id="f-age" required min="4" max="99" placeholder="10" class="lux-input w-full rounded-2xl text-center">
-                    <p class="enroll-field-err hidden" id="err-age"></p>
+                    <div class="age-wrap">
+                        <input type="text" id="f-age" required inputmode="numeric" maxlength="2" autocomplete="off" placeholder="10" class="lux-input w-full rounded-2xl text-center">
+                        <span id="age-stage-badge" class="age-stage-badge hidden"></span>
+                    </div>
+                    <p class="enroll-field-err hidden" id="err-age" aria-live="polite"></p>
                 </div>
 
                 <div class="step-field step-1">
-                    <label for="f-gender" class="block font-black" id="t-l-gender">الجنس *</label>
-                    <select id="f-gender" required class="lux-input w-full rounded-2xl cursor-pointer">
-                        <option value="" disabled selected id="o-gender-none">اختر...</option>
-                        <option value="male" id="o-gender-1">ذكر</option>
-                        <option value="female" id="o-gender-2">أنثى</option>
-                    </select>
-                    <p class="enroll-field-err hidden" id="err-gender"></p>
+                    <label class="block font-black" id="t-l-gender">الجنس *</label>
+                    <input type="hidden" id="f-gender" value="">
+                    <div class="seg-group" id="seg-gender" data-target="f-gender" data-required="true" role="group">
+                        <button type="button" class="seg-btn" data-value="male" id="o-gender-1">👦 ذكر</button>
+                        <button type="button" class="seg-btn" data-value="female" id="o-gender-2">👧 أنثى</button>
+                    </div>
+                    <p class="enroll-field-err hidden" id="err-gender" aria-live="polite"></p>
                 </div>
 
                 <div class="step-field step-1">
@@ -427,43 +857,44 @@
                         <option value="advanced" id="o-level-3">متقدم (حفظ 5 أجزاء فأكثر)</option>
                         <option value="ijazah" id="o-level-4">طالب إجازة بالسند</option>
                     </select>
-                    <p class="enroll-field-err hidden" id="err-level"></p>
+                    <p class="enroll-field-err hidden" id="err-level" aria-live="polite"></p>
                 </div>
 
                 <div class="step-field step-1">
                     <label for="f-country" class="block font-black" id="t-l-country">الدولة *</label>
-                    <select id="f-country" required class="lux-input w-full rounded-2xl cursor-pointer"></select>
-                    <p class="enroll-field-err hidden" id="err-country"></p>
+                    <select id="f-country" required autocomplete="country-name" class="lux-input w-full rounded-2xl cursor-pointer"></select>
+                    <p class="enroll-field-err hidden" id="err-country" aria-live="polite"></p>
                 </div>
 
                 <div class="step-field step-1">
                     <label for="f-city" class="block font-black" id="t-l-city">المحافظة / المدينة (اختياري)</label>
-                    <input type="text" id="f-city" maxlength="60" placeholder="مثال: الجيزة" class="lux-input w-full rounded-2xl">
+                    <input type="text" id="f-city" maxlength="60" autocomplete="address-level2" placeholder="مثال: الجيزة" class="lux-input w-full rounded-2xl">
                 </div>
 
                 <div class="step-field step-1" id="parent-name-box">
                     <label for="f-parent-name" class="block font-black" id="t-l-parent">اسم ولي الأمر *</label>
-                    <input type="text" id="f-parent-name" required maxlength="120" placeholder="اسم الأب / الأم" class="lux-input w-full rounded-2xl">
-                    <p class="enroll-field-err hidden" id="err-parent"></p>
+                    <input type="text" id="f-parent-name" required maxlength="120" autocomplete="name" placeholder="اسم الأب / الأم" class="lux-input w-full rounded-2xl">
+                    <p class="enroll-field-err hidden" id="err-parent" aria-live="polite"></p>
                 </div>
 
-                <div class="step-field step-1">
+                <div class="step-field step-1" id="phone-field-box">
                     <label for="f-parent-phone" class="block font-black" id="t-l-phone">رقم واتساب ولي الأمر *</label>
-                    <div class="flex items-stretch gap-2" dir="ltr">
-                        <span id="f-phone-code" class="rounded-2xl font-black flex items-center justify-center select-none opacity-60">+</span>
-                        <input type="tel" id="f-parent-phone" required dir="ltr" placeholder="10XXXXXXXX" maxlength="15" class="lux-input w-full rounded-2xl text-left flex-1">
+                    <div id="phone-capsule" class="phone-capsule" dir="ltr">
+                        <select id="f-phone-code" aria-label="كود الدولة"></select>
+                        <input type="tel" id="f-parent-phone" required dir="ltr" inputmode="tel" autocomplete="tel-national" placeholder="10XXXXXXXX" maxlength="25">
                     </div>
+                    <p id="phone-live-status" class="phone-live-status hidden" aria-live="polite"></p>
                     <p id="f-phone-adult-note" class="hidden text-[11px] font-bold text-[#047857] mt-1"></p>
-                    <p class="enroll-field-err hidden" id="err-phone"></p>
+                    <p class="enroll-field-err hidden" id="err-phone" aria-live="polite"></p>
                 </div>
 
                 <div class="step-field step-1">
                     <label for="f-phone2" class="block font-black" id="t-l-phone2">رقم إضافي (اختياري)</label>
-                    <input type="tel" id="f-phone2" dir="ltr" placeholder="+2010XXXXXXXX" maxlength="20" class="lux-input w-full rounded-2xl text-left">
-                    <p class="enroll-field-err hidden" id="err-phone2"></p>
+                    <input type="tel" id="f-phone2" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="+2010XXXXXXXX" maxlength="25" class="lux-input w-full rounded-2xl text-left">
+                    <p class="enroll-field-err hidden" id="err-phone2" aria-live="polite"></p>
                 </div>
 
-                <!-- ========== الخطوة 2: التفضيلات والمسار ========== -->
+                <!-- ========== الخطوة 2: التفضيلات والمسار ومخطط المواعيد الذكي ========== -->
                 <div class="step-field step-2">
                     <label for="f-goal" class="block font-black" id="t-l-goal">الهدف من الالتحاق *</label>
                     <select id="f-goal" required class="lux-input w-full rounded-2xl cursor-pointer">
@@ -474,68 +905,110 @@
                         <option value="revision" id="o-goal-4">مراجعة دورية فقط</option>
                         <option value="ijazah" id="o-goal-5">الحصول على إجازة بالسند</option>
                     </select>
-                    <p class="enroll-field-err hidden" id="err-goal"></p>
+                    <p class="enroll-field-err hidden" id="err-goal" aria-live="polite"></p>
                 </div>
 
-                <div class="step-field step-2">
+                <div class="step-field step-2" id="course-field-box">
                     <label for="f-course" class="block font-black" id="t-l-course">الكورس المطلوب (اختياري)</label>
                     <select id="f-course" class="lux-input w-full rounded-2xl cursor-pointer"></select>
                 </div>
 
-                <div class="step-field step-2">
+                <div class="step-field step-2" id="teacher-field-box">
                     <label for="f-teacher" class="block font-black" id="t-l-teacher">المعلم المفضل (اختياري)</label>
                     <select id="f-teacher" class="lux-input w-full rounded-2xl cursor-pointer"></select>
                 </div>
 
                 <div class="step-field step-2">
-                    <label for="f-time" class="block font-black" id="t-l-time">الوقت المفضل للحصص *</label>
-                    <select id="f-time" required class="lux-input w-full rounded-2xl cursor-pointer">
-                        <option value="" disabled selected id="o-time-none">اختر...</option>
-                        <option value="morning" id="o-time-1">الصباح</option>
-                        <option value="afternoon" id="o-time-2">بعد الظهر</option>
-                        <option value="evening" id="o-time-3">المساء</option>
-                        <option value="after_maghrib" id="o-time-4">بعد صلاة المغرب</option>
-                        <option value="any" id="o-time-5">متاح في أي وقت</option>
-                    </select>
-                    <p class="enroll-field-err hidden" id="err-time"></p>
+                    <label class="block font-black" id="t-l-tgender">تفضيل جنس المعلم (اختياري)</label>
+                    <input type="hidden" id="f-teacher-gender" value="">
+                    <div class="seg-group" id="seg-teacher-gender" data-target="f-teacher-gender" role="group">
+                        <button type="button" class="seg-btn" data-value="male" id="o-tg-1">👨‍🏫 معلم</button>
+                        <button type="button" class="seg-btn" data-value="female" id="o-tg-2">👩‍🏫 معلمة</button>
+                        <button type="button" class="seg-btn" data-value="either" id="o-tg-3">✨ لا يفرق</button>
+                    </div>
                 </div>
 
                 <div class="step-field step-2">
-                    <label for="f-sessions" class="block font-black" id="t-l-sessions">الحصص أسبوعيًا (اختياري)</label>
-                    <select id="f-sessions" class="lux-input w-full rounded-2xl cursor-pointer">
-                        <option value="" disabled selected id="o-sw-none">اختر...</option>
-                        <option value="1">1</option>
-                        <option value="2">2</option>
-                        <option value="3">3</option>
-                        <option value="4">4</option>
-                        <option value="5+" id="o-sw-5">5 أو أكثر</option>
-                    </select>
-                </div>
-
-                <div class="step-field step-2">
-                    <label for="f-stype" class="block font-black" id="t-l-stype">نوع الحصة (اختياري)</label>
-                    <select id="f-stype" class="lux-input w-full rounded-2xl cursor-pointer">
-                        <option value="" disabled selected id="o-st-none">اختر...</option>
-                        <option value="individual" id="o-st-1">فردي</option>
-                        <option value="group" id="o-st-2">مجموعة</option>
-                        <option value="either" id="o-st-3">لا يفرق</option>
-                    </select>
+                    <label class="block font-black" id="t-l-stype">نوع الحصة (اختياري)</label>
+                    <input type="hidden" id="f-stype" value="">
+                    <div class="seg-group" id="seg-stype" data-target="f-stype" role="group">
+                        <button type="button" class="seg-btn" data-value="individual" id="o-st-1">👤 فردي</button>
+                        <button type="button" class="seg-btn" data-value="group" id="o-st-2">👥 مجموعة</button>
+                        <button type="button" class="seg-btn" data-value="either" id="o-st-3">✨ لا يفرق</button>
+                    </div>
                 </div>
 
                 <div class="step-field step-2">
                     <label for="f-exp" class="block font-black" id="t-l-exp">خبرة سابقة؟ (اختياري)</label>
                     <select id="f-exp" class="lux-input w-full rounded-2xl cursor-pointer">
-                        <option value="" disabled selected id="o-exp-none">اختر...</option>
+                        <option value="" id="o-exp-none">اختر...</option>
                         <option value="none" id="o-exp-1">لا، أول مرة</option>
                         <option value="online" id="o-exp-2">نعم، أونلاين</option>
                         <option value="offline" id="o-exp-3">نعم، حضوري</option>
                     </select>
                 </div>
 
+                <!-- بطاقة مخطط المواعيد الذكي: الفترة + عدد الحصص + الأيام المقفولة تلقائياً + الوقت المقترح لكل يوم -->
+                <div class="step-field step-2 span-full schedule-card">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="f-time" class="block font-black" id="t-l-time">الوقت المفضل للحصص *</label>
+                            <select id="f-time" required class="lux-input w-full rounded-2xl cursor-pointer">
+                                <option value="" disabled selected id="o-time-none">اختر...</option>
+                                <option value="morning" id="o-time-1">الصباح</option>
+                                <option value="afternoon" id="o-time-2">بعد الظهر</option>
+                                <option value="evening" id="o-time-3">المساء</option>
+                                <option value="after_maghrib" id="o-time-4">بعد صلاة المغرب</option>
+                                <option value="any" id="o-time-5">متاح في أي وقت</option>
+                            </select>
+                            <p id="tz-hint" class="text-[10.5px] font-bold text-[#856318] mt-1"></p>
+                            <p class="enroll-field-err hidden" id="err-time" aria-live="polite"></p>
+                        </div>
+
+                        <div>
+                            <label class="block font-black" id="t-l-sessions">عدد الحصص أسبوعيًا (اختياري)</label>
+                            <input type="hidden" id="f-sessions" value="">
+                            <div class="seg-group" id="seg-sessions" data-target="f-sessions" role="group">
+                                <button type="button" class="seg-btn" data-value="1">1</button>
+                                <button type="button" class="seg-btn" data-value="2">2</button>
+                                <button type="button" class="seg-btn" data-value="3">3</button>
+                                <button type="button" class="seg-btn" data-value="4">4</button>
+                                <button type="button" class="seg-btn" data-value="5+" id="o-sw-5">5+</button>
+                            </div>
+                            <p id="sessions-hint" class="text-[10.5px] font-bold text-slate-500 mt-1">اختر عدد الأيام ليتم ضبط اختيار أيام الأسبوع تلقائيًا</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <label class="block font-black !mb-0" id="t-l-days">أيام الحصص المفضلة (اختياري)</label>
+                            <span id="days-limit-badge" class="days-limit-badge">اختر الأيام المناسبة</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2" id="f-days">
+                            <label class="enroll-chip flex items-center gap-1.5 rounded-full font-bold cursor-pointer"><input type="checkbox" value="السبت" data-en="Sat" class="w-3.5 h-3.5"><span>السبت</span></label>
+                            <label class="enroll-chip flex items-center gap-1.5 rounded-full font-bold cursor-pointer"><input type="checkbox" value="الأحد" data-en="Sun" class="w-3.5 h-3.5"><span>الأحد</span></label>
+                            <label class="enroll-chip flex items-center gap-1.5 rounded-full font-bold cursor-pointer"><input type="checkbox" value="الاثنين" data-en="Mon" class="w-3.5 h-3.5"><span>الاثنين</span></label>
+                            <label class="enroll-chip flex items-center gap-1.5 rounded-full font-bold cursor-pointer"><input type="checkbox" value="الثلاثاء" data-en="Tue" class="w-3.5 h-3.5"><span>الثلاثاء</span></label>
+                            <label class="enroll-chip flex items-center gap-1.5 rounded-full font-bold cursor-pointer"><input type="checkbox" value="الأربعاء" data-en="Wed" class="w-3.5 h-3.5"><span>الأربعاء</span></label>
+                            <label class="enroll-chip flex items-center gap-1.5 rounded-full font-bold cursor-pointer"><input type="checkbox" value="الخميس" data-en="Thu" class="w-3.5 h-3.5"><span>الخميس</span></label>
+                            <label class="enroll-chip flex items-center gap-1.5 rounded-full font-bold cursor-pointer"><input type="checkbox" value="الجمعة" data-en="Fri" class="w-3.5 h-3.5"><span>الجمعة</span></label>
+                        </div>
+                    </div>
+
+                    <!-- اختيار الوقت المقترح لكل يوم تم تحديده -->
+                    <div id="day-times-panel" class="day-times-panel hidden">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                            <p id="t-day-times-title" class="text-xs font-black text-[#1b284f]">🕒 الوقت المقترح لكل يوم (اختياري)</p>
+                            <button type="button" id="btn-apply-all-times" class="hidden text-[11px] font-black text-[#0d6955] hover:text-[#064e3b] bg-white border border-emerald-600/35 rounded-full px-3 py-1 cursor-pointer transition">✨ تطبيق أول وقت على الكل</button>
+                        </div>
+                        <div id="day-times-grid" class="day-times-grid"></div>
+                    </div>
+                </div>
+
                 <div class="step-field step-2">
                     <label for="f-ref" class="block font-black" id="t-l-ref">كيف تعرفت علينا؟ (اختياري)</label>
                     <select id="f-ref" class="lux-input w-full rounded-2xl cursor-pointer">
-                        <option value="" disabled selected id="o-ref-none">اختر...</option>
+                        <option value="" id="o-ref-none">اختر...</option>
                         <option value="whatsapp" id="o-ref-1">واتساب</option>
                         <option value="facebook" id="o-ref-2">فيسبوك</option>
                         <option value="friend" id="o-ref-3">صديق أو قريب</option>
@@ -543,31 +1016,36 @@
                     </select>
                 </div>
 
-                <div class="step-field step-2 span-full">
-                    <label class="block font-black" id="t-l-days">أيام الحصص المفضلة (اختياري)</label>
-                    <div class="flex flex-wrap gap-2" id="f-days">
-                        <label class="enroll-chip flex items-center gap-1.5 rounded-full font-bold cursor-pointer"><input type="checkbox" value="السبت" data-en="Sat" class="w-3.5 h-3.5"><span>السبت</span></label>
-                        <label class="enroll-chip flex items-center gap-1.5 rounded-full font-bold cursor-pointer"><input type="checkbox" value="الأحد" data-en="Sun" class="w-3.5 h-3.5"><span>الأحد</span></label>
-                        <label class="enroll-chip flex items-center gap-1.5 rounded-full font-bold cursor-pointer"><input type="checkbox" value="الاثنين" data-en="Mon" class="w-3.5 h-3.5"><span>الاثنين</span></label>
-                        <label class="enroll-chip flex items-center gap-1.5 rounded-full font-bold cursor-pointer"><input type="checkbox" value="الثلاثاء" data-en="Tue" class="w-3.5 h-3.5"><span>الثلاثاء</span></label>
-                        <label class="enroll-chip flex items-center gap-1.5 rounded-full font-bold cursor-pointer"><input type="checkbox" value="الأربعاء" data-en="Wed" class="w-3.5 h-3.5"><span>الأربعاء</span></label>
-                        <label class="enroll-chip flex items-center gap-1.5 rounded-full font-bold cursor-pointer"><input type="checkbox" value="الخميس" data-en="Thu" class="w-3.5 h-3.5"><span>الخميس</span></label>
-                        <label class="enroll-chip flex items-center gap-1.5 rounded-full font-bold cursor-pointer"><input type="checkbox" value="الجمعة" data-en="Fri" class="w-3.5 h-3.5"><span>الجمعة</span></label>
+                <div class="step-field step-2 lg-span-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="f-note" class="block font-black" id="t-l-note">ملاحظات إضافية (اختياري)</label>
+                        <span id="note-counter" class="text-[11px] font-bold text-slate-400" dir="ltr">0 / 500</span>
                     </div>
-                </div>
-
-                <div class="step-field step-2 span-full">
-                    <label for="f-note" class="block font-black" id="t-l-note">ملاحظات إضافية (اختياري)</label>
                     <textarea id="f-note" rows="2" maxlength="500" placeholder="أوقات مفضلة، خبرة سابقة، أي تفاصيل تهمنا..." class="lux-input w-full rounded-2xl resize-none"></textarea>
                 </div>
 
-                <!-- ========== الخطوة 3: المراجعة والإرسال ========== -->
-                <div id="review-panel" class="step-3-only span-full review-box">
-                    <h4 id="review-title" class="text-sm font-black text-[#1e2a52] mb-3 text-center">راجع بياناتك قبل الإرسال ✨</h4>
-                    <div id="review-grid" class="review-grid"></div>
+                <!-- ========== الخطوة 3: المراجعة المقسمة إلى بطاقتين والإرسال ========== -->
+                <div id="review-panel" class="step-3-only span-full space-y-3.5">
+                    <h4 id="review-title" class="text-sm font-black text-[#1b284f] text-center">راجع بياناتك قبل الإرسال ✨</h4>
+
+                    <div class="review-section-card">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h5 id="rev-card-1-title" class="text-xs font-black text-[#1b284f]">👤 بيانات الطالب والتواصل</h5>
+                            <button type="button" id="btn-edit-step1" class="text-[11px] font-black text-[#856318] hover:text-[#1b284f] bg-[#faf5ea] border border-amber-500/35 rounded-full px-3 py-1 cursor-pointer transition">✏️ تعديل</button>
+                        </div>
+                        <div id="review-grid-1" class="review-grid"></div>
+                    </div>
+
+                    <div class="review-section-card">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h5 id="rev-card-2-title" class="text-xs font-black text-[#1b284f]">📚 الخطة الدراسية والمواعيد المقترحة</h5>
+                            <button type="button" id="btn-edit-step2" class="text-[11px] font-black text-[#856318] hover:text-[#1b284f] bg-[#faf5ea] border border-amber-500/35 rounded-full px-3 py-1 cursor-pointer transition">✏️ تعديل</button>
+                        </div>
+                        <div id="review-grid-2" class="review-grid"></div>
+                    </div>
                 </div>
 
-                <p id="form-error" role="alert" class="hidden step-3-only span-full text-[#a01c1c] text-xs font-black text-center bg-[#fdeeee] border border-[#e5a3a3] rounded-xl px-3 py-2.5"></p>
+                <p id="form-error" role="alert" aria-live="polite" class="hidden step-3-only span-full text-[#a01c1c] text-xs font-black text-center bg-[#fdeeee] border border-[#e5a3a3] rounded-xl px-3 py-2.5"></p>
 
                 <button type="submit" id="btn-submit" class="step-3-only span-full btn-royal w-full rounded-2xl py-3.5 font-royal font-extrabold text-base cursor-pointer flex items-center justify-center gap-2">
                     <span id="btn-submit-text">🚀 إرسال طلب الالتحاق</span>
@@ -576,44 +1054,67 @@
                 <div class="step-3-only span-full text-center space-y-1.5">
                     <p class="text-[11px] text-slate-500 font-bold" id="t-consent">بإرسالك الطلب أنت توافق على تواصل الأكاديمية معك عبر واتساب</p>
                     <p class="text-[11px] font-black">
-                        <a id="safwat-wa-inq" href="https://wa.me/201099471391" target="_blank" rel="noopener noreferrer" class="text-[#0e6b57] underline underline-offset-4">💬 عندك استفسار قبل الإرسال؟ كلمنا واتساب</a>
+                        <a id="safwat-wa-inq" href="https://wa.me/201099471391" target="_blank" rel="noopener noreferrer" class="text-[#0d6955] underline underline-offset-4">💬 عندك استفسار قبل الإرسال؟ كلمنا واتساب</a>
                     </p>
                 </div>
 
                 <!-- أزرار التنقل بين الخطوات -->
                 <div class="span-full flex items-center justify-between gap-3 pt-2 border-t border-amber-500/20 mt-1">
-                    <button type="button" id="btn-prev" disabled class="bg-white hover:bg-[#f6efe1] border border-[#c99b3f]/60 text-[#8a6a1f] rounded-2xl px-6 py-2.5 text-xs font-black cursor-pointer disabled:opacity-35 disabled:cursor-default transition">
+                    <button type="button" id="btn-prev" disabled class="bg-white hover:bg-[#f6efe1] border border-[#c99b3f]/60 text-[#856318] rounded-2xl px-6 py-2.5 text-xs font-black cursor-pointer disabled:opacity-35 disabled:cursor-default transition">
                         السابق
                     </button>
-                    <span id="step-counter" class="text-xs font-black text-[#8a6a1f]" dir="ltr">1 / 3</span>
+                    <span id="step-counter" class="text-xs font-black text-[#856318]" dir="ltr">1 / 3</span>
                     <button type="button" id="btn-next" class="btn-royal rounded-2xl px-8 py-2.5 text-xs font-black cursor-pointer">
                         التالي
                     </button>
                 </div>
             </form>
 
-            <!-- ========== شاشة النجاح + تأكيد واتساب + تسجيل طالب آخر ========== -->
-            <div id="success-box" class="hidden text-center py-6 space-y-4">
-                <div class="w-18 h-18 mx-auto rounded-full bg-emerald-500/15 border-2 border-emerald-500/50 flex items-center justify-center text-4xl">✅</div>
+            <!-- ========== شاشة النجاح + مسار ماذا يحدث الآن + تأكيد واتساب + تسجيل أخ/أخت ========== -->
+            <div id="success-box" class="relative z-10 hidden text-center py-6 space-y-4">
+                <div class="w-16 h-16 mx-auto rounded-full bg-emerald-500/15 border-2 border-emerald-500/50 flex items-center justify-center text-3xl shadow-md">✅</div>
                 <h3 class="font-royal text-xl font-bold text-[#047857]" id="t-s-title">تم استلام طلبك بنجاح!</h3>
+
+                <div id="dup-notice" class="hidden max-w-md mx-auto bg-amber-50 border border-amber-400/60 text-[#856318] text-xs font-black rounded-xl px-3.5 py-2.5"></div>
+
+                <div>
+                    <span class="ref-badge">
+                        <span id="t-ref-label">رقم الطلب:</span>
+                        <span id="ref-code-val" dir="ltr">#SF-0000</span>
+                    </span>
+                </div>
+
+                <!-- مسار ماذا يحدث الآن؟ -->
+                <div class="next-steps-track" aria-label="خطوات المتابعة">
+                    <div class="next-step-pill is-done" id="ns-1">1. تم استلام طلبك ✓</div>
+                    <div class="next-step-pill" id="ns-2">2. ترشيح المعلم المناسب</div>
+                    <div class="next-step-pill" id="ns-3">3. تحديد الحصة التجريبية عبر واتساب</div>
+                </div>
+
                 <p class="text-slate-600 text-xs font-bold leading-relaxed" id="t-s-body">طلب الالتحاق وصل إدارة الأكاديمية.<br>سيتواصل معك فريقنا على رقم الواتساب في أقرب وقت إن شاء الله.</p>
 
-                <div class="wa-confirm-card max-w-md mx-auto">
+                <div class="wa-confirm-card max-w-md mx-auto space-y-2.5">
                     <a id="wa-confirm-btn" href="https://wa.me/201099471391" target="_blank" rel="noopener noreferrer" class="wa-confirm-link text-sm">
                         📲 تأكيد الطلب على واتساب
                     </a>
-                    <p id="wa-confirm-cap" class="text-slate-600 text-[11px] font-bold leading-relaxed mt-2">
+                    <button type="button" id="btn-copy-summary" class="w-full bg-white hover:bg-[#faf5ea] border border-emerald-600/35 text-[#065f46] font-black text-xs py-2.5 px-4 rounded-xl cursor-pointer transition">
+                        📋 نسخ بيانات الطلب
+                    </button>
+                    <p id="wa-confirm-cap" class="text-slate-600 text-[11px] font-bold leading-relaxed">
                         اضغط الزرار وواتساب هيفتح برسالة جاهزة فيها كل بيانات الطلب — اضغط إرسال ويوصلنا فورًا وهنرد عليك في نفس الشات إن شاء الله
                     </p>
                 </div>
 
-                <div class="pt-2">
-                    <button type="button" onclick="resetFormForAnotherStudent()" id="btn-another-student" class="bg-[#1e2a52] hover:bg-[#2a3b70] text-[#f6f0e2] font-black text-xs px-6 py-3 rounded-2xl cursor-pointer shadow-md transition">
-                        ➕ تسجيل طالب آخر
+                <div class="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+                    <button type="button" id="btn-another-sibling" class="bg-[#1b284f] hover:bg-[#2a3e78] text-[#f6f0e2] font-black text-xs px-5 py-3 rounded-2xl cursor-pointer shadow-md transition">
+                        👨‍👩‍👧‍👦 تسجيل أخ / أخت آخر (بنفس بيانات ولي الأمر)
+                    </button>
+                    <button type="button" id="btn-another-student" class="bg-white hover:bg-[#f6efe1] border border-[#c99b3f]/65 text-[#856318] font-black text-xs px-5 py-3 rounded-2xl cursor-pointer transition">
+                        ➕ تسجيل طلب جديد بالكامل
                     </button>
                 </div>
 
-                <p class="font-amiri text-[#0e6b57] text-sm pt-1">﴿ وَقُل رَّبِّ زِدْنِي عِلْمًا ﴾</p>
+                <p class="font-amiri text-[#0d6955] text-sm pt-1">﴿ وَقُل رَّبِّ زِدْنِي عِلْمًا ﴾</p>
             </div>
         </div>
 
@@ -621,7 +1122,7 @@
     </main>
 
     <!-- ========================================================================================= -->
-    <!-- 🚀 المحرك البرمجي الموحد والنظيف لصفحة الالتحاق 🚀 -->
+    <!-- 🚀 المحرك البرمجي الملكي: تحقق عالمي للأرقام + قفل الأيام + اقتراح الوقت لكل يوم 🚀 -->
     <!-- ========================================================================================= -->
     <script>
     (() => {
@@ -632,90 +1133,143 @@
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         const ACADEMY_WA = "201099471391";
-        const DRAFT_KEY = "safwat_enroll_draft_v2";
+        const DRAFT_KEY = "safwat_enroll_draft_v5";
+        const LAST_SUBMIT_KEY = "safwat_enroll_last_submit_v1";
+        const DUPLICATE_WINDOW_MS = 10 * 60 * 1000;
+
         const DRAFT_FIELDS = [
             "f-student-name", "f-age", "f-gender", "f-level", "f-goal",
-            "f-country", "f-time", "f-city", "f-phone2", "f-ref",
+            "f-country", "f-phone-code", "f-time", "f-city", "f-phone2", "f-ref",
             "f-exp", "f-parent-name", "f-parent-phone", "f-note",
-            "f-sessions", "f-stype", "f-course", "f-teacher"
+            "f-sessions", "f-stype", "f-course", "f-teacher", "f-teacher-gender"
         ];
 
+        const FIELD_ERROR_MAP = {
+            "f-student-name": "err-name",
+            "f-age": "err-age",
+            "f-gender": "err-gender",
+            "f-level": "err-level",
+            "f-country": "err-country",
+            "f-parent-name": "err-parent",
+            "f-parent-phone": "err-phone",
+            "f-phone2": "err-phone2",
+            "f-goal": "err-goal",
+            "f-time": "err-time"
+        };
+
+        const DEFAULT_TIME_BY_PERIOD = {
+            morning: '09:00',
+            afternoon: '14:00',
+            evening: '19:00',
+            after_maghrib: '18:30',
+            any: ''
+        };
+
         const COUNTRIES = [
-            { ar: 'مصر', en: 'Egypt', code: '20', ex: '10XXXXXXXX' },
-            { ar: 'السعودية', en: 'Saudi Arabia', code: '966', ex: '5XXXXXXXX' },
-            { ar: 'الإمارات', en: 'UAE', code: '971', ex: '5XXXXXXXX' },
-            { ar: 'الكويت', en: 'Kuwait', code: '965', ex: '5XXXXXXX' },
-            { ar: 'قطر', en: 'Qatar', code: '974', ex: '3XXXXXXX' },
-            { ar: 'البحرين', en: 'Bahrain', code: '973', ex: '3XXXXXXX' },
-            { ar: 'عُمان', en: 'Oman', code: '968', ex: '9XXXXXXX' },
-            { ar: 'الأردن', en: 'Jordan', code: '962', ex: '7XXXXXXXX' },
-            { ar: 'فلسطين', en: 'Palestine', code: '970', ex: '59XXXXXXX' },
-            { ar: 'العراق', en: 'Iraq', code: '964', ex: '7XXXXXXXXX' },
-            { ar: 'سوريا', en: 'Syria', code: '963', ex: '9XXXXXXXX' },
-            { ar: 'لبنان', en: 'Lebanon', code: '961', ex: '3XXXXXX' },
-            { ar: 'اليمن', en: 'Yemen', code: '967', ex: '7XXXXXXXX' },
-            { ar: 'ليبيا', en: 'Libya', code: '218', ex: '9XXXXXXXX' },
-            { ar: 'السودان', en: 'Sudan', code: '249', ex: '9XXXXXXXX' },
-            { ar: 'الجزائر', en: 'Algeria', code: '213', ex: '5XXXXXXXX' },
-            { ar: 'المغرب', en: 'Morocco', code: '212', ex: '6XXXXXXXX' },
-            { ar: 'تونس', en: 'Tunisia', code: '216', ex: '2XXXXXXX' },
-            { ar: 'موريتانيا', en: 'Mauritania', code: '222', ex: '2XXXXXXX' },
-            { ar: 'الصومال', en: 'Somalia', code: '252', ex: '61XXXXXXX' },
-            { ar: 'جيبوتي', en: 'Djibouti', code: '253', ex: '77XXXXXX' },
-            { ar: 'جزر القمر', en: 'Comoros', code: '269', ex: '3XXXXXX' },
-            { ar: 'تركيا', en: 'Turkey', code: '90', ex: '5XXXXXXXXX' },
-            { ar: 'ألمانيا', en: 'Germany', code: '49', ex: '15XXXXXXXX' },
-            { ar: 'فرنسا', en: 'France', code: '33', ex: '6XXXXXXXX' },
-            { ar: 'بريطانيا', en: 'United Kingdom', code: '44', ex: '7XXXXXXXXX' },
-            { ar: 'هولندا', en: 'Netherlands', code: '31', ex: '6XXXXXXXX' },
-            { ar: 'بلجيكا', en: 'Belgium', code: '32', ex: '4XXXXXXXX' },
-            { ar: 'السويد', en: 'Sweden', code: '46', ex: '7XXXXXXXX' },
-            { ar: 'النرويج', en: 'Norway', code: '47', ex: '4XXXXXXX' },
-            { ar: 'الدنمارك', en: 'Denmark', code: '45', ex: '2XXXXXXX' },
-            { ar: 'فنلندا', en: 'Finland', code: '358', ex: '4XXXXXXXX' },
-            { ar: 'إيطاليا', en: 'Italy', code: '39', ex: '3XXXXXXXXX' },
-            { ar: 'إسبانيا', en: 'Spain', code: '34', ex: '6XXXXXXXX' },
-            { ar: 'البرتغال', en: 'Portugal', code: '351', ex: '9XXXXXXXX' },
-            { ar: 'النمسا', en: 'Austria', code: '43', ex: '6XXXXXXXXX' },
-            { ar: 'سويسرا', en: 'Switzerland', code: '41', ex: '7XXXXXXXX' },
-            { ar: 'إيرلندا', en: 'Ireland', code: '353', ex: '8XXXXXXXX' },
-            { ar: 'اليونان', en: 'Greece', code: '30', ex: '69XXXXXXXX' },
-            { ar: 'بولندا', en: 'Poland', code: '48', ex: '5XXXXXXXX' },
-            { ar: 'أوكرانيا', en: 'Ukraine', code: '380', ex: '50XXXXXXX' },
-            { ar: 'روسيا', en: 'Russia', code: '7', ex: '9XXXXXXXXX' },
-            { ar: 'قبرص', en: 'Cyprus', code: '357', ex: '99XXXXXX' },
-            { ar: 'أمريكا', en: 'United States', code: '1', ex: '202XXXXXXX' },
-            { ar: 'كندا', en: 'Canada', code: '1', ex: '416XXXXXXX' },
-            { ar: 'المكسيك', en: 'Mexico', code: '52', ex: '55XXXXXXXX' },
-            { ar: 'البرازيل', en: 'Brazil', code: '55', ex: '119XXXXXXXX' },
-            { ar: 'الأرجنتين', en: 'Argentina', code: '54', ex: '11XXXXXXXX' },
-            { ar: 'أستراليا', en: 'Australia', code: '61', ex: '4XXXXXXXX' },
-            { ar: 'نيوزيلندا', en: 'New Zealand', code: '64', ex: '21XXXXXXX' },
-            { ar: 'ماليزيا', en: 'Malaysia', code: '60', ex: '12XXXXXXX' },
-            { ar: 'إندونيسيا', en: 'Indonesia', code: '62', ex: '812XXXXXXX' },
-            { ar: 'سنغافورة', en: 'Singapore', code: '65', ex: '8XXXXXXX' },
-            { ar: 'تايلاند', en: 'Thailand', code: '66', ex: '8XXXXXXXX' },
-            { ar: 'الفلبين', en: 'Philippines', code: '63', ex: '9XXXXXXXXX' },
-            { ar: 'الهند', en: 'India', code: '91', ex: '9XXXXXXXXX' },
-            { ar: 'باكستان', en: 'Pakistan', code: '92', ex: '3XXXXXXXXX' },
-            { ar: 'بنجلاديش', en: 'Bangladesh', code: '880', ex: '1XXXXXXXXX' },
-            { ar: 'أفغانستان', en: 'Afghanistan', code: '93', ex: '7XXXXXXXX' },
-            { ar: 'سيريلانكا', en: 'Sri Lanka', code: '94', ex: '7XXXXXXXX' },
-            { ar: 'نيبال', en: 'Nepal', code: '977', ex: '98XXXXXXXX' },
-            { ar: 'الصين', en: 'China', code: '86', ex: '13XXXXXXXXX' },
-            { ar: 'اليابان', en: 'Japan', code: '81', ex: '90XXXXXXXX' },
-            { ar: 'كوريا الجنوبية', en: 'South Korea', code: '82', ex: '10XXXXXXXX' },
-            { ar: 'نيجيريا', en: 'Nigeria', code: '234', ex: '80XXXXXXXX' },
-            { ar: 'غانا', en: 'Ghana', code: '233', ex: '24XXXXXXX' },
-            { ar: 'السنغال', en: 'Senegal', code: '221', ex: '77XXXXXXX' },
-            { ar: 'ساحل العاج', en: 'Ivory Coast', code: '225', ex: '01XXXXXXXX' },
-            { ar: 'الكاميرون', en: 'Cameroon', code: '237', ex: '6XXXXXXXX' },
-            { ar: 'إثيوبيا', en: 'Ethiopia', code: '251', ex: '9XXXXXXXX' },
-            { ar: 'كينيا', en: 'Kenya', code: '254', ex: '7XXXXXXXX' },
-            { ar: 'تنزانيا', en: 'Tanzania', code: '255', ex: '7XXXXXXXX' },
-            { ar: 'أوغندا', en: 'Uganda', code: '256', ex: '7XXXXXXXX' },
-            { ar: 'جنوب أفريقيا', en: 'South Africa', code: '27', ex: '7XXXXXXXX' }
+            { flag: '🇪🇬', ar: 'مصر', en: 'Egypt', iso: 'EG', code: '20', ex: '10XXXXXXXX' },
+            { flag: '🇸🇦', ar: 'السعودية', en: 'Saudi Arabia', iso: 'SA', code: '966', ex: '5XXXXXXXX' },
+            { flag: '🇦🇪', ar: 'الإمارات', en: 'UAE', iso: 'AE', code: '971', ex: '5XXXXXXXX' },
+            { flag: '🇰🇼', ar: 'الكويت', en: 'Kuwait', iso: 'KW', code: '965', ex: '5XXXXXXX' },
+            { flag: '🇶🇦', ar: 'قطر', en: 'Qatar', iso: 'QA', code: '974', ex: '3XXXXXXX' },
+            { flag: '🇧🇭', ar: 'البحرين', en: 'Bahrain', iso: 'BH', code: '973', ex: '3XXXXXXX' },
+            { flag: '🇴🇲', ar: 'عُمان', en: 'Oman', iso: 'OM', code: '968', ex: '9XXXXXXX' },
+            { flag: '🇯🇴', ar: 'الأردن', en: 'Jordan', iso: 'JO', code: '962', ex: '7XXXXXXXX' },
+            { flag: '🇵🇸', ar: 'فلسطين', en: 'Palestine', iso: 'PS', code: '970', ex: '59XXXXXXX' },
+            { flag: '🇮🇶', ar: 'العراق', en: 'Iraq', iso: 'IQ', code: '964', ex: '7XXXXXXXXX' },
+            { flag: '🇸🇾', ar: 'سوريا', en: 'Syria', iso: 'SY', code: '963', ex: '9XXXXXXXX' },
+            { flag: '🇱🇧', ar: 'لبنان', en: 'Lebanon', iso: 'LB', code: '961', ex: '3XXXXXX' },
+            { flag: '🇾🇪', ar: 'اليمن', en: 'Yemen', iso: 'YE', code: '967', ex: '7XXXXXXXX' },
+            { flag: '🇱🇾', ar: 'ليبيا', en: 'Libya', iso: 'LY', code: '218', ex: '9XXXXXXXX' },
+            { flag: '🇸🇩', ar: 'السودان', en: 'Sudan', iso: 'SD', code: '249', ex: '9XXXXXXXX' },
+            { flag: '🇩🇿', ar: 'الجزائر', en: 'Algeria', iso: 'DZ', code: '213', ex: '5XXXXXXXX' },
+            { flag: '🇲🇦', ar: 'المغرب', en: 'Morocco', iso: 'MA', code: '212', ex: '6XXXXXXXX' },
+            { flag: '🇹🇳', ar: 'تونس', en: 'Tunisia', iso: 'TN', code: '216', ex: '2XXXXXXX' },
+            { flag: '🇲🇷', ar: 'موريتانيا', en: 'Mauritania', iso: 'MR', code: '222', ex: '2XXXXXXX' },
+            { flag: '🇸🇴', ar: 'الصومال', en: 'Somalia', iso: 'SO', code: '252', ex: '61XXXXXXX' },
+            { flag: '🇩🇯', ar: 'جيبوتي', en: 'Djibouti', iso: 'DJ', code: '253', ex: '77XXXXXX' },
+            { flag: '🇰🇲', ar: 'جزر القمر', en: 'Comoros', iso: 'KM', code: '269', ex: '3XXXXXX' },
+            { flag: '🇹🇷', ar: 'تركيا', en: 'Turkey', iso: 'TR', code: '90', ex: '5XXXXXXXXX' },
+            { flag: '🇩🇪', ar: 'ألمانيا', en: 'Germany', iso: 'DE', code: '49', ex: '15XXXXXXXX' },
+            { flag: '🇫🇷', ar: 'فرنسا', en: 'France', iso: 'FR', code: '33', ex: '6XXXXXXXX' },
+            { flag: '🇬🇧', ar: 'بريطانيا', en: 'United Kingdom', iso: 'GB', code: '44', ex: '7XXXXXXXXX' },
+            { flag: '🇳🇱', ar: 'هولندا', en: 'Netherlands', iso: 'NL', code: '31', ex: '6XXXXXXXX' },
+            { flag: '🇧🇪', ar: 'بلجيكا', en: 'Belgium', iso: 'BE', code: '32', ex: '4XXXXXXXX' },
+            { flag: '🇸🇪', ar: 'السويد', en: 'Sweden', iso: 'SE', code: '46', ex: '7XXXXXXXX' },
+            { flag: '🇳🇴', ar: 'النرويج', en: 'Norway', iso: 'NO', code: '47', ex: '4XXXXXXX' },
+            { flag: '🇩🇰', ar: 'الدنمارك', en: 'Denmark', iso: 'DK', code: '45', ex: '2XXXXXXX' },
+            { flag: '🇫🇮', ar: 'فنلندا', en: 'Finland', iso: 'FI', code: '358', ex: '4XXXXXXXX' },
+            { flag: '🇮🇹', ar: 'إيطاليا', en: 'Italy', iso: 'IT', code: '39', ex: '3XXXXXXXXX' },
+            { flag: '🇪🇸', ar: 'إسبانيا', en: 'Spain', iso: 'ES', code: '34', ex: '6XXXXXXXX' },
+            { flag: '🇵🇹', ar: 'البرتغال', en: 'Portugal', iso: 'PT', code: '351', ex: '9XXXXXXXX' },
+            { flag: '🇦🇹', ar: 'النمسا', en: 'Austria', iso: 'AT', code: '43', ex: '6XXXXXXXXX' },
+            { flag: '🇨🇭', ar: 'سويسرا', en: 'Switzerland', iso: 'CH', code: '41', ex: '7XXXXXXXX' },
+            { flag: '🇮🇪', ar: 'إيرلندا', en: 'Ireland', iso: 'IE', code: '353', ex: '8XXXXXXXX' },
+            { flag: '🇬🇷', ar: 'اليونان', en: 'Greece', iso: 'GR', code: '30', ex: '69XXXXXXXX' },
+            { flag: '🇵🇱', ar: 'بولندا', en: 'Poland', iso: 'PL', code: '48', ex: '5XXXXXXXX' },
+            { flag: '🇺🇦', ar: 'أوكرانيا', en: 'Ukraine', iso: 'UA', code: '380', ex: '50XXXXXXX' },
+            { flag: '🇷🇺', ar: 'روسيا', en: 'Russia', iso: 'RU', code: '7', ex: '9XXXXXXXXX' },
+            { flag: '🇨🇾', ar: 'قبرص', en: 'Cyprus', iso: 'CY', code: '357', ex: '99XXXXXX' },
+            { flag: '🇺🇸', ar: 'أمريكا', en: 'United States', iso: 'US', code: '1', ex: '202XXXXXXX' },
+            { flag: '🇨🇦', ar: 'كندا', en: 'Canada', iso: 'CA', code: '1', ex: '416XXXXXXX' },
+            { flag: '🇲🇽', ar: 'المكسيك', en: 'Mexico', iso: 'MX', code: '52', ex: '55XXXXXXXX' },
+            { flag: '🇧🇷', ar: 'البرازيل', en: 'Brazil', iso: 'BR', code: '55', ex: '119XXXXXXXX' },
+            { flag: '🇦🇷', ar: 'الأرجنتين', en: 'Argentina', iso: 'AR', code: '54', ex: '11XXXXXXXX' },
+            { flag: '🇦🇺', ar: 'أستراليا', en: 'Australia', iso: 'AU', code: '61', ex: '4XXXXXXXX' },
+            { flag: '🇳🇿', ar: 'نيوزيلندا', en: 'New Zealand', iso: 'NZ', code: '64', ex: '21XXXXXXX' },
+            { flag: '🇲🇾', ar: 'ماليزيا', en: 'Malaysia', iso: 'MY', code: '60', ex: '12XXXXXXX' },
+            { flag: '🇮🇩', ar: 'إندونيسيا', en: 'Indonesia', iso: 'ID', code: '62', ex: '812XXXXXXX' },
+            { flag: '🇸🇬', ar: 'سنغافورة', en: 'Singapore', iso: 'SG', code: '65', ex: '8XXXXXXX' },
+            { flag: '🇹🇭', ar: 'تايلاند', en: 'Thailand', iso: 'TH', code: '66', ex: '8XXXXXXXX' },
+            { flag: '🇵🇭', ar: 'الفلبين', en: 'Philippines', iso: 'PH', code: '63', ex: '9XXXXXXXXX' },
+            { flag: '🇮🇳', ar: 'الهند', en: 'India', iso: 'IN', code: '91', ex: '9XXXXXXXXX' },
+            { flag: '🇵🇰', ar: 'باكستان', en: 'Pakistan', iso: 'PK', code: '92', ex: '3XXXXXXXXX' },
+            { flag: '🇧🇩', ar: 'بنجلاديش', en: 'Bangladesh', iso: 'BD', code: '880', ex: '1XXXXXXXXX' },
+            { flag: '🇦🇫', ar: 'أفغانستان', en: 'Afghanistan', iso: 'AF', code: '93', ex: '7XXXXXXXX' },
+            { flag: '🇱🇰', ar: 'سيريلانكا', en: 'Sri Lanka', iso: 'LK', code: '94', ex: '7XXXXXXXX' },
+            { flag: '🇳🇵', ar: 'نيبال', en: 'Nepal', iso: 'NP', code: '977', ex: '98XXXXXXXX' },
+            { flag: '🇨🇳', ar: 'الصين', en: 'China', iso: 'CN', code: '86', ex: '13XXXXXXXXX' },
+            { flag: '🇯🇵', ar: 'اليابان', en: 'Japan', iso: 'JP', code: '81', ex: '90XXXXXXXX' },
+            { flag: '🇰🇷', ar: 'كوريا الجنوبية', en: 'South Korea', iso: 'KR', code: '82', ex: '10XXXXXXXX' },
+            { flag: '🇳🇬', ar: 'نيجيريا', en: 'Nigeria', iso: 'NG', code: '234', ex: '80XXXXXXXX' },
+            { flag: '🇬🇭', ar: 'غانا', en: 'Ghana', iso: 'GH', code: '233', ex: '24XXXXXXX' },
+            { flag: '🇸🇳', ar: 'السنغال', en: 'Senegal', iso: 'SN', code: '221', ex: '77XXXXXXX' },
+            { flag: '🇨🇮', ar: 'ساحل العاج', en: 'Ivory Coast', iso: 'CI', code: '225', ex: '01XXXXXXXX' },
+            { flag: '🇨🇲', ar: 'الكاميرون', en: 'Cameroon', iso: 'CM', code: '237', ex: '6XXXXXXXX' },
+            { flag: '🇪🇹', ar: 'إثيوبيا', en: 'Ethiopia', iso: 'ET', code: '251', ex: '9XXXXXXXX' },
+            { flag: '🇰🇪', ar: 'كينيا', en: 'Kenya', iso: 'KE', code: '254', ex: '7XXXXXXXX' },
+            { flag: '🇹🇿', ar: 'تنزانيا', en: 'Tanzania', iso: 'TZ', code: '255', ex: '7XXXXXXXX' },
+            { flag: '🇺🇬', ar: 'أوغندا', en: 'Uganda', iso: 'UG', code: '256', ex: '7XXXXXXXX' },
+            { flag: '🇿🇦', ar: 'جنوب أفريقيا', en: 'South Africa', iso: 'ZA', code: '27', ex: '7XXXXXXXX' },
+            { flag: '🌍', ar: 'دولة أخرى', en: 'Other country', iso: 'OTHER', code: '', ex: '+XXXXXXXXXXX' }
         ];
+
+        const COUNTRY_BY_ISO = Object.fromEntries(COUNTRIES.map(c => [c.iso, c]));
+        const COUNTRY_BY_AR = Object.fromEntries(COUNTRIES.map(c => [c.ar, c]));
+
+        const TZ_TO_COUNTRY = {
+            'Africa/Cairo': 'مصر', 'Asia/Riyadh': 'السعودية', 'Asia/Dubai': 'الإمارات',
+            'Asia/Kuwait': 'الكويت', 'Asia/Qatar': 'قطر', 'Asia/Bahrain': 'البحرين',
+            'Asia/Muscat': 'عُمان', 'Asia/Amman': 'الأردن', 'Asia/Gaza': 'فلسطين',
+            'Asia/Hebron': 'فلسطين', 'Asia/Baghdad': 'العراق', 'Asia/Damascus': 'سوريا',
+            'Asia/Beirut': 'لبنان', 'Asia/Aden': 'اليمن', 'Africa/Tripoli': 'ليبيا',
+            'Africa/Khartoum': 'السودان', 'Africa/Algiers': 'الجزائر', 'Africa/Casablanca': 'المغرب',
+            'Africa/Tunis': 'تونس', 'Africa/Nouakchott': 'موريتانيا', 'Africa/Mogadishu': 'الصومال',
+            'Europe/Istanbul': 'تركيا', 'Europe/Berlin': 'ألمانيا', 'Europe/Paris': 'فرنسا',
+            'Europe/London': 'بريطانيا', 'Europe/Amsterdam': 'هولندا', 'Europe/Brussels': 'بلجيكا',
+            'Europe/Stockholm': 'السويد', 'Europe/Oslo': 'النرويج', 'Europe/Copenhagen': 'الدنمارك',
+            'Europe/Helsinki': 'فنلندا', 'Europe/Rome': 'إيطاليا', 'Europe/Madrid': 'إسبانيا',
+            'Europe/Lisbon': 'البرتغال', 'Europe/Vienna': 'النمسا', 'Europe/Zurich': 'سويسرا',
+            'Europe/Dublin': 'إيرلندا', 'Europe/Athens': 'اليونان', 'Europe/Warsaw': 'بولندا',
+            'Europe/Kyiv': 'أوكرانيا', 'Europe/Moscow': 'روسيا', 'Asia/Nicosia': 'قبرص',
+            'America/New_York': 'أمريكا', 'America/Chicago': 'أمريكا', 'America/Denver': 'أمريكا',
+            'America/Los_Angeles': 'أمريكا', 'America/Detroit': 'أمريكا', 'America/Phoenix': 'أمريكا',
+            'America/Toronto': 'كندا', 'America/Vancouver': 'كندا', 'America/Montreal': 'كندا',
+            'America/Edmonton': 'كندا', 'Australia/Sydney': 'أستراليا', 'Australia/Melbourne': 'أستراليا',
+            'Australia/Brisbane': 'أستراليا', 'Australia/Perth': 'أستراليا', 'Pacific/Auckland': 'نيوزيلندا',
+            'Asia/Kuala_Lumpur': 'ماليزيا', 'Asia/Jakarta': 'إندونيسيا', 'Asia/Singapore': 'سنغافورة',
+            'Asia/Karachi': 'باكستان', 'Asia/Kolkata': 'الهند', 'Africa/Lagos': 'نيجيريا',
+            'Africa/Johannesburg': 'جنوب أفريقيا'
+        };
 
         const I18N = {
             ar: {
@@ -725,11 +1279,13 @@
                 heading: '📝 طلب الالتحاق بالأكاديمية',
                 sub: 'املأ البيانات وسيتواصل معك فريق الأكاديمية بعد مراجعة الطلب إن شاء الله',
                 draftNote: '✨ استعدنا مسودتك المحفوظة تلقائيًا — أكمّل من حيث توقفت',
+                clearDraft: 'مسح والبدء من جديد',
                 s1: 'بياناتك', s2: 'التفضيلات', s3: 'مراجعة وتأكيد',
                 next: 'التالي', prev: 'السابق',
                 lName: 'اسم الطالب الكامل *', phName: 'مثال: أحمد محمد علي',
                 lAge: 'السن *',
-                lGender: 'الجنس *', oG1: 'ذكر', oG2: 'أنثى',
+                stageKids: '🌱 براعم', stageYouth: '⭐ ناشئة', stageAdult: '🎓 كبار',
+                lGender: 'الجنس *', oG1: '👦 ذكر', oG2: '👧 أنثى',
                 lLevel: 'المستوى الحالي *',
                 oNone: 'اختر...', o1: 'مبتدئ (تأسيس وتجويد)', o2: 'متوسط (حفظ أقل من 5 أجزاء)', o3: 'متقدم (حفظ 5 أجزاء فأكثر)', o4: 'طالب إجازة بالسند',
                 lCountry: 'الدولة *', oCountryNone: 'اختر الدولة...',
@@ -737,40 +1293,71 @@
                 lParent: 'اسم ولي الأمر *', phParent: 'اسم الأب / الأم',
                 lPhone: 'رقم واتساب ولي الأمر *',
                 lPhoneStudent: 'رقم واتساب الطالب *',
+                phoneCodeAria: 'كود الدولة لرقم الواتساب',
+                phoneCodeOther: '🌍 + دولي',
                 adultNote: '💬 بما إنك أكبر من 18 سنة — هنتواصل معاك مباشرة على رقمك',
                 lPhone2: 'رقم إضافي (اختياري)',
                 lGoal: 'الهدف من الالتحاق *',
                 oGoal1: 'حفظ القرآن الكريم كاملاً', oGoal2: 'تثبيت الحفظ وإتقان التجويد', oGoal3: 'تأسيس النطق والتلاوة الصحيحة', oGoal4: 'مراجعة دورية فقط', oGoal5: 'الحصول على إجازة بالسند',
-                lCourse: 'الكورس المطلوب (اختياري)', courseNone: 'اختياري — تحدده الإدارة معك', noCourses: 'لا توجد كورسات منشورة حاليًا',
+                lCourse: 'الكورس المطلوب (اختياري)', courseNone: 'اختياري — تحدده الإدارة معك',
                 lTeacher: 'المعلم المفضل (اختياري)', teacherNone: 'اختياري — تحدده الإدارة معك',
+                lTGender: 'تفضيل جنس المعلم (اختياري)', oTG1: '👨‍🏫 معلم', oTG2: '👩‍🏫 معلمة', oTG3: '✨ لا يفرق',
                 loading: 'جاري التحميل...',
                 lTime: 'الوقت المفضل للحصص *',
+                tzHintPrefix: '🕒 حسب توقيتك الحالي:',
                 oT1: 'الصباح', oT2: 'بعد الظهر', oT3: 'المساء', oT4: 'بعد صلاة المغرب', oT5: 'متاح في أي وقت',
-                lSessions: 'الحصص أسبوعيًا (اختياري)', sw5: '5 أو أكثر',
-                lStype: 'نوع الحصة (اختياري)', st1: 'فردي', st2: 'مجموعة', st3: 'لا يفرق',
+                lSessions: 'عدد الحصص أسبوعيًا (اختياري)', sw5: '5+',
+                sessionsHint: 'اختر عدد الحصص لتحديد أيام الأسبوع بالضبط وقفل الباقي تلقائيًا',
+                lStype: 'نوع الحصة (اختياري)', st1: '👤 فردي', st2: '👥 مجموعة', st3: '✨ لا يفرق',
                 lExp: 'خبرة سابقة؟ (اختياري)', oE1: 'لا، أول مرة', oE2: 'نعم، أونلاين', oE3: 'نعم، حضوري',
                 lRef: 'كيف تعرفت علينا؟ (اختياري)', oR1: 'واتساب', oR2: 'فيسبوك', oR3: 'صديق أو قريب', oR4: 'أخرى',
                 lDays: 'أيام الحصص المفضلة (اختياري)',
+                daysPickAny: 'اختر الأيام المناسبة',
+                daysPickedFree: (n) => `مختار ${n} ${n === 1 ? 'يوم' : n === 2 ? 'يومان' : 'أيام'}`,
+                daysPickedLimit: (n, m) => n >= m ? `مختار ${n} / ${m} — اكتمل العدد ✓` : `مختار ${n} / ${m} أيام`,
+                daysPickedFivePlus: (n) => n >= 5 ? `مختار ${n} أيام (5 فأكثر) ✓` : `مختار ${n} / 5+ أيام`,
+                dayTimesTitle: '🕒 الوقت المقترح لكل يوم مختار (اختياري)',
+                applyAllTimes: '✨ تطبيق أول وقت على الكل',
+                appliedAllTimes: '✓ تم تطبيق الوقت على كل الأيام',
+                lSchedule: 'الأيام والأوقات المقترحة',
                 lNote: 'ملاحظات إضافية (اختياري)', phNote: 'أوقات مفضلة، خبرة سابقة، أي تفاصيل تهمنا...',
+                lTimezone: 'المنطقة الزمنية',
                 reviewTitle: 'راجع بياناتك قبل الإرسال ✨',
+                revCard1: '👤 بيانات الطالب والتواصل',
+                revCard2: '📚 الخطة الدراسية والمواعيد المقترحة',
+                editShort: '✏️ تعديل',
                 submit: '🚀 إرسال طلب الالتحاق',
                 consent: 'بإرسالك الطلب أنت توافق على تواصل الأكاديمية معك عبر واتساب',
                 inqLink: '💬 عندك استفسار قبل الإرسال؟ كلمنا واتساب',
                 inqMsg: 'السلام عليكم، عندي استفسار عن الالتحاق بأكاديمية صفوة الحفاظ 🌙',
                 inqAria: 'تواصل واتساب مع الأكاديمية',
-                errFill: 'برجاء استكمال كل الحقول المطلوبة (*)',
                 errNet: 'تعذر إرسال الطلب الآن — تأكد من الإنترنت وحاول مرة أخرى',
                 errName: 'اكتب الاسم الكامل (اسمين على الأقل، حروف فقط بدون أرقام أو رموز)',
                 errAge: 'السن لازم يكون بين 4 و 99 سنة',
                 errGender: 'اختر الجنس', errLevel: 'اختر المستوى الحالي',
                 errCountry: 'اختر الدولة', errGoal: 'اختر الهدف من الالتحاق', errTime: 'اختر الوقت المفضل للحصص',
-                errPhone: 'رقم غير صحيح — اكتب رقم الواتساب بدون كود الدولة (الكود بيتضاف تلقائي)',
-                errPhone2: 'رقم إضافي غير صحيح (من 8 إلى 15 رقماً)',
+                errPhoneInvalid: 'رقم الموبايل غير صحيح بالنسبة لكود الدولة المختار — تأكد من الأرقام أو عدّل كود الدولة',
+                errPhoneShort: 'رقم الموبايل ناقص — برجاء إكمال كل أرقام الرقم',
+                errPhoneLong: 'رقم الموبايل أطول من اللازم — تأكد من عدم وجود أرقام زائدة',
+                errPhoneLandline: 'هذا رقم أرضي — برجاء إدخال رقم موبايل (محمول) يعمل عليه واتساب',
+                errPhoneNotMobile: 'هذا الرقم ليس رقم موبايل صالح للواتساب — برجاء إدخال رقم محمول',
+                errPhoneMissingCode: 'اكتب الرقم مسبوقًا بكود الدولة (مثال: +447XXXXXXXXX) أو اختر كود الدولة من القائمة',
+                errPhone2: 'الرقم الإضافي غير صحيح — أدخل رقمًا صحيحًا أو ابدأ بكود الدولة مثل +966...',
+                livePhoneOk: '✅ رقم صحيح:',
+                livePhoneLandline: '⚠️ هذا رقم أرضي — برجاء كتابة رقم موبايل عليه واتساب',
                 sTitle: 'تم استلام طلبك بنجاح!',
+                refLabel: 'رقم الطلب:',
+                ns1: '1. تم استلام طلبك ✓',
+                ns2: '2. ترشيح المعلم المناسب',
+                ns3: '3. تحديد الحصة التجريبية عبر واتساب',
+                dupNotice: 'ℹ️ تم تسجيل نفس هذا الطلب لدينا بالفعل منذ دقائق — لا داعي لإعادة الإرسال، يمكنك تأكيده مباشرة على واتساب.',
                 sBody: 'طلب الالتحاق وصل إدارة الأكاديمية.<br>سيتواصل معك فريقنا على رقم الواتساب في أقرب وقت إن شاء الله.',
                 confirmBtn: '📲 تأكيد الطلب على واتساب',
+                copyBtn: '📋 نسخ بيانات الطلب',
+                copiedBtn: '✅ تم نسخ بيانات الطلب!',
                 confirmCap: 'اضغط الزرار وواتساب هيفتح برسالة جاهزة فيها كل بيانات الطلب — اضغط إرسال ويوصلنا فورًا وهنرد عليك في نفس الشات إن شاء الله',
-                anotherBtn: '➕ تسجيل طالب آخر',
+                siblingBtn: '👨‍👩‍👧‍👦 تسجيل أخ / أخت آخر (بنفس بيانات ولي الأمر)',
+                anotherBtn: '➕ تسجيل طلب جديد بالكامل',
                 sumHead: '📝 طلب التحاق جديد من الموقع — أكاديمية صفوة الحفاظ',
                 footer: 'أكاديمية صفوة الحفاظ الملكية © 2026'
             },
@@ -781,11 +1368,13 @@
                 heading: '📝 Academy Enrollment Request',
                 sub: 'Fill in the details and our team will contact you after reviewing your request, God willing',
                 draftNote: '✨ We restored your auto-saved draft — pick up where you left off',
+                clearDraft: 'Clear & start fresh',
                 s1: 'Your details', s2: 'Preferences', s3: 'Review & confirm',
                 next: 'Next', prev: 'Back',
                 lName: "Student's full name *", phName: 'e.g. Ahmad Mohamed Ali',
                 lAge: 'Age *',
-                lGender: 'Gender *', oG1: 'Male', oG2: 'Female',
+                stageKids: '🌱 Kids', stageYouth: '⭐ Youth', stageAdult: '🎓 Adults',
+                lGender: 'Gender *', oG1: '👦 Male', oG2: '👧 Female',
                 lLevel: 'Current level *',
                 oNone: 'Choose...', o1: 'Beginner (foundation & tajweed)', o2: 'Intermediate (less than 5 ajzaa)', o3: 'Advanced (5+ ajzaa)', o4: 'Ijazah student (sanad)',
                 lCountry: 'Country *', oCountryNone: 'Choose country...',
@@ -793,40 +1382,71 @@
                 lParent: "Parent's name *", phParent: "Father's / mother's name",
                 lPhone: "Parent's WhatsApp number *",
                 lPhoneStudent: "Student's WhatsApp number *",
+                phoneCodeAria: 'WhatsApp country calling code',
+                phoneCodeOther: '🌍 + Intl',
                 adultNote: '💬 Since you are 18 or older, we will contact you directly on your number',
                 lPhone2: 'Extra phone (optional)',
                 lGoal: 'Enrollment goal *',
                 oGoal1: 'Memorize the entire Quran', oGoal2: 'Strengthen hifz & master tajweed', oGoal3: 'Foundation: correct reading & recitation', oGoal4: 'Regular revision only', oGoal5: 'Ijazah with sanad',
-                lCourse: 'Requested course (optional)', courseNone: 'Optional — academy will help choose', noCourses: 'No published courses right now',
+                lCourse: 'Requested course (optional)', courseNone: 'Optional — academy will help choose',
                 lTeacher: 'Preferred teacher (optional)', teacherNone: 'Optional — academy will help choose',
+                lTGender: 'Preferred teacher gender (optional)', oTG1: '👨‍🏫 Male', oTG2: '👩‍🏫 Female', oTG3: '✨ Either',
                 loading: 'Loading...',
                 lTime: 'Preferred session time *',
+                tzHintPrefix: '🕒 In your local timezone:',
                 oT1: 'Morning', oT2: 'Afternoon', oT3: 'Evening', oT4: 'After Maghrib prayer', oT5: 'Any time works',
-                lSessions: 'Sessions / week (optional)', sw5: '5 or more',
-                lStype: 'Session type (optional)', st1: 'Individual', st2: 'Group', st3: 'Either is fine',
+                lSessions: 'Sessions / week (optional)', sw5: '5+',
+                sessionsHint: 'Pick weekly sessions to auto-lock the exact number of days below',
+                lStype: 'Session type (optional)', st1: '👤 Individual', st2: '👥 Group', st3: '✨ Either',
                 lExp: 'Prior experience? (optional)', oE1: 'No, first time', oE2: 'Yes, online', oE3: 'Yes, in person',
                 lRef: 'How did you hear of us?', oR1: 'WhatsApp', oR2: 'Facebook', oR3: 'Friend or family', oR4: 'Other',
                 lDays: 'Preferred session days (optional)',
+                daysPickAny: 'Choose preferred days',
+                daysPickedFree: (n) => `${n} ${n === 1 ? 'day' : 'days'} selected`,
+                daysPickedLimit: (n, m) => n >= m ? `${n} / ${m} selected — Complete ✓` : `${n} / ${m} days selected`,
+                daysPickedFivePlus: (n) => n >= 5 ? `${n} days selected (5+) ✓` : `${n} / 5+ days selected`,
+                dayTimesTitle: '🕒 Suggested time for each selected day (optional)',
+                applyAllTimes: '✨ Apply first time to all',
+                appliedAllTimes: '✓ Applied to all days',
+                lSchedule: 'Suggested days & times',
                 lNote: 'Additional notes (optional)', phNote: 'Preferred times, previous experience, anything we should know...',
+                lTimezone: 'Timezone',
                 reviewTitle: 'Review your details before sending ✨',
+                revCard1: '👤 Student & Contact Details',
+                revCard2: '📚 Study Plan & Suggested Schedule',
+                editShort: '✏️ Edit',
                 submit: '🚀 Send Enrollment Request',
                 consent: 'By submitting, you agree that the academy may contact you on WhatsApp',
                 inqLink: '💬 Have a question before submitting? Chat on WhatsApp',
                 inqMsg: 'Assalamu alaikum, I have a question about enrolling at Safwat Al-Huffaz Academy 🌙',
                 inqAria: 'Chat with the academy on WhatsApp',
-                errFill: 'Please complete all required fields (*)',
                 errNet: 'Could not send the request right now — check your connection and try again',
                 errName: 'Enter the full name (at least two words, letters only, no digits or symbols)',
                 errAge: 'Age must be between 4 and 99',
                 errGender: 'Choose the gender', errLevel: 'Choose the current level',
                 errCountry: 'Choose the country', errGoal: 'Choose the enrollment goal', errTime: 'Choose the preferred session time',
-                errPhone: 'Invalid number — type the WhatsApp number without country code (added automatically)',
-                errPhone2: 'Invalid extra phone number (8 to 15 digits)',
+                errPhoneInvalid: 'Invalid mobile number for the selected country code — please check the digits or country code',
+                errPhoneShort: 'The mobile number is too short — please enter all digits',
+                errPhoneLong: 'The mobile number is too long — please check for extra digits',
+                errPhoneLandline: 'This looks like a landline — please enter a mobile number with WhatsApp',
+                errPhoneNotMobile: 'This is not a valid mobile WhatsApp number — please enter a mobile number',
+                errPhoneMissingCode: 'Include the country code (e.g. +447XXXXXXXXX) or pick a country code from the list',
+                errPhone2: 'Invalid extra phone number — enter a valid number or start with +country code',
+                livePhoneOk: '✅ Valid:',
+                livePhoneLandline: '⚠️ Landline detected — please enter a mobile WhatsApp number',
                 sTitle: 'Your request was received successfully!',
+                refLabel: 'Reference ID:',
+                ns1: '1. Request received ✓',
+                ns2: '2. Matching best teacher',
+                ns3: '3. Trial session on WhatsApp',
+                dupNotice: 'ℹ️ This exact request was already submitted a few minutes ago — no need to re-send, you can confirm it directly on WhatsApp.',
                 sBody: 'Your enrollment request has reached the academy administration.<br>Our team will contact you on WhatsApp as soon as possible, God willing.',
                 confirmBtn: '📲 Confirm the request on WhatsApp',
+                copyBtn: '📋 Copy request details',
+                copiedBtn: '✅ Copied to clipboard!',
                 confirmCap: 'Tap the button: WhatsApp opens with a ready message holding every detail of the request — press send and it reaches us instantly, and we reply in the same chat, God willing.',
-                anotherBtn: '➕ Register Another Student',
+                siblingBtn: '👨‍👩‍👧‍👦 Register another sibling (keep parent details)',
+                anotherBtn: '➕ New full registration',
                 sumHead: '📝 New enrollment request from the website — Safwat Al-Huffaz Academy',
                 footer: 'Safwat Al-Huffaz Royal Academy © 2026'
             }
@@ -837,6 +1457,15 @@
             step: 1,
             courses: [],
             teachers: [],
+            coursesLoaded: false,
+            teachersLoaded: false,
+            timezone: '',
+            tzLabel: '',
+            phoneCodeManual: false,
+            dayTimes: {},
+            manualDayTimes: new Set(),
+            lastSummaryText: '',
+            lastWasAdult: false,
             saveTimer: null
         };
 
@@ -844,15 +1473,85 @@
         const val = (id) => String(el(id)?.value || '').trim();
         const selText = (id) => {
             const s = el(id);
-            return (s && s.value && s.selectedOptions?.[0]) ? s.selectedOptions[0].textContent.trim() : '';
+            if (!s || !s.value) return '';
+            if (s.tagName === 'SELECT') {
+                return s.selectedOptions?.[0]?.textContent?.trim() || '';
+            }
+            const seg = document.querySelector(`.seg-group[data-target="${id}"] .seg-btn[data-value="${CSS.escape(s.value)}"]`);
+            return seg ? seg.textContent.trim() : s.value;
         };
         const T = () => I18N[EnrollState.lang] || I18N.ar;
+
+        const toEnDigits = (s) => String(s || '')
+            .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+            .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+
+        const cleanRawPhoneText = (s) => toEnDigits(s)
+            .replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '')
+            .trim();
+
+        const esc = (s) => String(s || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+
+        function formatTime12h(hhmm, lang = EnrollState.lang) {
+            if (!hhmm || !/^\d{2}:\d{2}$/.test(hhmm)) return '';
+            let [h, m] = hhmm.split(':').map(Number);
+            const isPm = h >= 12;
+            const h12 = (h % 12) || 12;
+            const mm = String(m).padStart(2, '0');
+            const suffix = lang === 'ar' ? (isPm ? 'م' : 'ص') : (isPm ? 'PM' : 'AM');
+            return `${h12}:${mm} ${suffix}`;
+        }
+
+        function generateRefCode() {
+            const num = Math.floor(1000 + Math.random() * 9000);
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+            const letter = chars[Math.floor(Math.random() * chars.length)];
+            return `#SF-${num}${letter}`;
+        }
+
+        function detectTimezone() {
+            try {
+                const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+                const offsetMin = -new Date().getTimezoneOffset();
+                const sign = offsetMin >= 0 ? '+' : '-';
+                const absMin = Math.abs(offsetMin);
+                const hh = String(Math.floor(absMin / 60)).padStart(2, '0');
+                const mm = String(absMin % 60).padStart(2, '0');
+                const utcStr = mm === '00' ? `UTC${sign}${parseInt(hh, 10)}` : `UTC${sign}${hh}:${mm}`;
+                EnrollState.timezone = tz;
+                EnrollState.tzLabel = tz ? `${tz} (${utcStr})` : utcStr;
+            } catch {
+                EnrollState.timezone = '';
+                EnrollState.tzLabel = '';
+            }
+        }
+
+        function renderTimezoneHint() {
+            const hint = el('tz-hint');
+            if (!hint) return;
+            hint.textContent = EnrollState.tzLabel ? `${T().tzHintPrefix} ${EnrollState.tzLabel}` : '';
+        }
+
+        function detectDefaultCountry() {
+            const sel = el('f-country');
+            if (!sel || sel.value) return;
+            const mapped = TZ_TO_COUNTRY[EnrollState.timezone];
+            if (mapped && COUNTRY_BY_AR[mapped]) {
+                sel.value = mapped;
+                syncPhoneCodeFromCountry(true);
+            }
+        }
 
         function initStars() {
             const bg = el('stars-bg');
             if (!bg) return;
             const frag = document.createDocumentFragment();
-            for (let i = 0; i < 48; i++) {
+            for (let i = 0; i < 46; i++) {
                 const s = document.createElement('span');
                 s.className = 'star';
                 const size = 2.5 + Math.random() * 5;
@@ -862,53 +1561,528 @@
             bg.appendChild(frag);
         }
 
+        // احتفال Confetti ذهبي وزمردي خفيف بدون مكتبات خارجية
+        function launchRoyalConfetti() {
+            if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+            const canvas = el('confetti-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            canvas.classList.remove('hidden');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#d4af37', '#f3d98b', '#0d6955', '#10b981', '#1b284f', '#c99b3f'];
+            const particles = Array.from({ length: 85 }, () => ({
+                x: canvas.width * (0.2 + Math.random() * 0.6),
+                y: canvas.height * 0.35 + (Math.random() - 0.5) * 80,
+                vx: (Math.random() - 0.5) * 11,
+                vy: -Math.random() * 11 - 4,
+                size: 5 + Math.random() * 6,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                rot: Math.random() * 360,
+                vRot: (Math.random() - 0.5) * 12,
+                alpha: 1
+            }));
+
+            const start = performance.now();
+            function frame(now) {
+                const elapsed = now - start;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let alive = 0;
+
+                for (const p of particles) {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.28;
+                    p.vx *= 0.99;
+                    p.rot += p.vRot;
+                    if (elapsed > 1500) p.alpha = Math.max(0, p.alpha - 0.025);
+                    if (p.alpha > 0 && p.y < canvas.height + 30) {
+                        alive++;
+                        ctx.save();
+                        ctx.globalAlpha = p.alpha;
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate((p.rot * Math.PI) / 180);
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+                        ctx.restore();
+                    }
+                }
+
+                if (alive > 0 && elapsed < 3200) {
+                    requestAnimationFrame(frame);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    canvas.classList.add('hidden');
+                }
+            }
+            requestAnimationFrame(frame);
+        }
+
+        function syncSelectEmptyStates() {
+            document.querySelectorAll('#enroll-form select.lux-input').forEach(s => {
+                s.classList.toggle('is-empty', !s.value);
+            });
+        }
+
+        function syncSegmentedGroups() {
+            document.querySelectorAll('.seg-group[data-target]').forEach(group => {
+                const targetVal = val(group.dataset.target);
+                group.querySelectorAll('.seg-btn').forEach(btn => {
+                    const active = btn.dataset.value === targetVal;
+                    btn.classList.toggle('is-selected', active);
+                    btn.setAttribute('aria-pressed', String(active));
+                });
+            });
+        }
+
+        function updateNoteCounter() {
+            const note = el('f-note');
+            const counter = el('note-counter');
+            if (note && counter) {
+                counter.textContent = `${note.value.length} / ${note.maxLength || 500}`;
+            }
+        }
+
+        // =========================================================================
+        // 📅 نظام قفل الأيام تلقائيًا حسب عدد الحصص + اقتراح الوقت لكل يوم
+        // =========================================================================
+        function getSessionsDayLimit() {
+            const s = val('f-sessions');
+            if (s === '1') return 1;
+            if (s === '2') return 2;
+            if (s === '3') return 3;
+            if (s === '4') return 4;
+            return null; // null لـ 5+ أو غير محدد
+        }
+
+        function getCheckedDayInputs() {
+            return [...document.querySelectorAll('#f-days input[type="checkbox"]:checked')];
+        }
+
+        function syncDaySelectionLimits() {
+            const limit = getSessionsDayLimit();
+            const sessionsVal = val('f-sessions');
+            const allInputs = [...document.querySelectorAll('#f-days input[type="checkbox"]')];
+            let checked = allInputs.filter(i => i.checked);
+
+            // إذا خفّض المستخدم عدد الحصص، نلغي تحديد الأيام الزائدة تلقائيًا
+            if (limit !== null && checked.length > limit) {
+                const excess = checked.slice(limit);
+                excess.forEach(inp => {
+                    inp.checked = false;
+                    delete EnrollState.dayTimes[inp.value];
+                    EnrollState.manualDayTimes.delete(inp.value);
+                });
+                checked = allInputs.filter(i => i.checked);
+            }
+
+            const shouldLockUnchecked = limit !== null && checked.length >= limit;
+            allInputs.forEach(inp => {
+                const lockThis = shouldLockUnchecked && !inp.checked;
+                inp.disabled = lockThis;
+                inp.closest('.enroll-chip')?.classList.toggle('is-locked', lockThis);
+            });
+
+            // تحديث شارة عداد الأيام
+            const badge = el('days-limit-badge');
+            if (badge) {
+                const t = T();
+                const count = checked.length;
+                if (limit !== null) {
+                    badge.textContent = t.daysPickedLimit(count, limit);
+                    badge.classList.toggle('is-full', count >= limit);
+                } else if (sessionsVal === '5+') {
+                    badge.textContent = t.daysPickedFivePlus(count);
+                    badge.classList.toggle('is-full', count >= 5);
+                } else {
+                    badge.textContent = count > 0 ? t.daysPickedFree(count) : t.daysPickAny;
+                    badge.classList.remove('is-full');
+                }
+            }
+
+            renderDayTimePickers();
+        }
+
+        function renderDayTimePickers() {
+            const panel = el('day-times-panel');
+            const grid = el('day-times-grid');
+            const applyAllBtn = el('btn-apply-all-times');
+            if (!panel || !grid) return;
+
+            const checked = getCheckedDayInputs();
+            if (!checked.length) {
+                panel.classList.add('hidden');
+                grid.innerHTML = '';
+                return;
+            }
+
+            const defaultSuggested = DEFAULT_TIME_BY_PERIOD[val('f-time')] || '';
+            panel.classList.remove('hidden');
+            if (applyAllBtn) {
+                applyAllBtn.classList.toggle('hidden', checked.length < 2);
+                applyAllBtn.textContent = T().applyAllTimes;
+            }
+
+            grid.innerHTML = '';
+            checked.forEach(inp => {
+                const dayAr = inp.value;
+                const dayDisplay = EnrollState.lang === 'ar' ? dayAr : (inp.dataset.en || dayAr);
+
+                if (EnrollState.dayTimes[dayAr] === undefined) {
+                    EnrollState.dayTimes[dayAr] = defaultSuggested;
+                }
+
+                const row = document.createElement('div');
+                row.className = 'day-time-item';
+
+                const labelSpan = document.createElement('span');
+                labelSpan.className = 'day-time-name';
+                labelSpan.textContent = `📅 ${dayDisplay}`;
+
+                const timeInput = document.createElement('input');
+                timeInput.type = 'time';
+                timeInput.className = 'day-time-input';
+                timeInput.dir = 'ltr';
+                timeInput.value = EnrollState.dayTimes[dayAr] || '';
+                timeInput.dataset.day = dayAr;
+                timeInput.setAttribute('aria-label', dayDisplay);
+
+                timeInput.addEventListener('input', () => {
+                    EnrollState.dayTimes[dayAr] = timeInput.value;
+                    EnrollState.manualDayTimes.add(dayAr);
+                    scheduleDraftSave();
+                });
+
+                row.appendChild(labelSpan);
+                row.appendChild(timeInput);
+                grid.appendChild(row);
+            });
+        }
+
+        function syncSuggestedTimesWithPeriod() {
+            const defaultSuggested = DEFAULT_TIME_BY_PERIOD[val('f-time')] || '';
+            if (!defaultSuggested) return;
+            const checked = getCheckedDayInputs();
+            let changed = false;
+            checked.forEach(inp => {
+                const dayAr = inp.value;
+                if (!EnrollState.manualDayTimes.has(dayAr)) {
+                    EnrollState.dayTimes[dayAr] = defaultSuggested;
+                    changed = true;
+                }
+            });
+            if (changed) renderDayTimePickers();
+        }
+
+        function applyFirstTimeToAllSelectedDays() {
+            const checked = getCheckedDayInputs();
+            if (checked.length < 2) return;
+            const firstFilled = checked.map(i => EnrollState.dayTimes[i.value]).find(Boolean);
+            if (!firstFilled) return;
+
+            checked.forEach(i => {
+                EnrollState.dayTimes[i.value] = firstFilled;
+                EnrollState.manualDayTimes.add(i.value);
+            });
+            renderDayTimePickers();
+            scheduleDraftSave();
+
+            const btn = el('btn-apply-all-times');
+            if (btn) {
+                btn.textContent = T().appliedAllTimes;
+                setTimeout(() => { btn.textContent = T().applyAllTimes; }, 1800);
+            }
+        }
+
+        function getFormattedScheduleList(lang = EnrollState.lang) {
+            const checked = getCheckedDayInputs();
+            return checked.map(inp => {
+                const dayAr = inp.value;
+                const dayLabel = lang === 'ar' ? dayAr : (inp.dataset.en || dayAr);
+                const tVal = EnrollState.dayTimes[dayAr];
+                const formatted = formatTime12h(tVal, lang);
+                return formatted ? `${dayLabel} (${formatted})` : dayLabel;
+            });
+        }
+
         function renderCountryOptions() {
             const sel = el('f-country');
             if (!sel) return;
             const prev = sel.value;
-            sel.innerHTML = `<option value="" disabled ${prev ? '' : 'selected'}>${T().oCountryNone}</option>` +
-                COUNTRIES.map(c => `<option value="${c.ar}" data-code="${c.code}" data-ex="${c.ex}">${EnrollState.lang === 'ar' ? c.ar : c.en}</option>`).join('');
+            sel.innerHTML = `<option value="" disabled ${prev ? '' : 'selected'}>${esc(T().oCountryNone)}</option>` +
+                COUNTRIES.map(c => `<option value="${esc(c.ar)}" data-iso="${esc(c.iso)}" data-code="${esc(c.code)}" data-ex="${esc(c.ex)}">${esc(c.flag)} ${esc(EnrollState.lang === 'ar' ? c.ar : c.en)}</option>`).join('');
             if (prev) sel.value = prev;
         }
 
-        function getCurrentCountryInfo() {
-            const opt = el('f-country')?.selectedOptions?.[0];
-            return {
-                code: opt?.dataset?.code || '',
-                ex: opt?.dataset?.ex || '10XXXXXXXX'
-            };
+        function renderPhoneCodeOptions() {
+            const sel = el('f-phone-code');
+            if (!sel) return;
+            const prev = sel.value;
+            sel.setAttribute('aria-label', T().phoneCodeAria);
+
+            sel.innerHTML = COUNTRIES.map(c => {
+                if (c.iso === 'OTHER') {
+                    return `<option value="OTHER">${esc(T().phoneCodeOther)}</option>`;
+                }
+                return `<option value="${esc(c.iso)}" data-code="${esc(c.code)}" data-ex="${esc(c.ex)}">${esc(c.flag)} +${esc(c.code)}</option>`;
+            }).join('');
+
+            if (prev && COUNTRY_BY_ISO[prev]) {
+                sel.value = prev;
+            } else {
+                const cIso = COUNTRY_BY_AR[val('f-country')]?.iso || 'EG';
+                sel.value = COUNTRY_BY_ISO[cIso] ? cIso : 'OTHER';
+            }
         }
 
-        function syncPhoneCode() {
-            const chip = el('f-phone-code');
+        function getSelectedPhoneCountry() {
+            const iso = val('f-phone-code');
+            return COUNTRY_BY_ISO[iso] || COUNTRY_BY_ISO.OTHER;
+        }
+
+        function updatePhonePlaceholders() {
             const phoneInp = el('f-parent-phone');
-            const info = getCurrentCountryInfo();
-            if (chip) {
-                chip.textContent = info.code ? `+${info.code}` : '+';
-                chip.classList.toggle('opacity-60', !info.code);
+            const phone2Inp = el('f-phone2');
+            const info = getSelectedPhoneCountry();
+            if (phoneInp) phoneInp.placeholder = info.ex || '+XXXXXXXXXXX';
+            if (phone2Inp) {
+                phone2Inp.placeholder = info.code ? `+${info.code}${info.ex}` : '+XXXXXXXXXXX';
             }
-            if (phoneInp) phoneInp.placeholder = info.ex;
+        }
+
+        function syncPhoneCodeFromCountry(force = false) {
+            const countryObj = COUNTRY_BY_AR[val('f-country')];
+            const phoneCodeSel = el('f-phone-code');
+            if (!phoneCodeSel) return;
+            if (countryObj && (force || !EnrollState.phoneCodeManual || !val('f-parent-phone'))) {
+                phoneCodeSel.value = countryObj.iso;
+                if (force) EnrollState.phoneCodeManual = false;
+            }
+            updatePhonePlaceholders();
+            updateLivePhoneFeedback(false);
+        }
+
+        function isFakeDigitPattern(digits) {
+            if (!digits || digits.length < 6) return true;
+            if (/^(\d)\1+$/.test(digits)) return true;
+            const seq = '01234567890123456789', rseq = '98765432109876543210';
+            return digits.length >= 7 && (seq.includes(digits) || rseq.includes(digits));
+        }
+
+        // =========================================================================
+        // 🌍 محرك التحقق العالمي من أرقام الموبايل (240+ دولة عبر Google libphonenumber)
+        // =========================================================================
+        function validateGlobalPhone(rawInput, selectedIso, { requireMobile = true } = {}) {
+            const cleanedRaw = cleanRawPhoneText(rawInput);
+            if (!cleanedRaw) return { ok: false, reason: 'empty' };
+
+            let compact = cleanedRaw.replace(/[\s\-().]/g, '');
+            if (compact.startsWith('00')) compact = '+' + compact.slice(2);
+
+            if (/[^\d+]/.test(compact) || (compact.indexOf('+', 1) !== -1)) {
+                return { ok: false, reason: 'invalid' };
+            }
+
+            const isoArg = (selectedIso && selectedIso !== 'OTHER') ? selectedIso : undefined;
+            const countryInfo = isoArg ? COUNTRY_BY_ISO[isoArg] : null;
+            const lp = window.libphonenumber;
+
+            if (lp && typeof lp.parsePhoneNumberFromString === 'function') {
+                if (!compact.startsWith('+') && !isoArg) {
+                    return { ok: false, reason: 'missing_code' };
+                }
+
+                let parsed = lp.parsePhoneNumberFromString(compact, isoArg);
+
+                if ((!parsed || !parsed.isValid()) && !compact.startsWith('+')) {
+                    if (countryInfo?.code && compact.startsWith(countryInfo.code)) {
+                        const alt = lp.parsePhoneNumberFromString('+' + compact);
+                        if (alt && alt.isValid()) parsed = alt;
+                    } else if (compact.length >= 10) {
+                        const altAny = lp.parsePhoneNumberFromString('+' + compact);
+                        if (altAny && altAny.isValid() && (!isoArg || altAny.country === isoArg)) {
+                            parsed = altAny;
+                        }
+                    }
+                }
+
+                if (parsed && parsed.isValid()) {
+                    const natDigits = String(parsed.nationalNumber || '').replace(/\D/g, '');
+                    if (isFakeDigitPattern(natDigits)) return { ok: false, reason: 'invalid' };
+
+                    const type = typeof parsed.getType === 'function' ? parsed.getType() : undefined;
+                    if (requireMobile && type) {
+                        if (type === 'FIXED_LINE') return { ok: false, reason: 'landline' };
+                        const disallowed = ['TOLL_FREE', 'PREMIUM_RATE', 'SHARED_COST', 'PAGER', 'UAN', 'VOICEMAIL'];
+                        if (disallowed.includes(type)) return { ok: false, reason: 'not_mobile' };
+                    }
+
+                    return {
+                        ok: true,
+                        e164: parsed.number,
+                        formatted: parsed.formatInternational(),
+                        national: parsed.formatNational(),
+                        country: parsed.country || '',
+                        callingCode: parsed.countryCallingCode || '',
+                        type: type || ''
+                    };
+                }
+
+                if (typeof lp.validatePhoneNumberLength === 'function') {
+                    const lenStatus = lp.validatePhoneNumberLength(compact, isoArg);
+                    if (lenStatus === 'TOO_SHORT') return { ok: false, reason: 'too_short' };
+                    if (lenStatus === 'TOO_LONG') return { ok: false, reason: 'too_long' };
+                }
+                return { ok: false, reason: 'invalid' };
+            }
+
+            // المسار الاحتياطي (Fallback)
+            let e164 = compact;
+            if (!e164.startsWith('+')) {
+                if (!countryInfo?.code) return { ok: false, reason: 'missing_code' };
+                let local = e164;
+                if (local.startsWith(countryInfo.code) && local.length > 9) local = local.slice(countryInfo.code.length);
+                if (isoArg !== 'CI' && isoArg !== 'IT') local = local.replace(/^0+/, '');
+                e164 = `+${countryInfo.code}${local}`;
+            }
+
+            const digits = e164.replace(/\D/g, '');
+            if (digits.length < 8) return { ok: false, reason: 'too_short' };
+            if (digits.length > 15) return { ok: false, reason: 'too_long' };
+            if (isFakeDigitPattern(digits)) return { ok: false, reason: 'invalid' };
+
+            return { ok: true, e164, formatted: e164, national: e164, country: isoArg || '', callingCode: countryInfo?.code || '', type: '' };
+        }
+
+        function getPhoneErrorMessage(reason) {
+            const t = T();
+            switch (reason) {
+                case 'too_short': return t.errPhoneShort;
+                case 'too_long': return t.errPhoneLong;
+                case 'landline': return t.errPhoneLandline;
+                case 'not_mobile': return t.errPhoneNotMobile;
+                case 'missing_code': return t.errPhoneMissingCode;
+                default: return t.errPhoneInvalid;
+            }
+        }
+
+        function getPrimaryPhoneResult() {
+            return validateGlobalPhone(val('f-parent-phone'), val('f-phone-code'), { requireMobile: true });
+        }
+
+        function getSecondaryPhoneResult() {
+            const raw = val('f-phone2');
+            if (!raw) return { ok: true, empty: true, e164: '', formatted: '' };
+            return validateGlobalPhone(raw, val('f-phone-code'), { requireMobile: false });
+        }
+
+        function updateLivePhoneFeedback(normalizeOnBlur = false) {
+            const inp = el('f-parent-phone');
+            const capsule = el('phone-capsule');
+            const statusEl = el('phone-live-status');
+            if (!inp || !statusEl || !capsule) return;
+
+            const raw = val('f-parent-phone');
+            if (!raw) {
+                statusEl.classList.add('hidden');
+                statusEl.textContent = '';
+                capsule.classList.remove('enroll-valid');
+                return;
+            }
+
+            const res = getPrimaryPhoneResult();
+
+            if (res.ok) {
+                if (normalizeOnBlur && res.country) {
+                    const phoneCodeSel = el('f-phone-code');
+                    if (phoneCodeSel) {
+                        if (COUNTRY_BY_ISO[res.country]) {
+                            phoneCodeSel.value = res.country;
+                            if (res.national && cleanRawPhoneText(raw).startsWith('+')) {
+                                inp.value = res.national;
+                            }
+                            if (COUNTRY_BY_AR[val('f-country')]?.iso !== res.country) {
+                                EnrollState.phoneCodeManual = true;
+                            }
+                        } else {
+                            phoneCodeSel.value = 'OTHER';
+                            EnrollState.phoneCodeManual = true;
+                            inp.value = res.formatted;
+                        }
+                        updatePhonePlaceholders();
+                    }
+                }
+
+                clearFieldError('f-parent-phone');
+                capsule.classList.add('enroll-valid');
+                statusEl.className = 'phone-live-status is-ok';
+                statusEl.innerHTML = `${esc(T().livePhoneOk)} <span dir="ltr">${esc(res.formatted)}</span>`;
+            } else {
+                capsule.classList.remove('enroll-valid');
+                if (res.reason === 'landline') {
+                    statusEl.className = 'phone-live-status is-warn';
+                    statusEl.textContent = T().livePhoneLandline;
+                } else {
+                    statusEl.classList.add('hidden');
+                    statusEl.textContent = '';
+                    if (normalizeOnBlur) {
+                        markFieldError('f-parent-phone', 'err-phone', getPhoneErrorMessage(res.reason));
+                    }
+                }
+            }
+        }
+
+        function getParsedAge() {
+            const raw = toEnDigits(val('f-age'));
+            if (!/^\d{1,2}$/.test(raw)) return NaN;
+            return parseInt(raw, 10);
         }
 
         function isAdultStudent() {
-            const age = parseInt(val('f-age'), 10);
+            const age = getParsedAge();
             return Number.isInteger(age) && age >= 18;
         }
 
         function syncAgeMode() {
-            const adult = isAdultStudent();
+            const age = getParsedAge();
+            const adult = Number.isInteger(age) && age >= 18;
             const t = T();
             const parentBox = el('parent-name-box');
+            const phoneBox = el('phone-field-box');
             const parentInp = el('f-parent-name');
             const phoneLbl = el('t-l-phone');
             const adultNote = el('f-phone-adult-note');
+            const badge = el('age-stage-badge');
 
             parentBox?.classList.toggle('hidden', adult);
+            phoneBox?.classList.toggle('adult-span-2', adult);
             if (parentInp) parentInp.required = !adult;
             if (phoneLbl) phoneLbl.textContent = adult ? t.lPhoneStudent : t.lPhone;
             if (adultNote) {
                 adultNote.textContent = t.adultNote;
                 adultNote.classList.toggle('hidden', !adult);
+            }
+
+            // شارة المرحلة العمرية التلقائية
+            if (badge) {
+                if (Number.isInteger(age) && age >= 4 && age <= 99) {
+                    if (age < 10) {
+                        badge.className = 'age-stage-badge is-kids';
+                        badge.textContent = t.stageKids;
+                    } else if (age < 18) {
+                        badge.className = 'age-stage-badge is-youth';
+                        badge.textContent = t.stageYouth;
+                    } else {
+                        badge.className = 'age-stage-badge is-adult';
+                        badge.textContent = t.stageAdult;
+                    }
+                } else {
+                    badge.className = 'age-stage-badge hidden';
+                    badge.textContent = '';
+                }
             }
         }
 
@@ -916,33 +2090,65 @@
             const t = T();
             const cs = el('f-course');
             const ts = el('f-teacher');
+            const courseBox = el('course-field-box');
+            const teacherBox = el('teacher-field-box');
 
             if (cs) {
                 const prevC = cs.value;
-                const noneTxt = EnrollState.courses.length ? t.courseNone : t.noCourses;
-                cs.innerHTML = `<option value="">${noneTxt}</option>` +
-                    EnrollState.courses.map(r => `<option value="${r.title}">${r.title}</option>`).join('');
+                cs.innerHTML = '';
+                const defaultOpt = document.createElement('option');
+                defaultOpt.value = '';
+                defaultOpt.textContent = t.courseNone;
+                cs.appendChild(defaultOpt);
+
+                EnrollState.courses.forEach(r => {
+                    if (!r?.title) return;
+                    const opt = document.createElement('option');
+                    opt.value = r.title;
+                    opt.dataset.id = r.id || '';
+                    opt.textContent = r.audience ? `${r.title} — ${r.audience}` : r.title;
+                    cs.appendChild(opt);
+                });
+
                 if (prevC) cs.value = prevC;
+                if (EnrollState.coursesLoaded && courseBox) {
+                    courseBox.classList.toggle('hidden', EnrollState.courses.length === 0);
+                }
             }
 
             if (ts) {
                 const prevT = ts.value;
-                ts.innerHTML = `<option value="">${t.teacherNone}</option>` +
-                    EnrollState.teachers.map(tch => {
-                        const rawName = EnrollState.lang === 'en' ? (tch.name_en || tch.name_ar) : (tch.name_ar || tch.name_en);
-                        const label = `${tch.title ? tch.title + ' ' : ''}${rawName || ''}`.trim();
-                        const storedVal = `${tch.title ? tch.title + ' ' : ''}${tch.name_ar || tch.name_en || ''}`.trim();
-                        return `<option value="${storedVal}">${label}</option>`;
-                    }).join('');
+                ts.innerHTML = '';
+                const defaultOpt = document.createElement('option');
+                defaultOpt.value = '';
+                defaultOpt.textContent = t.teacherNone;
+                ts.appendChild(defaultOpt);
+
+                EnrollState.teachers.forEach(tch => {
+                    const rawName = EnrollState.lang === 'en' ? (tch.name_en || tch.name_ar) : (tch.name_ar || tch.name_en);
+                    const label = `${tch.title ? tch.title + ' ' : ''}${rawName || ''}`.trim();
+                    const storedVal = `${tch.title ? tch.title + ' ' : ''}${tch.name_ar || tch.name_en || ''}`.trim();
+                    if (!storedVal) return;
+                    const opt = document.createElement('option');
+                    opt.value = storedVal;
+                    opt.dataset.id = tch.id || '';
+                    opt.textContent = label;
+                    ts.appendChild(opt);
+                });
+
                 if (prevT) ts.value = prevT;
+                if (EnrollState.teachersLoaded && teacherBox) {
+                    teacherBox.classList.toggle('hidden', EnrollState.teachers.length === 0);
+                }
             }
+            syncSelectEmptyStates();
         }
 
         async function loadCoursesAndTeachers() {
             const cs = el('f-course');
             const ts = el('f-teacher');
-            if (cs) cs.innerHTML = `<option value="">${T().loading}</option>`;
-            if (ts) ts.innerHTML = `<option value="">${T().loading}</option>`;
+            if (cs) cs.innerHTML = `<option value="">${esc(T().loading)}</option>`;
+            if (ts) ts.innerHTML = `<option value="">${esc(T().loading)}</option>`;
 
             try {
                 const [r1, r2] = await Promise.allSettled([
@@ -950,20 +2156,73 @@
                     sb.from('teachers_public').select('id,name_ar,name_en,title')
                 ]);
 
-                if (r1.status === 'fulfilled' && r1.value?.data) {
+                if (r1.status === 'fulfilled' && !r1.value?.error && Array.isArray(r1.value?.data)) {
                     EnrollState.courses = r1.value.data;
                 }
+                EnrollState.coursesLoaded = true;
 
-                if (r2.status === 'fulfilled' && !r2.value?.error && r2.value?.data) {
+                if (r2.status === 'fulfilled' && !r2.value?.error && Array.isArray(r2.value?.data)) {
                     EnrollState.teachers = r2.value.data;
                 } else {
                     const fallback = await sb.from('teachers').select('id,name_ar,name_en,title,status');
-                    EnrollState.teachers = (fallback.data || []).filter(t => t.status !== 'deleted');
+                    EnrollState.teachers = (fallback.data || []).filter(tch => tch.status !== 'deleted');
                 }
-            } catch {}
+                EnrollState.teachersLoaded = true;
+            } catch {
+                EnrollState.coursesLoaded = true;
+                EnrollState.teachersLoaded = true;
+            }
 
             renderCoursesAndTeachersDropdowns();
             restoreDraftSelectionsOnly();
+            applyUrlParamsAsync();
+            syncSelectEmptyStates();
+        }
+
+        function applyUrlParamsSync() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const ref = (params.get('ref') || '').trim().toLowerCase();
+                const goal = (params.get('goal') || '').trim().toLowerCase();
+                if (ref && el('f-ref')) {
+                    const match = [...el('f-ref').options].find(o => o.value.toLowerCase() === ref);
+                    if (match) el('f-ref').value = match.value;
+                }
+                if (goal && el('f-goal')) {
+                    const match = [...el('f-goal').options].find(o => o.value.toLowerCase() === goal);
+                    if (match) el('f-goal').value = match.value;
+                }
+            } catch {}
+        }
+
+        function applyUrlParamsAsync() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const courseParam = (params.get('course') || '').trim().toLowerCase();
+                const teacherParam = (params.get('teacher') || '').trim().toLowerCase();
+
+                if (courseParam && el('f-course')) {
+                    const match = [...el('f-course').options].find(o =>
+                        o.value && (
+                            o.value.toLowerCase() === courseParam ||
+                            (o.dataset.id || '').toLowerCase() === courseParam ||
+                            o.value.toLowerCase().includes(courseParam)
+                        )
+                    );
+                    if (match) el('f-course').value = match.value;
+                }
+
+                if (teacherParam && el('f-teacher')) {
+                    const match = [...el('f-teacher').options].find(o =>
+                        o.value && (
+                            o.value.toLowerCase() === teacherParam ||
+                            (o.dataset.id || '').toLowerCase() === teacherParam ||
+                            o.textContent.toLowerCase().includes(teacherParam)
+                        )
+                    );
+                    if (match) el('f-teacher').value = match.value;
+                }
+            } catch {}
         }
 
         function applyLanguage(lang) {
@@ -975,17 +2234,18 @@
             document.documentElement.setAttribute('lang', EnrollState.lang);
             document.title = t.title;
 
-            const setTxt = (id, v) => { const e = el(id); if (e && v != null) e.innerHTML = v; };
+            const setTxt = (id, v) => { const e = el(id); if (e && v != null) e.textContent = v; };
+            const setHtml = (id, v) => { const e = el(id); if (e && v != null) e.innerHTML = v; };
             const setPh = (id, v) => { const e = el(id); if (e && v != null) e.placeholder = v; };
 
             setTxt('t-brand', t.brand); setTxt('t-heading', t.heading); setTxt('t-sub', t.sub);
-            setTxt('draft-note-text', t.draftNote);
+            setTxt('draft-note-text', t.draftNote); setTxt('btn-clear-draft', t.clearDraft);
             setTxt('sp-1', t.s1); setTxt('sp-2', t.s2); setTxt('sp-3', t.s3);
             setTxt('btn-prev', t.prev); setTxt('btn-next', t.next);
 
             setTxt('t-l-name', t.lName); setPh('f-student-name', t.phName);
             setTxt('t-l-age', t.lAge);
-            setTxt('t-l-gender', t.lGender); setTxt('o-gender-none', t.oNone); setTxt('o-gender-1', t.oG1); setTxt('o-gender-2', t.oG2);
+            setTxt('t-l-gender', t.lGender); setTxt('o-gender-1', t.oG1); setTxt('o-gender-2', t.oG2);
             setTxt('t-l-level', t.lLevel); setTxt('o-level-none', t.oNone); setTxt('o-level-1', t.o1); setTxt('o-level-2', t.o2); setTxt('o-level-3', t.o3); setTxt('o-level-4', t.o4);
             setTxt('t-l-country', t.lCountry);
             setTxt('t-l-city', t.lCity); setPh('f-city', t.phCity);
@@ -994,19 +2254,31 @@
 
             setTxt('t-l-goal', t.lGoal); setTxt('o-goal-none', t.oNone); setTxt('o-goal-1', t.oGoal1); setTxt('o-goal-2', t.oGoal2); setTxt('o-goal-3', t.oGoal3); setTxt('o-goal-4', t.oGoal4); setTxt('o-goal-5', t.oGoal5);
             setTxt('t-l-course', t.lCourse); setTxt('t-l-teacher', t.lTeacher);
+            setTxt('t-l-tgender', t.lTGender); setTxt('o-tg-1', t.oTG1); setTxt('o-tg-2', t.oTG2); setTxt('o-tg-3', t.oTG3);
             setTxt('t-l-time', t.lTime); setTxt('o-time-none', t.oNone); setTxt('o-time-1', t.oT1); setTxt('o-time-2', t.oT2); setTxt('o-time-3', t.oT3); setTxt('o-time-4', t.oT4); setTxt('o-time-5', t.oT5);
-            setTxt('t-l-sessions', t.lSessions); setTxt('o-sw-none', t.oNone); setTxt('o-sw-5', t.sw5);
-            setTxt('t-l-stype', t.lStype); setTxt('o-st-none', t.oNone); setTxt('o-st-1', t.st1); setTxt('o-st-2', t.st2); setTxt('o-st-3', t.st3);
+            setTxt('t-l-sessions', t.lSessions); setTxt('o-sw-5', t.sw5); setTxt('sessions-hint', t.sessionsHint);
+            setTxt('t-l-stype', t.lStype); setTxt('o-st-1', t.st1); setTxt('o-st-2', t.st2); setTxt('o-st-3', t.st3);
             setTxt('t-l-exp', t.lExp); setTxt('o-exp-none', t.oNone); setTxt('o-exp-1', t.oE1); setTxt('o-exp-2', t.oE2); setTxt('o-exp-3', t.oE3);
             setTxt('t-l-ref', t.lRef); setTxt('o-ref-none', t.oNone); setTxt('o-ref-1', t.oR1); setTxt('o-ref-2', t.oR2); setTxt('o-ref-3', t.oR3); setTxt('o-ref-4', t.oR4);
             setTxt('t-l-days', t.lDays);
+            setTxt('t-day-times-title', t.dayTimesTitle);
+            setTxt('btn-apply-all-times', t.applyAllTimes);
             setTxt('t-l-note', t.lNote); setPh('f-note', t.phNote);
 
             setTxt('review-title', t.reviewTitle);
+            setTxt('rev-card-1-title', t.revCard1);
+            setTxt('rev-card-2-title', t.revCard2);
+            setTxt('btn-edit-step1', t.editShort);
+            setTxt('btn-edit-step2', t.editShort);
             setTxt('btn-submit-text', t.submit);
             setTxt('t-consent', t.consent);
-            setTxt('t-s-title', t.sTitle); setTxt('t-s-body', t.sBody);
+            setTxt('t-s-title', t.sTitle); setHtml('t-s-body', t.sBody);
+            setTxt('t-ref-label', t.refLabel);
+            setTxt('ns-1', t.ns1); setTxt('ns-2', t.ns2); setTxt('ns-3', t.ns3);
+            setTxt('dup-notice', t.dupNotice);
             setTxt('wa-confirm-btn', t.confirmBtn); setTxt('wa-confirm-cap', t.confirmCap);
+            setTxt('btn-copy-summary', t.copyBtn);
+            setTxt('btn-another-sibling', t.siblingBtn);
             setTxt('btn-another-student', t.anotherBtn);
             setTxt('t-footer', t.footer);
 
@@ -1022,25 +2294,51 @@
             if (inqLink) { inqLink.href = waUrl; inqLink.textContent = t.inqLink; }
 
             renderCountryOptions();
-            syncPhoneCode();
+            renderPhoneCodeOptions();
+            updatePhonePlaceholders();
             syncAgeMode();
+            renderTimezoneHint();
             renderCoursesAndTeachersDropdowns();
+            syncSegmentedGroups();
+            syncSelectEmptyStates();
+            syncDaySelectionLimits();
+            updateLivePhoneFeedback(false);
             if (EnrollState.step === 3) buildReview();
 
             const sw = el('lang-switcher');
             if (sw) sw.value = EnrollState.lang;
         }
 
+        function getVisualTarget(inputId) {
+            if (inputId === 'f-parent-phone') return el('phone-capsule');
+            const seg = document.querySelector(`.seg-group[data-target="${inputId}"]`);
+            return seg || el(inputId);
+        }
+
+        function clearFieldError(inputId) {
+            const target = getVisualTarget(inputId);
+            const errId = FIELD_ERROR_MAP[inputId];
+            if (target) target.classList.remove('enroll-invalid');
+            if (errId) {
+                const p = el(errId);
+                if (p) { p.classList.add('hidden'); p.textContent = ''; }
+            }
+        }
+
         function clearErrors() {
             document.querySelectorAll('.enroll-field-err').forEach(p => { p.classList.add('hidden'); p.textContent = ''; });
-            document.querySelectorAll('.lux-input.enroll-invalid').forEach(inp => inp.classList.remove('enroll-invalid'));
+            document.querySelectorAll('.enroll-invalid').forEach(node => node.classList.remove('enroll-invalid'));
             el('form-error')?.classList.add('hidden');
         }
 
         function markFieldError(inputId, errId, msg) {
-            const p = el(errId), inp = el(inputId);
+            const p = el(errId);
+            const target = getVisualTarget(inputId);
             if (p) { p.textContent = msg; p.classList.remove('hidden'); }
-            if (inp) inp.classList.add('enroll-invalid');
+            if (target) {
+                target.classList.remove('enroll-valid');
+                target.classList.add('enroll-invalid');
+            }
         }
 
         function isNameValid(v) {
@@ -1053,26 +2351,6 @@
             return !junk.includes(v.toLowerCase());
         }
 
-        function composeInternationalPhone(rawLocal) {
-            const code = getCurrentCountryInfo().code;
-            let local = String(rawLocal || '').replace(/[\s\-().]/g, '');
-            if (/^00/.test(local)) local = '+' + local.slice(2);
-            local = local.replace(/^\+/, '');
-            if (code && local.startsWith(code)) local = local.slice(code.length);
-            local = local.replace(/^0+/, '');
-            return code ? `+${code}${local}` : local;
-        }
-
-        function isPhoneValid(raw, minDigits = 9) {
-            let ph = String(raw || '').replace(/[\s\-().]/g, '');
-            if (/^00/.test(ph)) ph = '+' + ph.slice(2);
-            if (!new RegExp(`^\\+?\\d{${minDigits},15}$`).test(ph)) return false;
-            const digits = ph.replace(/\D/g, '');
-            if (/^(\d)\1+$/.test(digits)) return false;
-            const seq = '01234567890123456789', rseq = '98765432109876543210';
-            return !seq.includes(digits) && !rseq.includes(digits);
-        }
-
         function validateStep(stepNum) {
             clearErrors();
             const t = T();
@@ -1080,18 +2358,18 @@
 
             if (stepNum === 1) {
                 if (!isNameValid(val('f-student-name'))) errs.push(['f-student-name', 'err-name', t.errName]);
-                const age = parseInt(val('f-age'), 10);
+                const age = getParsedAge();
                 if (!(Number.isInteger(age) && age >= 4 && age <= 99)) errs.push(['f-age', 'err-age', t.errAge]);
                 if (!val('f-gender')) errs.push(['f-gender', 'err-gender', t.errGender]);
                 if (!val('f-level')) errs.push(['f-level', 'err-level', t.errLevel]);
                 if (!val('f-country')) errs.push(['f-country', 'err-country', t.errCountry]);
                 if (!isAdultStudent() && !isNameValid(val('f-parent-name'))) errs.push(['f-parent-name', 'err-parent', t.errName]);
 
-                const fullPhone = composeInternationalPhone(val('f-parent-phone'));
-                if (!isPhoneValid(fullPhone, 9)) errs.push(['f-parent-phone', 'err-phone', t.errPhone]);
+                const p1 = getPrimaryPhoneResult();
+                if (!p1.ok) errs.push(['f-parent-phone', 'err-phone', getPhoneErrorMessage(p1.reason)]);
 
-                const p2 = val('f-phone2');
-                if (p2 && !isPhoneValid(p2, 8)) errs.push(['f-phone2', 'err-phone2', t.errPhone2]);
+                const p2 = getSecondaryPhoneResult();
+                if (!p2.ok) errs.push(['f-phone2', 'err-phone2', t.errPhone2]);
             } else if (stepNum === 2) {
                 if (!val('f-goal')) errs.push(['f-goal', 'err-goal', t.errGoal]);
                 if (!val('f-time')) errs.push(['f-time', 'err-time', t.errTime]);
@@ -1099,93 +2377,138 @@
 
             errs.forEach(([inp, eid, msg]) => markFieldError(inp, eid, msg));
             if (errs.length) {
-                el(errs[0][0])?.focus();
+                const firstTarget = el(errs[0][0]);
+                if (firstTarget && firstTarget.type !== 'hidden') firstTarget.focus();
+                else getVisualTarget(errs[0][0])?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 return false;
             }
             return true;
         }
 
+        function renderReviewRows(containerId, rows) {
+            const box = el(containerId);
+            if (!box) return;
+            box.innerHTML = rows.map(([label, value, isWide, isLtr]) => {
+                const cleanLabel = String(label || '').replace(/\s*\*$/, '').replace(/\s*\((اختياري|optional)\)$/, '');
+                const dirAttr = isLtr && value ? ' dir="ltr"' : '';
+                return `<div class="review-row${isWide ? ' wide' : ''}"><span class="k">${esc(cleanLabel)}</span><span class="v"${dirAttr}>${esc(value || '—')}</span></div>`;
+            }).join('');
+        }
+
         function buildReview() {
             const t = T();
+            const isAr = EnrollState.lang === 'ar';
             const adult = isAdultStudent();
-            const days = [...document.querySelectorAll('#f-days input:checked')].map(i => {
-                const sp = i.closest('label')?.querySelector('span');
-                return sp ? sp.textContent : i.value;
-            });
+            const p1 = getPrimaryPhoneResult();
+            const p2 = getSecondaryPhoneResult();
+            const scheduleList = getFormattedScheduleList(EnrollState.lang);
 
-            const rows = [
+            const card1Rows = [
                 [t.lName, val('f-student-name')],
-                [t.lAge, val('f-age')],
+                [t.lAge, toEnDigits(val('f-age'))],
                 [t.lGender, selText('f-gender')],
                 [t.lLevel, selText('f-level')],
                 [t.lCountry, selText('f-country')],
                 [t.lCity, val('f-city')],
                 ...(adult ? [] : [[t.lParent, val('f-parent-name')]]),
-                [adult ? t.lPhoneStudent : t.lPhone, composeInternationalPhone(val('f-parent-phone'))],
-                [t.lPhone2, val('f-phone2')],
+                [adult ? t.lPhoneStudent : t.lPhone, p1.ok ? p1.formatted : val('f-parent-phone'), false, true],
+                [t.lPhone2, p2.ok && !p2.empty ? p2.formatted : val('f-phone2'), false, true]
+            ];
+
+            const card2Rows = [
                 [t.lGoal, selText('f-goal')],
-                [t.lCourse, selText('f-course')],
-                [t.lTeacher, selText('f-teacher')],
+                ...(el('course-field-box')?.classList.contains('hidden') ? [] : [[t.lCourse, selText('f-course')]]),
+                ...(el('teacher-field-box')?.classList.contains('hidden') ? [] : [[t.lTeacher, selText('f-teacher')]]),
+                [t.lTGender, selText('f-teacher-gender')],
                 [t.lTime, selText('f-time')],
+                ...(EnrollState.tzLabel ? [[t.lTimezone, EnrollState.tzLabel]] : []),
                 [t.lSessions, selText('f-sessions')],
                 [t.lStype, selText('f-stype')],
-                [t.lDays, days.join('، ')],
+                [t.lSchedule, scheduleList.join(isAr ? '، ' : ', '), true],
                 [t.lExp, selText('f-exp')],
                 [t.lRef, selText('f-ref')],
                 [t.lNote, val('f-note'), true]
             ];
 
-            const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            el('review-grid').innerHTML = rows.map(([label, value, isWide]) => {
-                const cleanLabel = String(label || '').replace(/\s*\*$/, '').replace(/\s*\((اختياري|optional)\)$/, '');
-                return `<div class="review-row${isWide ? ' wide' : ''}"><span class="k">${esc(cleanLabel)}</span><span class="v">${esc(value || '—')}</span></div>`;
-            }).join('');
+            renderReviewRows('review-grid-1', card1Rows);
+            renderReviewRows('review-grid-2', card2Rows);
         }
 
-        function goToStep(stepNum) {
+        function goToStep(stepNum, options = {}) {
+            const prevStep = EnrollState.step;
             EnrollState.step = stepNum;
             const form = el('enroll-form');
             const prog = el('step-progress');
+
             if (form) form.setAttribute('data-step', String(stepNum));
             if (prog) {
                 prog.setAttribute('aria-valuenow', String(stepNum));
                 prog.querySelectorAll('.step-seg').forEach(seg => {
                     const n = parseInt(seg.dataset.s, 10);
+                    const isDone = n < stepNum;
                     seg.classList.toggle('is-active', n === stepNum);
-                    seg.classList.toggle('is-done', n < stepNum);
-                    seg.querySelector('.step-dot').textContent = n < stepNum ? '✓' : String(n);
+                    seg.classList.toggle('is-done', isDone);
+                    seg.disabled = !isDone;
+                    seg.querySelector('.step-dot').textContent = isDone ? '✓' : String(n);
+                });
+                prog.querySelectorAll('.step-link').forEach(link => {
+                    const linkIdx = parseInt(link.dataset.link, 10);
+                    link.classList.toggle('is-filled', stepNum > linkIdx);
                 });
             }
+
             el('btn-prev').disabled = stepNum === 1;
             el('btn-next').style.display = stepNum === 3 ? 'none' : '';
             el('step-counter').textContent = `${stepNum} / 3`;
             if (stepNum === 3) buildReview();
-            prog?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            if (!options.skipHistory && !options.fromPopState && stepNum !== prevStep) {
+                try { history.pushState({ enrollStep: stepNum }, ''); } catch {}
+            }
+            if (!options.skipScroll) {
+                prog?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
         }
 
         function saveDraft() {
             try {
                 const data = {};
                 DRAFT_FIELDS.forEach(id => { const f = el(id); if (f) data[id] = f.value; });
-                data._days = [...document.querySelectorAll('#f-days input:checked')].map(i => i.value);
+                data._days = getCheckedDayInputs().map(i => i.value);
+                data._dayTimes = { ...EnrollState.dayTimes };
+                data._phoneCodeManual = EnrollState.phoneCodeManual;
                 localStorage.setItem(DRAFT_KEY, JSON.stringify({ t: Date.now(), data }));
             } catch {}
+        }
+
+        function scheduleDraftSave() {
+            clearTimeout(EnrollState.saveTimer);
+            EnrollState.saveTimer = setTimeout(saveDraft, 400);
         }
 
         function restoreDraft() {
             try {
                 const raw = localStorage.getItem(DRAFT_KEY);
-                if (!raw) return;
+                if (!raw) return false;
                 const parsed = JSON.parse(raw);
                 if (!parsed?.t || (Date.now() - parsed.t > 30 * 864e5) || !parsed.data) {
                     localStorage.removeItem(DRAFT_KEY);
-                    return;
+                    return false;
                 }
                 let hasAny = false;
                 DRAFT_FIELDS.forEach(id => {
                     const f = el(id);
                     if (f && parsed.data[id]) { f.value = parsed.data[id]; hasAny = true; }
                 });
+                if (typeof parsed.data._phoneCodeManual === 'boolean') {
+                    EnrollState.phoneCodeManual = parsed.data._phoneCodeManual;
+                }
+                if (parsed.data._dayTimes && typeof parsed.data._dayTimes === 'object') {
+                    EnrollState.dayTimes = { ...parsed.data._dayTimes };
+                    Object.keys(EnrollState.dayTimes).forEach(k => {
+                        if (EnrollState.dayTimes[k]) EnrollState.manualDayTimes.add(k);
+                    });
+                }
                 if (Array.isArray(parsed.data._days)) {
                     document.querySelectorAll('#f-days input').forEach(i => {
                         i.checked = parsed.data._days.includes(i.value);
@@ -1193,11 +2516,18 @@
                     });
                 }
                 if (hasAny) {
+                    syncSegmentedGroups();
                     syncAgeMode();
-                    syncPhoneCode();
+                    updatePhonePlaceholders();
+                    updateLivePhoneFeedback(false);
+                    syncDaySelectionLimits();
+                    updateNoteCounter();
                     el('draft-note')?.classList.remove('hidden');
                 }
-            } catch {}
+                return hasAny;
+            } catch {
+                return false;
+            }
         }
 
         function restoreDraftSelectionsOnly() {
@@ -1209,25 +2539,65 @@
             } catch {}
         }
 
-        function buildWhatsAppSummary(composedPhone) {
+        function buildWhatsAppSummary(e164Phone, refCode) {
             const t = T();
+            const isAr = EnrollState.lang === 'ar';
             const adult = isAdultStudent();
+            const scheduleList = getFormattedScheduleList(EnrollState.lang);
+            const cleanLbl = (s) => String(s || '').replace(/\s*\*$/, '').replace(/\s*\((اختياري|optional)\)$/, '');
+
             const lines = [
-                t.sumHead,
-                `${t.lName.replace(' *', '')}: ${val('f-student-name')}`,
-                `${t.lAge.replace(' *', '')}: ${val('f-age')}`,
-                selText('f-gender') ? `${t.lGender.replace(' *', '')}: ${selText('f-gender')}` : '',
-                selText('f-level') ? `${t.lLevel.replace(' *', '')}: ${selText('f-level')}` : '',
-                selText('f-goal') ? `${t.lGoal.replace(' *', '')}: ${selText('f-goal')}` : '',
-                selText('f-course') ? `${t.lCourse.replace(' (اختياري)', '').replace(' (optional)', '')}: ${selText('f-course')}` : '',
-                selText('f-teacher') ? `${t.lTeacher.replace(' (اختياري)', '').replace(' (optional)', '')}: ${selText('f-teacher')}` : '',
-                val('f-country') ? `${t.lCountry.replace(' *', '')}: ${val('f-country')}` : '',
-                selText('f-time') ? `${t.lTime.replace(' *', '')}: ${selText('f-time')}` : '',
-                `${EnrollState.lang === 'ar' ? 'التواصل' : 'Contact'}: ${adult ? val('f-student-name') : val('f-parent-name')} — ${composedPhone}`,
-                val('f-city') ? `${EnrollState.lang === 'ar' ? 'المدينة' : 'City'}: ${val('f-city')}` : '',
-                val('f-note') ? `${EnrollState.lang === 'ar' ? 'ملاحظات' : 'Notes'}: ${val('f-note').slice(0, 200)}` : ''
+                `${t.sumHead} (${refCode})`,
+                `${cleanLbl(t.lName)}: ${val('f-student-name')}`,
+                `${cleanLbl(t.lAge)}: ${toEnDigits(val('f-age'))}`,
+                selText('f-gender') ? `${cleanLbl(t.lGender)}: ${selText('f-gender')}` : '',
+                selText('f-level') ? `${cleanLbl(t.lLevel)}: ${selText('f-level')}` : '',
+                selText('f-goal') ? `${cleanLbl(t.lGoal)}: ${selText('f-goal')}` : '',
+                selText('f-course') ? `${cleanLbl(t.lCourse)}: ${selText('f-course')}` : '',
+                selText('f-teacher') ? `${cleanLbl(t.lTeacher)}: ${selText('f-teacher')}` : '',
+                selText('f-teacher-gender') ? `${cleanLbl(t.lTGender)}: ${selText('f-teacher-gender')}` : '',
+                selText('f-country') ? `${cleanLbl(t.lCountry)}: ${selText('f-country')}` : '',
+                val('f-city') ? `${cleanLbl(t.lCity)}: ${val('f-city')}` : '',
+                selText('f-time') ? `${cleanLbl(t.lTime)}: ${selText('f-time')}` : '',
+                EnrollState.tzLabel ? `${t.lTimezone}: ${EnrollState.tzLabel}` : '',
+                selText('f-sessions') ? `${cleanLbl(t.lSessions)}: ${selText('f-sessions')}` : '',
+                selText('f-stype') ? `${cleanLbl(t.lStype)}: ${selText('f-stype')}` : '',
+                scheduleList.length ? `${t.lSchedule}: ${scheduleList.join(isAr ? '، ' : ', ')}` : '',
+                `${isAr ? 'التواصل' : 'Contact'}: ${adult ? val('f-student-name') : val('f-parent-name')} — ${e164Phone}`,
+                val('f-note') ? `${isAr ? 'ملاحظات' : 'Notes'}: ${val('f-note').slice(0, 220)}` : ''
             ].filter(Boolean);
             return lines.join('\n');
+        }
+
+        function showSuccessScreen({ refCode, summaryText, waUrl, isDuplicate = false, wasAdult = false }) {
+            EnrollState.lastSummaryText = summaryText;
+            EnrollState.lastWasAdult = wasAdult;
+
+            el('draft-note')?.classList.add('hidden');
+            el('step-progress')?.classList.add('hidden');
+            el('enroll-form')?.classList.add('hidden');
+
+            const refEl = el('ref-code-val');
+            if (refEl) refEl.textContent = refCode;
+
+            const dupBox = el('dup-notice');
+            if (dupBox) {
+                dupBox.textContent = T().dupNotice;
+                dupBox.classList.toggle('hidden', !isDuplicate);
+            }
+
+            const waConfirmBtn = el('wa-confirm-btn');
+            if (waConfirmBtn) waConfirmBtn.href = waUrl;
+
+            const copyBtn = el('btn-copy-summary');
+            if (copyBtn) copyBtn.textContent = T().copyBtn;
+
+            const siblingBtn = el('btn-another-sibling');
+            if (siblingBtn) siblingBtn.classList.toggle('hidden', wasAdult);
+
+            el('success-box')?.classList.remove('hidden');
+            el('success-box')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            if (!isDuplicate) launchRoyalConfetti();
         }
 
         async function handleFormSubmit(e) {
@@ -1248,24 +2618,68 @@
             const isAr = EnrollState.lang === 'ar';
             const adult = isAdultStudent();
             const studentName = val('f-student-name');
+            const studentAge = getParsedAge();
             const parentName = adult ? studentName : val('f-parent-name');
-            const composedPhone = composeInternationalPhone(val('f-parent-phone'));
+
+            const primaryPhoneRes = getPrimaryPhoneResult();
+            const secondaryPhoneRes = getSecondaryPhoneResult();
+            if (!primaryPhoneRes.ok) {
+                goToStep(1);
+                markFieldError('f-parent-phone', 'err-phone', getPhoneErrorMessage(primaryPhoneRes.reason));
+                return;
+            }
+
+            const e164Phone = primaryPhoneRes.e164;
+            const cleanPhone2 = (secondaryPhoneRes.ok && !secondaryPhoneRes.empty) ? secondaryPhoneRes.e164 : null;
             const rawUserNote = val('f-note');
 
-            const days = [...document.querySelectorAll('#f-days input:checked')].map(i => i.value);
+            // فخ البوتات (Honeypot)
+            if (val('f-website')) {
+                const fakeRef = generateRefCode();
+                const fakeSummary = buildWhatsAppSummary(e164Phone, fakeRef);
+                showSuccessScreen({
+                    refCode: fakeRef,
+                    summaryText: fakeSummary,
+                    waUrl: `https://wa.me/${ACADEMY_WA}?text=${encodeURIComponent(fakeSummary)}`,
+                    wasAdult: adult
+                });
+                return;
+            }
+
+            // منع الإرسال المكرر خلال 10 دقائق
+            const fingerprint = `${studentName.toLowerCase()}|${e164Phone}`;
+            try {
+                const last = JSON.parse(localStorage.getItem(LAST_SUBMIT_KEY) || 'null');
+                if (last && last.fp === fingerprint && (Date.now() - last.at < DUPLICATE_WINDOW_MS)) {
+                    showSuccessScreen({
+                        refCode: last.refCode,
+                        summaryText: last.summaryText,
+                        waUrl: last.waUrl,
+                        isDuplicate: true,
+                        wasAdult: adult
+                    });
+                    return;
+                }
+            } catch {}
+
+            const refCode = generateRefCode();
+            const scheduleList = getFormattedScheduleList(EnrollState.lang);
             const prefBits = [
+                `${isAr ? 'كود الطلب: ' : 'Ref: '}${refCode}`,
+                EnrollState.tzLabel ? `${isAr ? 'التوقيت: ' : 'Timezone: '}${EnrollState.tzLabel}` : '',
                 val('f-course') ? `${isAr ? 'الكورس المطلوب: ' : 'Requested course: '}${val('f-course')}` : '',
                 val('f-teacher') ? `${isAr ? 'المعلم المفضل: ' : 'Preferred teacher: '}${val('f-teacher')}` : '',
+                val('f-teacher-gender') ? `${isAr ? 'تفضيل جنس المعلم: ' : 'Teacher gender: '}${selText('f-teacher-gender')}` : '',
                 val('f-sessions') ? `${isAr ? 'عدد الحصص أسبوعيًا: ' : 'Sessions/week: '}${selText('f-sessions')}` : '',
                 val('f-stype') ? `${isAr ? 'نوع الحصة: ' : 'Session type: '}${selText('f-stype')}` : '',
-                days.length ? `${isAr ? 'أيام مفضلة: ' : 'Preferred days: '}${days.join('، ')}` : ''
+                scheduleList.length ? `${isAr ? 'أيام ومواعيد مقترحة: ' : 'Suggested schedule: '}${scheduleList.join(isAr ? '، ' : ', ')}` : ''
             ].filter(Boolean);
 
             const cleanComposedNote = [rawUserNote, prefBits.join(' | ')].filter(Boolean).join('\n') || null;
 
             const fullRow = {
                 student_name: studentName,
-                student_age: parseInt(val('f-age'), 10),
+                student_age: studentAge,
                 level: val('f-level'),
                 gender: val('f-gender'),
                 goal: val('f-goal'),
@@ -1273,32 +2687,32 @@
                 pref_time: val('f-time'),
                 referral: val('f-ref') || null,
                 city: val('f-city') || null,
-                phone2: val('f-phone2') || null,
+                phone2: cleanPhone2,
                 experience: val('f-exp') || null,
                 requested_course: val('f-course') || null,
                 requested_teacher: val('f-teacher') || null,
                 parent_name: parentName,
-                parent_phone: composedPhone,
+                parent_phone: e164Phone,
                 note: cleanComposedNote
             };
 
             const fallbackExtras = [
                 `${isAr ? 'الجنس: ' : 'Gender: '}${selText('f-gender')}`,
-                `${isAr ? 'الدولة: ' : 'Country: '}${val('f-country')}`,
+                `${isAr ? 'الدولة: ' : 'Country: '}${selText('f-country')}`,
                 `${isAr ? 'الهدف: ' : 'Goal: '}${selText('f-goal')}`,
                 `${isAr ? 'الوقت المفضل: ' : 'Preferred time: '}${selText('f-time')}`,
                 val('f-ref') ? `${isAr ? 'سمع عنا من: ' : 'Heard via: '}${selText('f-ref')}` : '',
                 val('f-city') ? `${isAr ? 'المدينة: ' : 'City: '}${val('f-city')}` : '',
-                val('f-phone2') ? `${isAr ? 'تليفون إضافي: ' : 'Extra phone: '}${val('f-phone2')}` : '',
+                cleanPhone2 ? `${isAr ? 'تليفون إضافي: ' : 'Extra phone: '}${cleanPhone2}` : '',
                 val('f-exp') ? `${isAr ? 'خبرة سابقة: ' : 'Experience: '}${selText('f-exp')}` : ''
             ].filter(Boolean).join(' | ');
 
             const coreRow = {
                 student_name: studentName,
-                student_age: fullRow.student_age,
+                student_age: studentAge,
                 level: fullRow.level,
                 parent_name: parentName,
-                parent_phone: composedPhone,
+                parent_phone: e164Phone,
                 note: [cleanComposedNote, fallbackExtras].filter(Boolean).join('\n')
             };
 
@@ -1312,16 +2726,21 @@
                     if (res.error) throw res.error;
                 }
 
-                try { localStorage.removeItem(DRAFT_KEY); } catch {}
-                el('draft-note')?.classList.add('hidden');
-                el('step-progress')?.classList.add('hidden');
-                el('enroll-form')?.classList.add('hidden');
+                const summaryText = buildWhatsAppSummary(e164Phone, refCode);
+                const waUrl = `https://wa.me/${ACADEMY_WA}?text=${encodeURIComponent(summaryText)}`;
 
-                const waConfirmBtn = el('wa-confirm-btn');
-                if (waConfirmBtn) {
-                    waConfirmBtn.href = `https://wa.me/${ACADEMY_WA}?text=${encodeURIComponent(buildWhatsAppSummary(composedPhone))}`;
-                }
-                el('success-box')?.classList.remove('hidden');
+                try {
+                    localStorage.removeItem(DRAFT_KEY);
+                    localStorage.setItem(LAST_SUBMIT_KEY, JSON.stringify({
+                        fp: fingerprint,
+                        refCode,
+                        summaryText,
+                        waUrl,
+                        at: Date.now()
+                    }));
+                } catch {}
+
+                showSuccessScreen({ refCode, summaryText, waUrl, isDuplicate: false, wasAdult: adult });
             } catch {
                 if (errBox) {
                     errBox.textContent = t.errNet;
@@ -1332,40 +2751,171 @@
             }
         }
 
-        window.resetFormForAnotherStudent = function() {
+        function resetForm(keepFamilyDetails = false) {
             const form = el('enroll-form');
             const btn = el('btn-submit');
             const btnText = el('btn-submit-text');
             if (!form) return;
 
+            const savedFamily = keepFamilyDetails ? {
+                parentName: val('f-parent-name'),
+                country: val('f-country'),
+                phoneCode: val('f-phone-code'),
+                phoneCodeManual: EnrollState.phoneCodeManual,
+                city: val('f-city'),
+                phone: val('f-parent-phone'),
+                phone2: val('f-phone2'),
+                ref: val('f-ref')
+            } : null;
+
             form.reset();
+            ['f-gender', 'f-teacher-gender', 'f-stype', 'f-sessions'].forEach(id => {
+                if (el(id)) el(id).value = '';
+            });
+            EnrollState.dayTimes = {};
+            EnrollState.manualDayTimes.clear();
+
             clearErrors();
+            el('phone-capsule')?.classList.remove('enroll-valid');
             try { localStorage.removeItem(DRAFT_KEY); } catch {}
+            el('draft-note')?.classList.add('hidden');
+
+            if (savedFamily) {
+                if (el('f-parent-name')) el('f-parent-name').value = savedFamily.parentName;
+                if (el('f-country')) el('f-country').value = savedFamily.country;
+                if (el('f-phone-code') && savedFamily.phoneCode) el('f-phone-code').value = savedFamily.phoneCode;
+                EnrollState.phoneCodeManual = savedFamily.phoneCodeManual;
+                if (el('f-city')) el('f-city').value = savedFamily.city;
+                if (el('f-parent-phone')) el('f-parent-phone').value = savedFamily.phone;
+                if (el('f-phone2')) el('f-phone2').value = savedFamily.phone2;
+                if (el('f-ref')) el('f-ref').value = savedFamily.ref;
+            } else {
+                EnrollState.phoneCodeManual = false;
+                detectDefaultCountry();
+            }
 
             if (btn) btn.disabled = false;
             if (btnText) btnText.textContent = T().submit;
 
             el('success-box')?.classList.add('hidden');
+            el('dup-notice')?.classList.add('hidden');
             el('step-progress')?.classList.remove('hidden');
             form.classList.remove('hidden');
 
-            syncPhoneCode();
+            syncSegmentedGroups();
+            updatePhonePlaceholders();
+            updateLivePhoneFeedback(false);
             syncAgeMode();
+            syncSelectEmptyStates();
+            syncDaySelectionLimits();
+            updateNoteCounter();
             goToStep(1);
-        };
+            el('f-student-name')?.focus();
+        }
+
+        async function copySummaryToClipboard() {
+            const text = EnrollState.lastSummaryText;
+            const copyBtn = el('btn-copy-summary');
+            if (!text || !copyBtn) return;
+
+            let copied = false;
+            try {
+                if (navigator.clipboard?.writeText) {
+                    await navigator.clipboard.writeText(text);
+                    copied = true;
+                }
+            } catch {}
+
+            if (!copied) {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    copied = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                } catch {}
+            }
+
+            if (copied) {
+                copyBtn.textContent = T().copiedBtn;
+                setTimeout(() => { copyBtn.textContent = T().copyBtn; }, 2400);
+            }
+        }
 
         function init() {
             initStars();
+            detectTimezone();
+
+            try {
+                const urlLang = (new URLSearchParams(window.location.search).get('lang') || '').toLowerCase();
+                if (urlLang === 'en' || urlLang === 'ar') EnrollState.lang = urlLang;
+            } catch {}
+
             applyLanguage(EnrollState.lang);
-            restoreDraft();
-            goToStep(1);
+            const hasDraft = restoreDraft();
+            if (!hasDraft) detectDefaultCountry();
+            applyUrlParamsSync();
+            syncSegmentedGroups();
+            updatePhonePlaceholders();
+            updateLivePhoneFeedback(false);
+            syncAgeMode();
+            syncSelectEmptyStates();
+            syncDaySelectionLimits();
+            updateNoteCounter();
+
+            try { history.replaceState({ enrollStep: 1 }, ''); } catch {}
+            goToStep(1, { skipHistory: true, skipScroll: true });
             loadCoursesAndTeachers();
 
             const form = el('enroll-form');
             el('lang-switcher')?.addEventListener('change', (e) => applyLanguage(e.target.value));
-            el('f-country')?.addEventListener('change', syncPhoneCode);
+            el('f-country')?.addEventListener('change', () => syncPhoneCodeFromCountry(false));
+            el('f-phone-code')?.addEventListener('change', () => {
+                EnrollState.phoneCodeManual = true;
+                updatePhonePlaceholders();
+                clearFieldError('f-parent-phone');
+                updateLivePhoneFeedback(false);
+            });
+            el('f-parent-phone')?.addEventListener('input', () => updateLivePhoneFeedback(false));
+            el('f-parent-phone')?.addEventListener('blur', () => updateLivePhoneFeedback(true));
+
             el('f-age')?.addEventListener('input', syncAgeMode);
             el('f-age')?.addEventListener('change', syncAgeMode);
+            el('f-note')?.addEventListener('input', updateNoteCounter);
+            el('f-time')?.addEventListener('change', syncSuggestedTimesWithPeriod);
+
+            // ربط أزرار الاختيار البصرية (Segmented Pills)
+            document.querySelectorAll('.seg-group[data-target]').forEach(group => {
+                const targetId = group.dataset.target;
+                const isReq = group.dataset.required === 'true';
+                group.querySelectorAll('.seg-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const hiddenInp = el(targetId);
+                        if (!hiddenInp) return;
+                        const nextVal = (!isReq && hiddenInp.value === btn.dataset.value) ? '' : btn.dataset.value;
+                        hiddenInp.value = nextVal;
+                        syncSegmentedGroups();
+                        clearFieldError(targetId);
+                        if (targetId === 'f-sessions') syncDaySelectionLimits();
+                        scheduleDraftSave();
+                    });
+                });
+            });
+
+            // ربط شرائح أيام الأسبوع بنظام القفل التلقائي واقتراح الأوقات
+            el('f-days')?.addEventListener('change', (e) => {
+                const inp = e.target;
+                if (inp?.type === 'checkbox' && !inp.checked) {
+                    delete EnrollState.dayTimes[inp.value];
+                    EnrollState.manualDayTimes.delete(inp.value);
+                }
+                syncDaySelectionLimits();
+                scheduleDraftSave();
+            });
+
+            el('btn-apply-all-times')?.addEventListener('click', applyFirstTimeToAllSelectedDays);
 
             el('btn-next')?.addEventListener('click', () => {
                 if (validateStep(EnrollState.step)) goToStep(EnrollState.step + 1);
@@ -1374,12 +2924,49 @@
                 if (EnrollState.step > 1) goToStep(EnrollState.step - 1);
             });
 
-            const scheduleDraftSave = () => {
-                clearTimeout(EnrollState.saveTimer);
-                EnrollState.saveTimer = setTimeout(saveDraft, 400);
+            el('step-progress')?.querySelectorAll('.step-seg').forEach(seg => {
+                seg.addEventListener('click', () => {
+                    const target = parseInt(seg.dataset.s, 10);
+                    if (target < EnrollState.step) goToStep(target);
+                });
+            });
+
+            el('btn-edit-step1')?.addEventListener('click', () => goToStep(1));
+            el('btn-edit-step2')?.addEventListener('click', () => goToStep(2));
+            el('btn-clear-draft')?.addEventListener('click', () => resetForm(false));
+            el('btn-copy-summary')?.addEventListener('click', copySummaryToClipboard);
+            el('btn-another-sibling')?.addEventListener('click', () => resetForm(true));
+            el('btn-another-student')?.addEventListener('click', () => resetForm(false));
+
+            window.addEventListener('popstate', (e) => {
+                if (!el('success-box')?.classList.contains('hidden')) return;
+                const target = e.state?.enrollStep || 1;
+                if (target < EnrollState.step) {
+                    goToStep(target, { fromPopState: true });
+                } else if (target > EnrollState.step) {
+                    if (validateStep(EnrollState.step)) goToStep(target, { fromPopState: true });
+                    else {
+                        try { history.replaceState({ enrollStep: EnrollState.step }, ''); } catch {}
+                    }
+                }
+            });
+
+            const onFieldInteract = (e) => {
+                const target = e.target;
+                if (target?.id) clearFieldError(target.id);
+                if (target?.tagName === 'SELECT') syncSelectEmptyStates();
+                scheduleDraftSave();
             };
-            form?.addEventListener('input', scheduleDraftSave);
-            form?.addEventListener('change', scheduleDraftSave);
+            form?.addEventListener('input', onFieldInteract);
+            form?.addEventListener('change', onFieldInteract);
+
+            form?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && e.target?.tagName !== 'TEXTAREA' && EnrollState.step < 3) {
+                    e.preventDefault();
+                    if (validateStep(EnrollState.step)) goToStep(EnrollState.step + 1);
+                }
+            });
+
             form?.addEventListener('submit', handleFormSubmit);
         }
 

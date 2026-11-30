@@ -581,6 +581,9 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
                 <button type="button" onclick="switchTab('exams')" id="nav-exams" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer hover-lift">
                                     🏅 <span data-ar="الاختبارات والشهادات الملكية" data-en="Exams & Royal Certificates">الاختبارات والشهادات الملكية</span>
                                 </button>
+                <button type="button" onclick="switchTab('achievements')" id="nav-achievements" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer hover-lift">
+                                    🏆 <span data-ar="إنجازاتي" data-en="My Achievements">إنجازاتي</span>
+                                </button>
                 </div>
             </div>
             <div class="sg-group" data-sg="sched">
@@ -695,6 +698,8 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
 
                 <!-- ================= 🏠 القسم 1: الشاشة الرئيسية الملكية ================= -->
                 <section id="sec-dashboard" class="tab-content active space-y-6">
+                <!-- ================= [Safwat WeeklyReport] ملخص آخر 7 أيام ================= -->
+                <div id="weekly-report-root"></div>
                     <div class="relative bg-gradient-to-br from-[#041d15] via-[#093528] to-[#0f172a] rounded-[2.2rem] p-6 sm:p-8 text-white shadow-[0_20px_50px_rgba(4,120,87,0.22)] border border-emerald-500/30 overflow-hidden">
                         <div class="absolute -right-20 -top-20 w-80 h-80 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
                         <div class="absolute left-1/3 -bottom-24 w-72 h-72 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
@@ -1620,6 +1625,11 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
                 </section>
 
                 <!-- ================= 📖 القسم 16: المكتبة الرقمية الذكية (كتب الأكاديمية + مرفقات الحصص) ================= -->
+                <!-- ================= [Safwat Achievements] صفحة إنجازاتي ================= -->
+                <section id="sec-achievements" class="tab-content hidden space-y-6">
+                    <div id="achievements-root"></div>
+                </section>
+
                 <section id="sec-resources" class="tab-content hidden space-y-6">
                     <!-- 1. كتب ومناهج الأكاديمية المرفوعة من المعلم والمفلترة حسب لغة الطالب -->
                     <div class="bg-gradient-to-br from-[#062c24] via-[#0b3b32] to-slate-900 p-6 sm:p-8 rounded-3xl text-white shadow-xl border border-teal-500/30 space-y-5">
@@ -5696,6 +5706,247 @@ const { data: studentsList } = await supabaseClient
         'nav-ai-reciter', 'nav-tajweed-khatma', 'nav-analytics-id', 'nav-badges-adhkar'
     ]);
 
+    
+
+    // ================= [Safwat WeeklyReport] تقرير الأسبوع في بوابة الطالب =================
+    window.renderWeeklyReport = async function() {
+        const root = document.getElementById('weekly-report-root');
+        if (!root || !AppState.student) return;
+        const ar = isAr();
+        const since = new Date(Date.now() - 7 * 86400000);
+        const sinceStr = since.toISOString().split('T')[0];
+        let att = 0, grades = [], quests = 0;
+        try {
+            const { data: attRows } = await supabaseClient.from('attendance')
+                .select('status').eq('student_id', AppState.student.id).gte('date', sinceStr);
+            att = (attRows || []).filter(r => ['present', 'حضور منتظم'].includes(r.status)).length;
+        } catch(e) {}
+        try {
+            const { data: gRows } = await supabaseClient.from('exam_grades')
+                .select('exam_title, percentage').eq('student_id', AppState.student.id)
+                .gte('created_at', since.toISOString()).order('created_at', { ascending: false });
+            grades = gRows || [];
+        } catch(e) {}
+        try {
+            const { count } = await supabaseClient.from('daily_quests_log')
+                .select('*', { count: 'exact', head: true })
+                .eq('student_id', AppState.student.id).gte('date', sinceStr);
+            quests = count || 0;
+        } catch(e) {}
+        const avg = grades.length ? Math.round(grades.reduce((a, g) => a + Number(g.percentage || 0), 0) / grades.length) : null;
+        const chip = (icon, val, label) => `
+            <div class="flex-1 min-w-[90px] bg-white/10 rounded-2xl border border-emerald-400/30 px-3 py-3 text-center">
+                <div class="text-xl">${icon}</div>
+                <div class="text-xl font-black text-emerald-300" dir="ltr">${val}</div>
+                <div class="text-[10px] font-bold text-emerald-100/80">${label}</div>
+            </div>`;
+        root.innerHTML = `
+        <div class="rounded-3xl bg-gradient-to-br from-[#0c231d] via-[#0f172a] to-[#1f2937] border-2 border-emerald-400/40 shadow-xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <h3 class="text-xl font-black font-diwani text-emerald-300">${ar ? '📊 أسبوعك في لمحة' : '📊 Your week at a glance'}</h3>
+                <span class="text-[10px] font-bold text-emerald-100/60">${ar ? 'آخر 7 أيام' : 'Last 7 days'}</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                ${chip('🕌', att, ar ? 'حصة حضرتها' : 'Sessions')}
+                ${chip('📝', grades.length, ar ? 'اختبار' : 'Tests')}
+                ${chip('🎯', avg === null ? '—' : avg + '%', ar ? 'متوسط الدرجات' : 'Avg score')}
+                ${chip('✅', quests, ar ? 'مهمة يومية' : 'Daily quests')}
+            </div>
+            ${grades.length ? `<div class="text-[11px] font-bold text-emerald-100/80">${ar ? 'أحدث الدرجات: ' : 'Latest: '}${grades.slice(0, 3).map(g => `${String(g.exam_title || '').trim()} (${Math.round(Number(g.percentage || 0))}%)`).join(' • ')}</div>` : ''}
+            ${att === 0 && grades.length === 0 && quests === 0 ? `<p class="text-xs font-bold text-slate-300/70">${ar ? 'ابدأ أسبوعك — أول حصة أو مهمة هتظهر هنا 💪' : 'Start your week - your first session or quest shows here 💪'}</p>` : ''}
+        </div>`;
+    };
+
+    // ================= [Safwat Achievements] صفحة إنجازاتي: أجزاء + شهادات + نقاط =================
+    const JUZ_START_SURAHS = [1,2,2,3,4,4,5,6,7,8,9,11,12,15,17,18,21,23,25,27,29,33,36,38,41,46,51,58,67,78];
+    window.renderAchievements = async function() {
+        const root = document.getElementById('achievements-root');
+        if (!root || !AppState.student) return;
+        const ar = isAr();
+        let prog = AppState.student.quran_progress || {};
+        if (typeof prog === 'string') { try { prog = JSON.parse(prog); } catch(e) { prog = {}; } }
+        const doneSet = new Set(Object.keys(prog).filter(k => prog[k] === 'completed').map(Number).filter(n => n >= 1 && n <= 114));
+        let doneJuz = 0;
+        for (let j = 0; j < 30; j++) {
+            const from = JUZ_START_SURAHS[j];
+            const to = (j < 29 ? JUZ_START_SURAHS[j + 1] : 115) - 1;
+            let ok = true;
+            for (let s = from; s <= to; s++) { if (!doneSet.has(s)) { ok = false; break; } }
+            if (ok) doneJuz++;
+        }
+        const doneNames = (typeof QURAN_SURAHS !== 'undefined' ? QURAN_SURAHS : [])
+            .filter(s => doneSet.has(s.id)).map(s => (ar ? s.ar : s.en));
+        const stars = Number(AppState.student.stars_balance || 0);
+        let certs = [];
+        try {
+            const { data } = await supabaseClient.from('student_notifications')
+                .select('title, created_at')
+                .or(`student_id.eq.${AppState.student.id},target.eq.${AppState.student.name}`)
+                .order('created_at', { ascending: false });
+            certs = (data || []).filter(n => (n.title || '').includes('شهادة') || (n.title || '').includes('Certificate'));
+        } catch(e) {}
+        const statCard = (icon, label, val) => `
+            <div class="bg-white/10 rounded-2xl border border-amber-400/30 p-4 text-center">
+                <div class="text-2xl mb-1">${icon}</div>
+                <div class="text-2xl font-black text-amber-300" dir="ltr">${val}</div>
+                <div class="text-[11px] font-bold text-amber-100/80">${label}</div>
+            </div>`;
+        const juzPct = Math.round(doneJuz / 30 * 100);
+        root.innerHTML = `
+        <div class="rounded-3xl bg-gradient-to-br from-[#0c231d] via-[#0f172a] to-[#1f2937] border-2 border-amber-400/40 shadow-2xl p-6 sm:p-8 space-y-6">
+            <div class="text-center">
+                <h3 class="text-3xl font-black font-diwani text-amber-300">${ar ? '🏆 إنجازاتي' : '🏆 My Achievements'}</h3>
+                <p class="text-xs font-bold text-amber-100/70 mt-1">${ar ? 'رحلتك مع القرآن في صفحة واحدة' : 'Your Quran journey in one page'}</p>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                ${statCard('📖', ar ? 'سورة مكتملة' : 'Surahs Done', doneSet.size + ' / 114')}
+                ${statCard('🕌', ar ? 'جزء مكتمل' : 'Ajza Done', doneJuz + ' / 30')}
+                ${statCard('⭐', ar ? 'رصيد النجوم' : 'Stars Balance', stars)}
+                ${statCard('🏅', ar ? 'شهاداتي' : 'Certificates', certs.length)}
+            </div>
+            <div>
+                <div class="flex justify-between text-[11px] font-black text-amber-100/80 mb-1"><span>${ar ? 'تقدم الأجزاء' : 'Ajza progress'}</span><span>${juzPct}%</span></div>
+                <div class="h-3 rounded-full bg-white/10 overflow-hidden border border-amber-400/20"><div class="h-full rounded-full bg-gradient-to-l from-amber-300 to-yellow-500 transition-all" style="width:${juzPct}%"></div></div>
+            </div>
+            <div>
+                <h4 class="font-black font-diwani text-amber-200 text-lg mb-2">${ar ? '📜 السور المكتملة' : '📜 Completed Surahs'}</h4>
+                ${doneNames.length ? `<div class="flex flex-wrap gap-2">${doneNames.map(n => `<span class="bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-[11px] font-black px-3 py-1.5 rounded-full">✔️ ${n}</span>`).join('')}</div>` : `<p class="text-xs font-bold text-slate-300/70">${ar ? 'لسه — أول سورة مكتملة هتظهر هنا 💪' : 'None yet - your first completed surah lands here 💪'}</p>`}
+            </div>
+            <div>
+                <h4 class="font-black font-diwani text-amber-200 text-lg mb-2">${ar ? '🏅 شهاداتي الملكية' : '🏅 My Royal Certificates'}</h4>
+                ${certs.length ? `<div class="space-y-2">${certs.map(c => `<div class="flex items-center justify-between bg-white/5 border border-amber-400/25 rounded-xl px-4 py-2.5 gap-3"><span class="text-xs font-black text-amber-100 truncate">${String(c.title || '').replace(/🏅/g, '').trim()}</span><span class="text-[10px] font-bold text-amber-300/70 shrink-0" dir="ltr">${c.created_at ? new Date(c.created_at).toISOString().split('T')[0] : ''}</span></div>`).join('')}</div>` : `<p class="text-xs font-bold text-slate-300/70">${ar ? 'شهاداتك هتظهر هنا فور إصدارها من معلمك 🌟' : 'Your certificates appear here once issued 🌟'}</p>`}
+            </div>
+        </div>`;
+    };
+
+
+    // ================= [Safwat AutoCert] شهادات تلقائية فاخرة - توليد Canvas وتحميل PNG =================
+    const JUZ_ORDINALS_AR = ['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون','الحادي والعشرون','الثاني والعشرون','الثالث والعشرون','الرابع والعشرون','الخامس والعشرون','السادس والعشرون','السابع والعشرون','الثامن والعشرون','التاسع والعشرون','الثلاثون'];
+
+    window.safwatDrawCertificate = async function(opts) {
+        const ar = isAr();
+        const studentName = ((AppState.student && AppState.student.name) || '').trim() || (ar ? 'الطالب' : 'Student');
+        const academyEl = document.getElementById('lbl-title');
+        const academyName = ((academyEl && academyEl.textContent) ? academyEl.textContent.split('|')[0].trim() : '') || (ar ? 'الأكاديمية' : 'Academy');
+        try { await document.fonts.load('700 110px "Aref Ruqaa"'); await document.fonts.load('700 48px "Amiri"'); } catch(e) {}
+        const W = 1600, H = 1131;
+        const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+        const ctx = cv.getContext('2d');
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, '#0c231d'); bg.addColorStop(0.5, '#0f172a'); bg.addColorStop(1, '#1f2937');
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(251,191,36,0.05)';
+        for (let y = 70; y < H; y += 95) for (let x = 70; x < W; x += 95) { ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill(); }
+        ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 6; ctx.strokeRect(40, 40, W - 80, H - 80);
+        ctx.strokeStyle = 'rgba(212,175,55,0.5)'; ctx.lineWidth = 2; ctx.strokeRect(60, 60, W - 120, H - 120);
+        ctx.direction = 'rtl'; ctx.textAlign = 'center';
+        const gold = '#f5d67b';
+        ctx.fillStyle = gold;
+        ctx.font = '700 46px "Aref Ruqaa", serif';
+        ctx.fillText(academyName, W / 2, 155);
+        ctx.font = '700 110px "Aref Ruqaa", serif';
+        ctx.fillText(ar ? 'شهادة تقدير' : 'Certificate of Achievement', W / 2, 330);
+        ctx.strokeStyle = gold; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(W / 2 - 350, 385); ctx.lineTo(W / 2 + 350, 385); ctx.stroke();
+        ctx.font = '400 44px "Amiri", serif'; ctx.fillStyle = '#e2e8f0';
+        ctx.fillText(ar ? 'تشهد إدارة الأكاديمية بأن الطالب' : 'The academy proudly certifies that', W / 2, 480);
+        ctx.font = '700 100px "Aref Ruqaa", serif'; ctx.fillStyle = '#ffffff';
+        ctx.fillText(studentName, W / 2, 625);
+        ctx.font = '700 48px "Amiri", serif'; ctx.fillStyle = gold;
+        ctx.fillText(ar ? opts.reasonAr : opts.reasonEn, W / 2, 745);
+        ctx.font = '400 38px "Amiri", serif'; ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(ar ? 'سائلًا الله له التوفيق والسداد 🤍' : 'May Allah grant success', W / 2, 825);
+        ctx.font = '400 32px "Tajawal", sans-serif'; ctx.fillStyle = '#94a3b8';
+        const dateStr = new Date().toLocaleDateString(ar ? 'ar-EG' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+        ctx.fillText(dateStr, W / 2, H - 130);
+        return cv;
+    };
+
+    window.safwatShowCertificate = async function(opts) {
+        const ar = isAr();
+        const cv = await safwatDrawCertificate(opts);
+        let ov = document.getElementById('safwat-cert-overlay');
+        if (ov) ov.remove();
+        ov = document.createElement('div');
+        ov.id = 'safwat-cert-overlay';
+        ov.className = 'fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4';
+        ov.innerHTML = `
+          <div class="bg-[#0f172a] border-2 border-amber-400/50 rounded-3xl p-4 sm:p-6 max-w-3xl w-full space-y-4 text-center shadow-2xl">
+            <h3 class="text-2xl font-black font-diwani text-amber-300">${ar ? '🎉 مبروووك! شهادتك جاهزة' : '🎉 Congrats! Your certificate is ready'}</h3>
+            <div id="safwat-cert-holder" class="rounded-xl overflow-hidden border border-amber-400/30"></div>
+            <div class="flex flex-wrap gap-2 justify-center">
+              <button id="safwat-cert-dl" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-6 py-3 rounded-xl cursor-pointer text-sm">${ar ? '⬇️ تحميل الشهادة (PNG)' : '⬇️ Download (PNG)'}</button>
+              <button id="safwat-cert-close" class="bg-slate-700 hover:bg-slate-600 text-white font-black px-6 py-3 rounded-xl cursor-pointer text-sm">${ar ? 'إغلاق' : 'Close'}</button>
+            </div>
+          </div>`;
+        document.body.appendChild(ov);
+        cv.style.width = '100%'; cv.style.height = 'auto';
+        ov.querySelector('#safwat-cert-holder').appendChild(cv);
+        ov.querySelector('#safwat-cert-close').onclick = () => ov.remove();
+        ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
+        ov.querySelector('#safwat-cert-dl').onclick = () => {
+            cv.toBlob(blob => {
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'شهادة-' + ((AppState.student && AppState.student.name) || 'student') + '.png';
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+            }, 'image/png');
+        };
+    };
+
+    // الاحتفال التلقائي: جزء جديد مكتمل أو مركز أول في مسابقة الشهر (مرة واحدة لكل إنجاز)
+    window.maybeAutoCelebrate = async function() {
+        if (!AppState.student) return;
+        const sid = AppState.student.id;
+        const ar = isAr();
+        try {
+            let prog = AppState.student.quran_progress || {};
+            if (typeof prog === 'string') { try { prog = JSON.parse(prog); } catch(e) { prog = {}; } }
+            const doneSet = new Set(Object.keys(prog).filter(k => prog[k] === 'completed').map(Number).filter(n => n >= 1 && n <= 114));
+            const completedJuz = [];
+            for (let j = 0; j < 30; j++) {
+                const from = JUZ_START_SURAHS[j];
+                const to = (j < 29 ? JUZ_START_SURAHS[j + 1] : 115) - 1;
+                let ok = true;
+                for (let s = from; s <= to; s++) { if (!doneSet.has(s)) { ok = false; break; } }
+                if (ok) completedJuz.push(j + 1);
+            }
+            const key = 'safwat_celebrated_juz_' + sid;
+            let seen = [];
+            try { seen = JSON.parse(localStorage.getItem(key) || '[]'); } catch(e) {}
+            const fresh = completedJuz.filter(j => !seen.includes(j));
+            if (fresh.length) {
+                const j = seen.length === 0 ? Math.max.apply(null, fresh) : Math.max.apply(null, fresh);
+                localStorage.setItem(key, JSON.stringify(completedJuz));
+                safwatShowCertificate({
+                    reasonAr: 'وذلك لإتمامه حفظ الجزء ' + (JUZ_ORDINALS_AR[j - 1] || j) + ' من القرآن الكريم',
+                    reasonEn: 'For completing the memorization of Juz ' + j + ' of the Holy Quran'
+                });
+                return;
+            }
+        } catch(e) {}
+        try {
+            const { data } = await supabaseClient.from('monthly_competition_winners')
+                .select('month, rank').eq('student_id', sid).order('month', { ascending: false }).limit(5);
+            const wins = (data || []).filter(w => Number(w.rank) === 1);
+            if (wins.length) {
+                const key = 'safwat_celebrated_comp_' + sid;
+                let seen = [];
+                try { seen = JSON.parse(localStorage.getItem(key) || '[]'); } catch(e) {}
+                const fresh = wins.filter(w => !seen.includes(w.month));
+                if (fresh.length) {
+                    const w = fresh[0];
+                    localStorage.setItem(key, JSON.stringify(seen.concat(fresh.map(f => f.month))));
+                    safwatShowCertificate({
+                        reasonAr: 'وذلك لفوزه بالمركز الأول في مسابقة شهر ' + w.month,
+                        reasonEn: 'For winning 1st place in the ' + w.month + ' monthly competition'
+                    });
+                }
+            }
+        } catch(e) {}
+    };
+
     window.switchTab = function(tabId) {
         AppState.activeTab = tabId;
         document.querySelectorAll('.tab-content').forEach(s => { s.classList.add('hidden'); s.classList.remove('active'); });
@@ -5716,6 +5967,7 @@ const { data: studentsList } = await supabaseClient
 
         // تحميل بيانات القسم المفتوح فقط عند الطلب
         const loaders = {
+            dashboard: () => renderWeeklyReport(),
             schedule: () => AppState.student?.id && fetchSchedule(AppState.student.id),
             qurantracker: () => renderQuranTracker(),
             audiolab: () => { fetchAudioSubmissions(); refreshAllProModules(); },
@@ -5730,6 +5982,7 @@ const { data: studentsList } = await supabaseClient
             reports: () => fetchReports(),
             exams: () => { fetchStudentExamsAndResults(); fetchStudentRoyalCertificates(); },
             resources: () => { loadStudentLibraryBooks(); fetchStudentDocuments(); },
+            achievements: () => renderAchievements(),
             leaderboard: () => { renderLeaderboard(); updateMonthlyResetTimer(); },
             wheel: () => { checkWheelStateAndTimer(); drawRoyalWheel(AppState.wheelAngle); },
             shop: () => renderShopItems(),
@@ -5821,6 +6074,8 @@ const { data: studentsList } = await supabaseClient
         const m = AppState.familyMembers[memberId];
         if (!m) return;
         AppState.student = m;
+        if (typeof renderWeeklyReport === 'function') renderWeeklyReport();
+        if (typeof maybeAutoCelebrate === 'function') setTimeout(maybeAutoCelebrate, 1500);
         AppState.studentId = m.id;
         AppState.starBalance = m.stars_balance || 0;
         AppState.makeupTokens = m.makeup_tokens || 0;
@@ -5908,6 +6163,7 @@ const { data: studentsList } = await supabaseClient
                     if (typeof prog === 'string') { try { prog = JSON.parse(prog); } catch { prog = {}; } }
                     prog._radar_meta = payload;
                     await supabaseClient.from('students').update({ quran_progress: prog }).eq('id', studentId);
+            if (typeof maybeAutoCelebrate === 'function') setTimeout(maybeAutoCelebrate, 1200);
                 }
             };
 

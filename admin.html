@@ -145,6 +145,14 @@
             .no-print { display: none !important; } 
         }
     </style>
+
+    <!-- [Safwat CursorFix] شكل الماوس يبقى إيد (pointer) على كل حاجة بتتداس -->
+    <style>
+        button, a, [onclick], select, summary,
+        input[type="submit"], input[type="button"], input[type="checkbox"], input[type="radio"], input[type="file"],
+        label[for] { cursor: pointer; }
+        button:disabled, a[disabled], [onclick][disabled] { cursor: not-allowed; }
+    </style>
 </head>
 <body class="flex flex-col h-screen overflow-hidden text-slate-800">
 
@@ -5620,6 +5628,9 @@ window.activateStudentSupabaseAuth = async function(studentId) {
                             const stu = dbStudents.find(s => String(s.id) === String(slot.studentId));
                             cellContent += `<div class="bg-amber-900/60 text-amber-300 border border-amber-500/40 text-[10px] p-1 rounded mb-1">${t.name_ar.split(' ')[0]}: ${stu?.name?.split(' ')[0] || 'محجوز'}</div>`;
                         }
+                        else if (slot?.status === 'private') {
+                            cellContent += `<div class="bg-rose-900/60 text-rose-300 border border-rose-500/40 text-[10px] p-1 rounded mb-1">${t.name_ar.split(' ')[0]}: 🔒 خاص</div>`;
+                        }
                     });
                     html += `<td class="border border-slate-700 p-1">${cellContent || '-'}</td>`;
                 });
@@ -5640,8 +5651,8 @@ window.activateStudentSupabaseAuth = async function(studentId) {
                     const cellKey = `${dIdx}_${hIdx}`;
                     const slot = dbAvailability[tId][cellKey] || { status: 'closed' };
                     const stu = dbStudents.find(s => String(s.id) === String(slot.studentId));
-                    const bg = slot.status === 'available' ? 'bg-emerald-900/50 text-emerald-300 border-emerald-500/50' : (slot.status === 'booked' ? 'bg-amber-900/60 text-amber-300 border-amber-500/50' : 'bg-slate-700 text-slate-400 border-slate-600');
-                    const txt = slot.status === 'available' ? 'متاح ✔️' : (slot.status === 'booked' ? `👨‍🎓 ${stu?.name?.split(' ')[0] || 'محجوز'}` : '—');
+                    const bg = slot.status === 'available' ? 'bg-emerald-900/50 text-emerald-300 border-emerald-500/50' : (slot.status === 'booked' ? 'bg-amber-900/60 text-amber-300 border-amber-500/50' : (slot.status === 'private' ? 'bg-rose-900/60 text-rose-300 border-rose-500/50' : 'bg-slate-700 text-slate-400 border-slate-600'));
+                    const txt = slot.status === 'available' ? 'متاح ✔️' : (slot.status === 'booked' ? `👨‍🎓 ${stu?.name?.split(' ')[0] || 'محجوز'}` : (slot.status === 'private' ? '🔒 خاص' : '—'));
                     html += `<td class="border border-slate-700 p-1"><button onclick="openSlotModal('${tId}', '${cellKey}', '${day}', '${time}')" class="w-full ${bg} border py-2 rounded-lg font-black text-[10px] cursor-pointer">${txt}</button></td>`;
                 });
                 html += `</tr>`;
@@ -5655,6 +5666,8 @@ window.activateStudentSupabaseAuth = async function(studentId) {
             const t = globalTeachers.find(x => String(x.id) === String(tId));
             document.getElementById('slot-modal-subtitle').innerText = `المعلم: ${t?.name_ar || ''} | ${day} الساعة ${time}`;
             const slotData = dbAvailability[tId]?.[cellKey] || { status: 'closed', studentId: null };
+            // [Safwat PrivateSlots] الموعد الخاص ملك المعلم — ميتعدلش من هنا عشان ميحصلش حجز فوقه
+            if (slotData.status === 'private') { alert('🔒 موعد خاص للمعلم (طالب خارج الأكاديمية) — لا يمكن تعديله أو الحجز مكانه من هنا.'); return; }
             document.getElementById('slot-status').value = slotData.status;
             document.getElementById('slot-student-id').innerHTML = `<option value="">-- اختر الطالب --</option>` + dbStudents.filter(s => s.status !== 'deleted').map(s => `<option value="${s.id}" ${String(s.id)===String(slotData.studentId)?'selected':''}>${s.name} (${s.session_duration || 60} د)</option>`).join('');
             document.getElementById('reschedule-day').innerHTML = `<option value="">-- اليوم الجديد --</option>` + daysAr.map((d, i) => `<option value="${i}">${d}</option>`).join('');

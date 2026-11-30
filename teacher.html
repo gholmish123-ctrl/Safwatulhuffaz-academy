@@ -1416,9 +1416,9 @@
 
                                         <!-- [Safwat PrivateSlots Fix] تثبيت ألوان حقول الفورم في الوضعين النهاري والليلي -->
                     <style>
-                        #ps-label, #ps-day, #ps-h, #ps-m, #ps-ampm, #ps-dur { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; }
+                        #ps-label, .ps-day, .ps-h, .ps-m, .ps-ampm, .ps-dur { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; }
                         #ps-label::placeholder { color: #94a3b8 !important; }
-                        #ps-day option, #ps-h option, #ps-m option, #ps-ampm option, #ps-dur option { background-color: #0f172a; color: #f1f5f9; }
+                        .ps-day option, .ps-h option, .ps-m option, .ps-ampm option, .ps-dur option { background-color: #0f172a; color: #f1f5f9; }
                     </style>
 <!-- [Safwat PrivateSlots] فورم المواعيد الخاصة — طلاب خارج الأكاديمية (حجز وقت فقط) -->
                     <div class="bg-slate-800/80 border border-dashed border-rose-500/40 rounded-2xl p-4 mb-4 relative z-10">
@@ -1428,19 +1428,8 @@
                         </div>
                         <div class="flex flex-wrap gap-2 items-center" dir="rtl">
                             <input id="ps-label" type="text" maxlength="40" placeholder="اسم الطالب (مثال: أحمد - خصوصي)" class="bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-xs font-bold text-white w-40">
-                            <select id="ps-day" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-2 text-xs font-bold text-white cursor-pointer">
-                                <option value="0">السبت</option><option value="1">الأحد</option><option value="2">الإثنين</option><option value="3">الثلاثاء</option><option value="4">الأربعاء</option><option value="5">الخميس</option><option value="6">الجمعة</option>
-                            </select>
-                            <div class="flex gap-1" dir="ltr">
-                                <select id="ps-h" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-2 text-xs font-black text-white text-center cursor-pointer">
-                                    <option value="">--</option><option value="1">01</option><option value="2">02</option><option value="3">03</option><option value="4">04</option><option value="5">05</option><option value="6">06</option><option value="7">07</option><option value="8">08</option><option value="9">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option>
-                                </select>
-                                <select id="ps-m" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-2 text-xs font-black text-white text-center cursor-pointer"><option value="0">00</option><option value="30">30</option></select>
-                                <select id="ps-ampm" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-2 text-xs font-black text-white text-center cursor-pointer"><option value="AM">AM</option><option value="PM">PM</option></select>
-                            </div>
-                            <select id="ps-dur" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-2 text-xs font-bold text-white cursor-pointer">
-                                <option value="30">30 دقيقة</option><option value="60" selected>60 دقيقة</option><option value="90">90 دقيقة</option><option value="120">120 دقيقة</option>
-                            </select>
+                            <div id="ps-rows" class="flex flex-wrap gap-2 items-center"></div>
+                            <button type="button" onclick="psAddRow()" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-2 rounded-lg text-xs font-black cursor-pointer" data-ar="➕ موعد تاني لنفس الطالب" data-en="➕ Another slot for the same student">➕ موعد تاني لنفس الطالب</button>
                             <button type="button" onclick="addPrivateSlot()" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-lg text-xs font-black cursor-pointer" data-ar="➕ إضافة الموعد الخاص" data-en="➕ Add Private Slot">➕ إضافة الموعد الخاص</button>
                         </div>
                     </div>
@@ -4969,40 +4958,96 @@ if (lessonNumInput) {
         // ================= [Safwat PrivateSlots] مواعيد خاصة خارج الأكاديمية =================
         // صف status='private' في teacher_slots: بيقفل الوقت في الشبكة وبيمنع التعارض،
         // وطبيعي إنه مستبعد من الحضور والتقارير والفلوس لأن student_id فيه null والأنظمة دي بتفلتر status='booked' بس.
+        // [Safwat PrivateSlots Multi] نفس الطالب ممكن ياخد كذا موعد في نفس الإرسال
+        window.psRowHtml = function() {
+            return `<div class="ps-row flex flex-wrap gap-1 items-center bg-slate-900/60 border border-slate-700 rounded-lg px-2 py-1">
+                <select class="ps-day bg-slate-900 border border-slate-600 rounded-lg px-2 py-2 text-xs font-bold text-white cursor-pointer">
+                    <option value="0">السبت</option><option value="1">الأحد</option><option value="2">الإثنين</option><option value="3">الثلاثاء</option><option value="4">الأربعاء</option><option value="5">الخميس</option><option value="6">الجمعة</option>
+                </select>
+                <div class="flex gap-1" dir="ltr">
+                    <select class="ps-h bg-slate-900 border border-slate-600 rounded-lg px-2 py-2 text-xs font-black text-white text-center cursor-pointer">
+                        <option value="">--</option><option value="1">01</option><option value="2">02</option><option value="3">03</option><option value="4">04</option><option value="5">05</option><option value="6">06</option><option value="7">07</option><option value="8">08</option><option value="9">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option>
+                    </select>
+                    <select class="ps-m bg-slate-900 border border-slate-600 rounded-lg px-2 py-2 text-xs font-black text-white text-center cursor-pointer"><option value="0">00</option><option value="30">30</option></select>
+                    <select class="ps-ampm bg-slate-900 border border-slate-600 rounded-lg px-2 py-2 text-xs font-black text-white text-center cursor-pointer"><option value="AM">AM</option><option value="PM">PM</option></select>
+                </div>
+                <select class="ps-dur bg-slate-900 border border-slate-600 rounded-lg px-2 py-2 text-xs font-bold text-white cursor-pointer">
+                    <option value="30">30 دقيقة</option><option value="45">45 دقيقة</option><option value="60" selected>60 دقيقة</option><option value="90">90 دقيقة</option><option value="120">120 دقيقة</option>
+                </select>
+                <button type="button" onclick="psRemoveRow(this)" class="text-rose-400 hover:text-rose-300 px-1 text-sm font-black cursor-pointer" title="حذف السطر">✕</button>
+            </div>`;
+        };
+        window.psAddRow = function() {
+            const box = document.getElementById('ps-rows');
+            if(!box) return;
+            if(box.querySelectorAll('.ps-row').length >= 7) return showToast('⚠️ الحد الأقصى 7 مواعيد في المرة الواحدة', 'error');
+            box.insertAdjacentHTML('beforeend', psRowHtml());
+        };
+        window.psRemoveRow = function(btn) {
+            if(document.querySelectorAll('#ps-rows .ps-row').length <= 1) return;
+            btn.closest('.ps-row').remove();
+        };
+        psAddRow();
+
         window.addPrivateSlot = async function() {
             if(!currentTeacherId) return;
             const isAr = (currentLang === 'ar');
             const label = document.getElementById('ps-label').value.trim();
-            const dayIdx = parseInt(document.getElementById('ps-day').value);
-            const hRaw = document.getElementById('ps-h').value;
-            if(!hRaw) return showToast(isAr ? '⚠️ اختر الساعة الأول' : '⚠️ Pick a start time first', 'error');
-            let h = parseInt(hRaw);
-            const m = parseInt(document.getElementById('ps-m').value) || 0;
-            const ampm = document.getElementById('ps-ampm').value;
-            const durMins = parseInt(document.getElementById('ps-dur').value) || 60;
-            if (ampm === 'PM' && h !== 12) h += 12;
-            if (ampm === 'AM' && h === 12) h = 0;
-            const startIdx = Math.floor((h * 60 + m) / 30);
-            const count = Math.max(1, Math.ceil(durMins / 30));
+            const rows = Array.from(document.querySelectorAll('#ps-rows .ps-row'));
+            if(!rows.length) return showToast(isAr ? '⚠️ ضيف موعد واحد على الأقل' : '⚠️ Add at least one slot', 'error');
             const mySlots = dbAvailability[currentTeacherId] || {};
             const rowsToUpload = [];
-            for (let i = 0; i < count; i++) {
-                const total = startIdx + i;
-                const fDay = (dayIdx + Math.floor(total / 48)) % 7;
-                const fHour = total % 48;
-                const existing = mySlots[`${fDay}_${fHour}`];
-                if (existing && (existing.status === 'booked' || existing.status === 'private')) {
-                    return showToast(isAr ? `⚠️ فيه تعارض يوم ${daysAr[fDay]} الساعة ${hoursGrid[fHour]} — الموعد مش فاضي` : `⚠️ Conflict on ${daysEn[fDay]} at ${hoursGrid[fHour]} - slot is taken`, 'error');
+            const taken = new Set();
+            for (const row of rows) {
+                const dayIdx = parseInt(row.querySelector('.ps-day').value);
+                const hRaw = row.querySelector('.ps-h').value;
+                if(!hRaw) return showToast(isAr ? '⚠️ اختر الساعة في كل الأسطر' : '⚠️ Pick an hour in every row', 'error');
+                let h = parseInt(hRaw);
+                const m = parseInt(row.querySelector('.ps-m').value) || 0;
+                const ampm = row.querySelector('.ps-ampm').value;
+                const durMins = parseInt(row.querySelector('.ps-dur').value) || 60;
+                if (ampm === 'PM' && h !== 12) h += 12;
+                if (ampm === 'AM' && h === 12) h = 0;
+                const startIdx = Math.floor((h * 60 + m) / 30);
+                const count = Math.max(1, Math.ceil(durMins / 30));
+                for (let i = 0; i < count; i++) {
+                    const total = startIdx + i;
+                    const fDay = (dayIdx + Math.floor(total / 48)) % 7;
+                    const fHour = total % 48;
+                    const cellKey = `${fDay}_${fHour}`;
+                    const existing = mySlots[cellKey];
+                    if ((existing && (existing.status === 'booked' || existing.status === 'private')) || taken.has(cellKey)) {
+                        return showToast(isAr ? `⚠️ فيه تعارض يوم ${daysAr[fDay]} الساعة ${hoursGrid[fHour]} — الموعد مش فاضي` : `⚠️ Conflict on ${daysEn[fDay]} at ${hoursGrid[fHour]} - slot is taken`, 'error');
+                    }
+                    taken.add(cellKey);
+                    rowsToUpload.push({ teacher_id: currentTeacherId, day_index: fDay, hour_index: fHour, status: 'private', student_id: null, notes: label || null });
                 }
-                rowsToUpload.push({ teacher_id: currentTeacherId, day_index: fDay, hour_index: fHour, status: 'private', student_id: null, notes: label || null });
             }
             try {
                 const { error } = await supabaseClient.from('teacher_slots').upsert(rowsToUpload, { onConflict: 'teacher_id, day_index, hour_index' });
                 if (error) throw error;
-                showToast(isAr ? '✅ اتقفل الموعد الخاص في الشبكة' : '✅ Private slot blocked in the grid', 'success');
+                showToast(isAr ? '✅ اتقفلت المواعيد الخاصة في الشبكة' : '✅ Private slots blocked in the grid', 'success');
                 document.getElementById('ps-label').value = '';
+                document.getElementById('ps-rows').innerHTML = '';
+                psAddRow();
                 renderBookingGrid();
             } catch(e) { showToast('❌ ' + e.message, 'error'); }
+        };
+
+
+        // [Safwat PrivateSlots waReminder] تذكير واتساب مجاني بموعد الحصة الخاصة (wa.me من غير API)
+        window.remindPrivateSlot = function(d, h, label) {
+            const isAr = (currentLang === 'ar');
+            const day = isAr ? daysAr[d] : daysEn[d];
+            const time = hoursGrid[h];
+            const msg = isAr
+                ? `السلام عليكم ${label} 🌙
+تذكير بموعد حصتك الخاصة: يوم ${day} الساعة ${time} بتوقيت القاهرة.
+ربنا يبارك في وقتك 🤍`
+                : `Salam ${label} 🌙
+Reminder for your private session: ${day} at ${time} Cairo time.
+BarakAllahu feek 🤍`;
+            window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
         };
 
         // [Safwat PrivateSlots Fix] الحذف بيمسح كل خلايا الموعد (المدة بتتخزن خلايا 30 دقيقة متتالية بنفس الاسم)
@@ -5111,6 +5156,7 @@ if (lessonNumInput) {
                                 <div class="group relative w-full h-[38px] rounded-lg bg-gradient-to-br from-[#4c0519] to-[#1f2937] border border-l-4 border-rose-500 flex items-center justify-between px-2" title="${isAr ? 'موعد خاص خارج الأكاديمية' : 'Private outside slot'}">
                                     <span class="truncate text-[11px] font-black text-rose-200">🔒 ${pLabel}</span>
                                     <div class="hidden group-hover:flex items-center gap-1 bg-slate-900/90 px-1 rounded">
+                                        <button type="button" onclick="remindPrivateSlot(${d}, ${hIdx}, '${pLabelSafe}')" class="text-xs cursor-pointer" title="تذكير واتساب">📲</button>
                                         <button type="button" onclick="deletePrivateSlot(${d}, ${hIdx}, '${pLabelSafe}')" class="text-xs cursor-pointer">🗑️</button>
                                     </div>
                                 </div>`;
