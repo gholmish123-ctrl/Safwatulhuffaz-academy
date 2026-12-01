@@ -745,6 +745,12 @@
         #hadith-modal-en::placeholder { color: #94a3b8 !important; opacity: 1 !important; }
         #arabic-notes:focus { border-color: #fbbf24 !important; box-shadow: 0 0 0 2px rgba(251,191,36,.35) !important; }
 </style>
+<!-- [Safwat ZoomInputFix] رابط الزوم: خلفية داكنة بدل الأبيض في الوضعين -->
+<style id="safwat-zoom-fix">
+        #quick-zoom-link-input { background-color: #020617 !important; color: #6ee7b7 !important; border-color: #334155 !important; }
+        #quick-zoom-link-input::placeholder { color: #64748b !important; opacity: 1 !important; }
+        #quick-zoom-link-input:focus { border-color: #34d399 !important; }
+</style>
 </head>
 <body class="bg-slate-50/70 flex flex-col h-screen overflow-hidden text-slate-800">
 
@@ -3282,6 +3288,7 @@
         let currentLang = localStorage.getItem('Safwatulhuffaz_lang') || 'ar';
 
         let activeTodayScheduleSlots = [];
+        let activeTodayPrivateSlots = []; /* [Safwat TimelinePrivate] */
         let countdownTimerInterval = null;
         let examCountdownInterval = null;
         let currentActiveReportTrack = 'quran';
@@ -5056,6 +5063,8 @@ if (lessonNumInput) {
                 const { error } = await supabaseClient.from('teacher_slots').upsert(rowsToUpload, { onConflict: 'teacher_id, day_index, hour_index' });
                 if (error) throw error;
                 showToast(isAr ? '✅ اتقفلت المواعيد الخاصة في الشبكة' : '✅ Private slots blocked in the grid', 'success');
+                /* [Safwat TimelinePrivate] حدّث تايم لاين النهاردة فوراً بعد إضافة الموعد */
+                if (window.fetchMySchedule) window.fetchMySchedule();
                 document.getElementById('ps-label').value = '';
                 document.getElementById('ps-rows').innerHTML = '';
                 psAddRow();
@@ -5124,6 +5133,8 @@ BarakAllahu feek 🤍`;
                     return;
                 }
                 showToast(isAr ? '🗑️ اتحذف الموعد الخاص بالكامل' : '🗑️ Private slot fully deleted', 'success');
+                /* [Safwat TimelinePrivate] حدّث تايم لاين النهاردة فوراً بعد الحذف */
+                if (window.fetchMySchedule) window.fetchMySchedule();
                 renderBookingGrid();
             } catch(e) { showToast('❌ ' + e.message, 'error'); }
         };
@@ -7847,6 +7858,7 @@ function setupLiveStudentPresenceChannel() {
                 const { data: slots } = await supabaseClient.from('teacher_slots').select('*').eq('teacher_id', currentTeacherId).neq('status', 'closed').order('day_index').order('hour_index');
                 if (!slots || !slots.length) {
                     if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">${isAr ? 'لا توجد مواعيد مسكنة حالياً.' : 'No scheduled slots.'}</td></tr>`;
+                    activeTodayPrivateSlots = []; /* [Safwat TimelinePrivate] */
                     updateNextSessionCountdown([]);
                     return;
                 }
@@ -7857,6 +7869,23 @@ function setupLiveStudentPresenceChannel() {
                 const bookedRaw = slots.filter(s => s.status === 'booked' && s.student_id);
                 const allMergedSessions = mergeRawTeacherSlots(bookedRaw, studentsMap);
                 activeTodayScheduleSlots = allMergedSessions.filter(m => m.day_index === cairoNow.dayIndex);
+                /* [Safwat TimelinePrivate] المواعيد الخاصة تظهر في تايم لاين اليوم بس (من غير زر التقرير، ومن غير الطيار الآلي والعدّاد) */
+                activeTodayPrivateSlots = [];
+                (function () {
+                    const privSorted = slots.filter(s => s.status === 'private' && s.day_index === cairoNow.dayIndex).sort((a, b) => a.hour_index - b.hour_index);
+                    privSorted.forEach(slot => {
+                        const label = (slot.notes && String(slot.notes).trim()) ? String(slot.notes).trim() : (isAr ? 'موعد خاص' : 'Private');
+                        const startMins = slot.hour_index * 30;
+                        const prev = activeTodayPrivateSlots[activeTodayPrivateSlots.length - 1];
+                        if (prev && prev.student.name === label && startMins - prev.lastSlotStartMins === 30) {
+                            prev.lastSlotStartMins = startMins; prev.durationMins += 30; prev.endMins = prev.startMins + prev.durationMins;
+                            prev.endTimeLabel = hoursGrid[Math.floor((prev.endMins % 1440) / 30)] || '';
+                        } else {
+                            const endMins = startMins + 30;
+                            activeTodayPrivateSlots.push({ isPrivate: true, slot, student: { id: '__private__', name: label, avatar_url: null }, day_index: slot.day_index, startMins, lastSlotStartMins: startMins, durationMins: 30, endMins, timeLabel: hoursGrid[slot.hour_index] || '', endTimeLabel: hoursGrid[Math.floor((endMins % 1440) / 30)] || '' });
+                        }
+                    });
+                })();
 
                 if (tbody) {
                     tbody.innerHTML = slots.filter(s => s.status === 'booked' && s.student_id).map(slot => {
@@ -7877,9 +7906,10 @@ function setupLiveStudentPresenceChannel() {
             if (!container) return;
             const isAr = (currentLang === 'ar');
 
-            const totalToday = activeTodayScheduleSlots.length;
+            const timelineItems = [...activeTodayScheduleSlots, ...(activeTodayPrivateSlots || [])].sort((a, b) => a.startMins - b.startMins);
+            const totalToday = timelineItems.length;
             let doneToday = 0;
-            activeTodayScheduleSlots.forEach(item => { if (item.endMins <= currentCairoMins) doneToday++; });
+            timelineItems.forEach(item => { if (item.endMins <= currentCairoMins) doneToday++; });
             const percToday = totalToday > 0 ? Math.round((doneToday / totalToday) * 100) : 0;
 
             if (document.getElementById('stat-today-count')) document.getElementById('stat-today-count').innerText = totalToday;
@@ -7889,7 +7919,7 @@ function setupLiveStudentPresenceChannel() {
             if (document.getElementById('tl-progress-perc')) document.getElementById('tl-progress-perc').innerText = `${percToday}%`;
             if (document.getElementById('tl-progress-bar')) document.getElementById('tl-progress-bar').style.width = `${percToday}%`;
 
-            const activeOrUpcoming = activeTodayScheduleSlots.filter(item => item.endMins > currentCairoMins);
+            const activeOrUpcoming = timelineItems.filter(item => item.endMins > currentCairoMins);
             if (!activeOrUpcoming.length) {
                 container.innerHTML = `<div class="text-center py-10 bg-slate-900/60 rounded-2xl border border-slate-800"><span class="text-3xl block mb-2">🎉</span><p class="text-slate-300 font-black text-sm">${isAr ? 'أتممت كافة حلقات اليوم بحمد الله!' : 'All sessions for today are completed!'}</p></div>`;
                 return;
@@ -7900,15 +7930,15 @@ function setupLiveStudentPresenceChannel() {
                 return `
                     <div class="p-4 rounded-2xl border ${isLiveNow ? 'bg-emerald-950 border-emerald-400' : 'bg-slate-900 border-slate-800'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="flex items-center gap-3">
-                            <img src="${item.student.avatar_url || 'https://ui-avatars.com/api/?name='+encodeURIComponent(item.student.name)}" class="w-11 h-11 rounded-2xl border border-white/20">
+                            ${item.isPrivate ? '<div class="w-11 h-11 rounded-2xl border border-rose-500/50 bg-gradient-to-br from-[#4c0519] to-[#1f2937] flex items-center justify-center text-lg">🔒</div>' : `<img src="${item.student.avatar_url || 'https://ui-avatars.com/api/?name='+encodeURIComponent(item.student.name)}" class="w-11 h-11 rounded-2xl border border-white/20">`}
                             <div>
                                 <h4 class="font-black text-sm text-white">${item.student.name} ${isLiveNow ? `<span class="bg-rose-600 text-white text-[10px] px-2 py-0.5 rounded-full ml-1 animate-pulse">${isAr ? 'جارية الآن 🔴' : 'LIVE NOW 🔴'}</span>` : ''}</h4>
                                 <p class="text-[11px] text-emerald-400 font-mono mt-0.5" dir="ltr">${item.timeLabel} → ${item.endTimeLabel} (${item.durationMins}m)</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="startActualSessionFromPortal('${item.student.id}')" class="bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-black px-3 py-1.5 rounded-xl cursor-pointer">${isAr ? '🚀 بدء وحساب المدة' : '🚀 Start & Track'}</button>
-                            <button type="button" onclick="quickMarkPresentAndOpenReport('${item.student.id}')" class="bg-emerald-600/30 hover:bg-emerald-600 text-emerald-200 hover:text-white border border-emerald-500/40 text-[10px] font-black px-2.5 py-1.5 rounded-xl cursor-pointer">${isAr ? '📝 التقرير' : '📝 Report'}</button>
+                            ${item.isPrivate ? `<span class="text-[10px] font-black text-rose-200 bg-rose-950/60 border border-rose-500/40 px-2.5 py-1.5 rounded-xl">${isAr ? '🔒 موعد خاص' : '🔒 Private'}</span><button type="button" onclick="window.open(currentTeacherObj?.zoom_link || 'https://zoom.us', '_blank')" class="bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-black px-3 py-1.5 rounded-xl cursor-pointer">${isAr ? '🎥 فتح الزوم' : '🎥 Open Zoom'}</button>` : `<button type="button" onclick="startActualSessionFromPortal('${item.student.id}')" class="bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-black px-3 py-1.5 rounded-xl cursor-pointer">${isAr ? '🚀 بدء وحساب المدة' : '🚀 Start & Track'}</button>
+                            <button type="button" onclick="quickMarkPresentAndOpenReport('${item.student.id}')" class="bg-emerald-600/30 hover:bg-emerald-600 text-emerald-200 hover:text-white border border-emerald-500/40 text-[10px] font-black px-2.5 py-1.5 rounded-xl cursor-pointer">${isAr ? '📝 التقرير' : '📝 Report'}</button>`}
                         </div>
                     </div>`;
             }).join('');
