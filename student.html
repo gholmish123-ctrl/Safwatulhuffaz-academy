@@ -10350,6 +10350,8 @@ if (teacherIds.length) {
         return t;
     }
 
+    /* [Safwat DeviceLock i18n] لغة الواجهة الحالية للقفل */
+    function sdAr() { try { if (typeof currentLang !== 'undefined') return currentLang !== 'en'; return typeof isAr === 'function' ? isAr() : true; } catch (e) { return true; } }
     function sdOverlay(title, body) {
         var old = document.getElementById('sd-overlay');
         if (old) old.remove();
@@ -10381,8 +10383,9 @@ if (teacherIds.length) {
                 var lastSeen = row.last_seen_at ? new Date(row.last_seen_at).getTime() : 0;
                 if (now - lastSeen < STALE_MS) {
                     /* جهاز تاني لسه شغال - ارفض */
-                    sdOverlay('الحساب مفتوح على جهاز تاني 📵',
-                        'عشان تحافظ على خصوصيتك، حسابك بيفتح على جهاز واحد بس في نفس الوقت.<br>سجّل خروج من الجهاز التاني الأول، وبعدين ارجع سجّل دخول هنا.');
+                    sdOverlay(sdAr() ? 'الحساب مفتوح على جهاز تاني 📵' : 'Account open on another device 📵',
+                        sdAr() ? 'عشان تحافظ على خصوصيتك، حسابك بيفتح على جهاز واحد بس في نفس الوقت.<br>سجّل خروج من الجهاز التاني الأول، وبعدين ارجع سجّل دخول هنا.'
+                               : 'For your privacy, your account can only be open on one device at a time.<br>Sign out on the other device first, then sign in here again.');
                     setTimeout(async function () {
                         try { await supabaseClient.auth.signOut({ scope: 'local' }); } catch (e) {}
                         window.location.href = 'index.html';
@@ -10415,8 +10418,9 @@ if (teacherIds.length) {
                 try {
                     var r = await supabaseClient.from('student_sessions').select('device_token').eq('student_id', user.id).maybeSingle();
                     if (r.data && r.data.device_token !== token) {
-                        sdOverlay('تم فتح حسابك من جهاز آخر 🔄',
-                            'تم تسجيل خروجك من هنا تلقائيًا لأن الحساب اتفتح على جهاز تاني.');
+                        sdOverlay(sdAr() ? 'تم فتح حسابك من جهاز آخر 🔄' : 'Your account was opened on another device 🔄',
+                            sdAr() ? 'تم تسجيل خروجك من هنا تلقائيًا لأن الحساب اتفتح على جهاز تاني.'
+                                   : 'You were signed out here automatically because the account was opened on another device.');
                         setTimeout(async function () {
                             try { await supabaseClient.auth.signOut({ scope: 'local' }); } catch (e) {}
                             window.location.href = 'index.html';
