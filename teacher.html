@@ -5076,7 +5076,14 @@ if (lessonNumInput) {
                 : `Salam ${label} 🌙
 Reminder for your private session: ${day} at ${time} Cairo time.
 BarakAllahu feek 🤍`;
-            window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+            /* [Safwat WaFix] الرسالة لازم توصل صندوق الكتابة: على الموبايل نفتح تطبيق واتساب مباشرة، ولو ماتفتحش نرجع للرابط العادي */
+            const enc = encodeURIComponent(msg);
+            const web = 'https://api.whatsapp.com/send?text=' + enc;
+            const openWeb = () => { const w = window.open(web, '_blank'); if (!w) window.location.href = web; };
+            if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+                window.location.href = 'whatsapp://send?text=' + enc;
+                setTimeout(() => { if (!document.hidden) openWeb(); }, 1500);
+            } else { openWeb(); }
         };
 
         // [Safwat PrivateSlots Fix] الحذف بيمسح كل خلايا الموعد (المدة بتتخزن خلايا 30 دقيقة متتالية بنفس الاسم)
@@ -5105,10 +5112,17 @@ BarakAllahu feek 🤍`;
                 }
                 const results = await Promise.all(run.map(([dd, hh]) =>
                     supabaseClient.from('teacher_slots').delete()
-                        .match({ teacher_id: currentTeacherId, day_index: dd, hour_index: hh, status: 'private' })
+                        .match({ teacher_id: currentTeacherId, day_index: dd, hour_index: hh, status: 'private' }).select('day_index')
                 ));
                 const delErr = results.find(r => r.error);
                 if (delErr) throw delErr.error;
+                /* [Safwat DeleteFix] لو الداتابيز رفضت الحذف بصمت (RLS) منعرضش نجاح كدّاب */
+                const deletedCount = results.reduce((n, r) => n + ((r.data || []).length), 0);
+                if (deletedCount === 0) {
+                    showToast(isAr ? '❌ الحذف ماتمش — صلاحية الحذف ناقصة في الداتابيز (باعت التفاصيل للمطوّر)' : '❌ Delete did not go through - database delete permission is missing', 'error');
+                    renderBookingGrid();
+                    return;
+                }
                 showToast(isAr ? '🗑️ اتحذف الموعد الخاص بالكامل' : '🗑️ Private slot fully deleted', 'success');
                 renderBookingGrid();
             } catch(e) { showToast('❌ ' + e.message, 'error'); }
