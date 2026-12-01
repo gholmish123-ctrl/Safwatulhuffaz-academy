@@ -5194,7 +5194,7 @@ BarakAllahu feek 🤍`;
                                 </div>`;
                         } else if (statusType === 'private') {
                             let pLabel = (slotInfo.notes && String(slotInfo.notes).trim() !== '') ? String(slotInfo.notes) : (isAr ? 'خاص' : 'Private');
-                            let pLabelSafe = pLabel.replace(/'/g, "\'");
+                            let pLabelSafe = pLabel.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, '&quot;'); /* [Safwat ApostropheFix] */
                             html += `
                                 <div class="group relative w-full h-[38px] rounded-lg bg-gradient-to-br from-[#4c0519] to-[#1f2937] border border-l-4 border-rose-500 flex items-center justify-between px-2" title="${isAr ? 'موعد خاص خارج الأكاديمية' : 'Private outside slot'}">
                                     <span class="truncate text-[11px] font-black text-rose-200">🔒 ${pLabel}</span>
