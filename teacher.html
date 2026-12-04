@@ -4477,6 +4477,7 @@ END:VCALENDAR`;
         };
 
         async function loadLastReportForActiveTrack(studentId) {
+            if (window.__safwatLoadingReport) return; /* [Safwat ReportAccuracy] */
             try {
                 const { data: reports } = await supabaseClient
                     .from('attendance')
@@ -4497,41 +4498,7 @@ END:VCALENDAR`;
                     });
                 }
 
-                const setSectionFields = (prefix, secData, defaultRating = "ممتاز / Excellent") => {
-                    const checkbox = document.getElementById(`enable-${prefix}`);
-                    const bodyEl = document.getElementById(`${prefix}-body`);
-
-                    if (!secData || !secData.sF) {
-                        if (checkbox) checkbox.checked = false;
-                        if (bodyEl) bodyEl.classList.add('opacity-30', 'pointer-events-none');
-                        return;
-                    }
-
-                    if (checkbox) checkbox.checked = true;
-                    if (bodyEl) bodyEl.classList.remove('opacity-30', 'pointer-events-none');
-
-                    const sFrom = document.getElementById(`${prefix}-s-from`);
-                    if (sFrom) {
-                        sFrom.value = secData.sF || 1;
-                        loadAyahs(sFrom, `${prefix}-a-from`);
-                        updateSurahToOptions(sFrom, `${prefix}-s-to`, `${prefix}-a-to`);
-
-                        const aFrom = document.getElementById(`${prefix}-a-from`);
-                        if (aFrom) aFrom.value = secData.aF || 1;
-
-                        const sTo = document.getElementById(`${prefix}-s-to`);
-                        if (sTo) {
-                            sTo.value = secData.sT || secData.sF || 1;
-                            loadAyahs(sTo, `${prefix}-a-to`);
-                        }
-
-                        const aTo = document.getElementById(`${prefix}-a-to`);
-                        if (aTo) aTo.value = secData.aT || 5;
-
-                        const ratingEl = document.getElementById(`${prefix}-rating`);
-                        if (ratingEl && secData.rt) ratingEl.value = secData.rt || defaultRating;
-                    }
-                };
+                const setSectionFields = (prefix, secData) => { window.safwatApplyRange(prefix, secData); };
 
                 if (lastRelevantReport) {
                     const jsonStr = lastRelevantReport.notes.replace('[JSON_REPORT]', '').trim();
@@ -4539,9 +4506,9 @@ END:VCALENDAR`;
 
                     if (currentActiveReportTrack === 'quran' && report.quran) {
                         const q = report.quran;
-                        setSectionFields('quran-new', q.next_new || q.new, "ممتاز / Excellent");
-                        setSectionFields('quran-rec', q.next_rec || q.rec, "ممتاز / Excellent");
-                        setSectionFields('quran-dis', q.next_dis || q.dis, "ممتاز وثابت / Excellent");
+                        setSectionFields('quran-new', q.next_new);
+                        setSectionFields('quran-rec', q.next_rec);
+                        setSectionFields('quran-dis', q.next_dis);
                         setMatnRecitation('matn-track', q.next_matn || q.matn);
                         setMatnRecitation('matn-next', null);
 
@@ -4579,7 +4546,8 @@ END:VCALENDAR`;
                     }
                 } else {
                     if (currentActiveReportTrack === 'quran') {
-                        setSectionFields('quran-new', { sF: 1, aF: 1, sT: 1, aT: 5, rt: 'ممتاز / Excellent' });
+                        /* [Safwat ReportAccuracy] مفيش تكليف محفوظ: نسيب الخانات فاضية ومقفولة بدل الفاتحة 1 -> 1 */
+                        setSectionFields('quran-new', null);
                         setSectionFields('quran-rec', null);
                         setSectionFields('quran-dis', null);
                         setMatnRecitation('matn-track', null);
@@ -5510,7 +5478,15 @@ BarakAllahu feek 🤍`;
             if (!currentTeacherId) return;
             try {
                 const { data } = await supabaseClient.from('audio_assignments').select('id, status').eq('teacher_id', currentTeacherId).eq('status', 'pending');
-                const count = data ? data.length : 0;
+                let count = data ? data.length : 0;
+                /* [Safwat AudioFix] نعد كمان التسجيلات اللي teacher_id فيها فاضي */
+                try {
+                    const sids = (window.dbStudents || dbStudents || []).map(x => x.id).filter(Boolean);
+                    if (sids.length) {
+                        const r2 = await supabaseClient.from('audio_assignments').select('id').in('student_id', sids.slice(0, 200)).eq('status', 'pending');
+                        if (!r2.error && r2.data) count = Math.max(count, r2.data.length);
+                    }
+                } catch (e2) {}
                 const navBadge = document.getElementById('audio-nav-badge');
                 if (navBadge) {
                     navBadge.innerText = count;
@@ -5525,13 +5501,8 @@ BarakAllahu feek 🤍`;
             const isAr = (currentLang === 'ar');
 
             try {
-                const { data } = await supabaseClient
-                    .from('audio_assignments')
-                    .select('*, students (name, avatar_url, stars_balance)')
-                    .eq('teacher_id', currentTeacherId)
-                    .order('created_at', { ascending: false });
-
-                cachedAudioSubmissions = data || [];
+                /* [Safwat AudioFix] بنجيب التسجيلات بكل الطرق: teacher_id + student_id + التخزين نفسه */
+                cachedAudioSubmissions = await window.safwatLoadAudioRows();
                 const pendingList = cachedAudioSubmissions.filter(a => a.status === 'pending');
 
                 const navBadge = document.getElementById('audio-nav-badge');
@@ -5666,7 +5637,10 @@ BarakAllahu feek 🤍`;
                         await supabaseClient.storage.from('audio_assignments').remove([fileName]);
                     } catch(e) {}
                 }
-                await supabaseClient.from('audio_assignments').delete().eq('id', assignmentId);
+                /* [Safwat AudioFix] الصفوف اللي جاية من التخزين ملهاش id في الداتابيز */
+                if (String(assignmentId).indexOf('storage:') !== 0) {
+                    await supabaseClient.from('audio_assignments').delete().eq('id', assignmentId);
+                }
                 showToast(currentLang === 'ar' ? '✅ تم اعتماد التقييم وحذف التسجيل وإشعار الطالب بلغته!' : '✅ Evaluation saved & audio purged!', 'success');
                 fetchPendingAudioAssignments();
             } catch (err) { showToast('❌ ' + err.message, 'error'); }
@@ -9865,6 +9839,8 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
 
             window.currentEditingAttendanceId = reportId;
             const dateInput = document.getElementById('form-date-input');
+            window.__safwatLoadingReport = true; /* [Safwat ReportAccuracy] */
+            setTimeout(function () { window.__safwatLoadingReport = false; }, 5000);
             if (dateInput) dateInput.value = reportDate || rep.date;
 
             switchTab('reports');
@@ -9934,6 +9910,9 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
                         fillSec('quran-next-rec', q.next_rec);
                         fillSec('quran-next-dis', q.next_dis);
                         if (document.getElementById('quran-final-notes')) document.getElementById('quran-final-notes').value = q.notes || '';
+                        /* [Safwat ReportAccuracy] إعادة تطبيق قيم التقرير المحفوظ بعد أي تحميل متأخر */
+                        window.safwatApplyQuranReport(q);
+                        setTimeout(function () { try { window.safwatApplyQuranReport(q); } catch (e) {} window.__safwatLoadingReport = false; }, 900);
                     }
                 }
             }
@@ -16432,5 +16411,253 @@ const smTimer = setInterval(() => {
 })();
 </script>
 
+<script>
+/* ================= [Safwat ReportAccuracy] دقة جلب التقارير + الملء التلقائي للمراجعة + إصلاح معمل التلاوات ================= */
+(function () {
+    window.safwatSurahMeta = function (id) {
+        return (typeof quranSurahs !== 'undefined' ? quranSurahs : []).find(s => parseInt(s.id) === parseInt(id)) || null;
+    };
+
+    window.safwatClampAyah = function (surahId, ayahVal) {
+        const meta = window.safwatSurahMeta(surahId);
+        const max = meta ? meta.ayahs : 9999;
+        let a = parseInt(ayahVal) || 1;
+        if (a < 1) a = 1;
+        if (a > max) a = max;
+        return a;
+    };
+
+    window.safwatAdvanceAyah = function (surahId, ayahVal, steps) {
+        let s = parseInt(surahId) || 1;
+        let a = parseInt(ayahVal) || 0;
+        let left = Math.max(0, parseInt(steps) || 0);
+        while (left > 0) {
+            const meta = window.safwatSurahMeta(s);
+            const max = meta ? meta.ayahs : 1;
+            if (a < max) { a++; left--; }
+            else if (s < 114) { s++; a = 1; left--; }
+            else break;
+        }
+        if (a < 1) a = 1;
+        return { s: s, a: a };
+    };
+
+    window.safwatAyahDistance = function (s1, a1, s2, a2) {
+        s1 = parseInt(s1) || 1; a1 = parseInt(a1) || 1;
+        s2 = parseInt(s2) || s1; a2 = parseInt(a2) || a1;
+        if (s2 === s1) return Math.max(1, a2 - a1 + 1);
+        let total = 0;
+        for (let s = s1; s <= s2; s++) {
+            const m = window.safwatSurahMeta(s);
+            if (!m) continue;
+            if (s === s1) total += m.ayahs - Math.min(a1, m.ayahs) + 1;
+            else if (s === s2) total += Math.min(a2, m.ayahs);
+            else total += m.ayahs;
+        }
+        return Math.max(1, total);
+    };
+
+    window.safwatSetRating = function (sel, raw) {
+        if (!sel || !raw) return;
+        const opts = Array.prototype.map.call(sel.options, o => o.value);
+        if (opts.indexOf(raw) !== -1) { sel.value = raw; return; }
+        const parts = String(raw).split('/').map(p => p.trim());
+        const ar = parts[0] || '', en = parts[1] || '';
+        const hit = opts.find(v => {
+            const p = String(v).split('/').map(x => x.trim());
+            return (ar && p[0] === ar) || (en && p[1] === en);
+        });
+        if (hit) sel.value = hit;
+    };
+
+    window.safwatApplyRange = function (prefix, sec) {
+        const cb = document.getElementById('enable-' + prefix);
+        const body = document.getElementById(prefix + '-body');
+        const has = !!(sec && (sec.sF || sec.sT));
+        if (!has) {
+            if (cb) cb.checked = false;
+            if (body) body.classList.add('opacity-30', 'pointer-events-none');
+            /* الخانات الفاضية بتتفضى فعلاً بدل ما تفضل شايلة أرقام قديمة */
+            ['s-from', 'a-from', 's-to', 'a-to'].forEach(k => {
+                const el = document.getElementById(prefix + '-' + k);
+                if (el) el.innerHTML = '<option value="">—</option>';
+            });
+            return;
+        }
+        if (cb) cb.checked = true;
+        if (body) body.classList.remove('opacity-30', 'pointer-events-none');
+        const sFrom = document.getElementById(prefix + '-s-from');
+        const sTo = document.getElementById(prefix + '-s-to');
+        const sf = parseInt(sec.sF) || 1;
+        const st = parseInt(sec.sT || sec.sF) || sf;
+        if (sFrom) {
+            sFrom.innerHTML = (typeof quranSurahs !== 'undefined' ? quranSurahs : []).map(x => '<option value="' + x.id + '">' + x.id + '. ' + (currentLang === 'en' ? x.en : x.ar) + '</option>').join('');
+            sFrom.value = String(sf);
+        }
+        if (sTo) {
+            sTo.innerHTML = (typeof quranSurahs !== 'undefined' ? quranSurahs : []).map(x => '<option value="' + x.id + '">' + x.id + '. ' + (currentLang === 'en' ? x.en : x.ar) + '</option>').join('');
+            sTo.value = String(st);
+        }
+        const aFrom = document.getElementById(prefix + '-a-from');
+        const aTo = document.getElementById(prefix + '-a-to');
+        if (aFrom) { window.loadAyahs(sFrom, prefix + '-a-from'); aFrom.value = String(window.safwatClampAyah(sf, sec.aF || 1)); }
+        if (aTo) { window.loadAyahs(sTo, prefix + '-a-to'); aTo.value = String(window.safwatClampAyah(st, sec.aT || 1)); }
+        window.safwatSetRating(document.getElementById(prefix + '-rating'), sec.rt);
+    };
+
+    window.safwatApplyQuranReport = function (q) {
+        if (!q) return;
+        window.safwatApplyRange('quran-new', q.new);
+        window.safwatApplyRange('quran-rec', q.rec);
+        window.safwatApplyRange('quran-dis', q.dis);
+        window.safwatApplyRange('quran-next', q.next_new);
+        window.safwatApplyRange('quran-next-rec', q.next_rec);
+        window.safwatApplyRange('quran-next-dis', q.next_dis);
+        const n = document.getElementById('quran-final-notes');
+        if (n && typeof q.notes === 'string') n.value = q.notes;
+    };
+
+    /* الآيات بتتحفظ عند التغيير بدل ما ترجع لـ 1 */
+    window.loadAyahs = function (surahSelectEl, targetAyahSelectId) {
+        if (typeof surahSelectEl === 'string') surahSelectEl = document.getElementById(surahSelectEl);
+        if (!surahSelectEl) return;
+        const surahObj = window.safwatSurahMeta(parseInt(surahSelectEl.value));
+        const ayahSelect = document.getElementById(targetAyahSelectId);
+        if (!ayahSelect || !surahObj) return;
+        const prev = parseInt(ayahSelect.value);
+        let html = '';
+        for (let i = 1; i <= surahObj.ayahs; i++) html += '<option value="' + i + '">' + i + '</option>';
+        ayahSelect.innerHTML = html;
+        if (prev && prev <= surahObj.ayahs) ayahSelect.value = String(prev);
+    };
+
+    window.updateSurahToOptions = function (fromSelectEl, toSurahId, toAyahId) {
+        const fromId = parseInt(fromSelectEl.value) || 1;
+        const toSelect = document.getElementById(toSurahId);
+        if (!toSelect) return;
+        const prevTo = parseInt(toSelect.value) || fromId;
+        toSelect.innerHTML = (typeof quranSurahs !== 'undefined' ? quranSurahs : []).filter(s => s.id >= fromId)
+            .map(s => '<option value="' + s.id + '">' + s.id + '. ' + (currentLang === 'en' ? s.en : s.ar) + '</option>').join('');
+        const keep = prevTo >= fromId ? prevTo : fromId;
+        toSelect.value = String(keep);
+        window.loadAyahs(toSelect, toAyahId);
+    };
+
+    /* الملء التلقائي بقى بيغطي الجديد + المراجعة القريبة + المراجعة البعيدة */
+    window.autoFillNextHomework = function (isManual = false) {
+        const el = id => document.getElementById(id);
+        const val = id => el(id) ? el(id).value : null;
+        const on = id => !!(el(id) && el(id).checked);
+
+        const sF = parseInt(val('quran-new-s-from')) || 1;
+        const aF = parseInt(val('quran-new-a-from')) || 1;
+        const sT = parseInt(val('quran-new-s-to')) || sF;
+        const aT = parseInt(val('quran-new-a-to')) || aF;
+
+        if (on('enable-quran-new')) {
+            const startNew = window.safwatAdvanceAyah(sT, aT, 1);
+            const endNew = window.safwatAdvanceAyah(startNew.s, startNew.a, 4);
+            window.safwatApplyRange('quran-next', { sF: startNew.s, aF: startNew.a, sT: endNew.s, aT: endNew.a });
+        } else {
+            window.safwatApplyRange('quran-next', null);
+        }
+
+        if (on('enable-quran-new')) {
+            window.safwatApplyRange('quran-next-rec', { sF: sF, aF: window.safwatClampAyah(sF, aF), sT: sT, aT: window.safwatClampAyah(sT, aT) });
+        } else {
+            window.safwatApplyRange('quran-next-rec', null);
+        }
+
+        if (on('enable-quran-dis')) {
+            const dS = parseInt(val('quran-dis-s-from')) || 1;
+            const dA = parseInt(val('quran-dis-a-from')) || 1;
+            const dST = parseInt(val('quran-dis-s-to')) || dS;
+            const dAT = parseInt(val('quran-dis-a-to')) || dA;
+            const span = window.safwatAyahDistance(dS, dA, dST, dAT);
+            const st2 = window.safwatAdvanceAyah(dST, dAT, 1);
+            const en2 = window.safwatAdvanceAyah(st2.s, st2.a, Math.max(0, span - 1));
+            window.safwatApplyRange('quran-next-dis', { sF: st2.s, aF: st2.a, sT: en2.s, aT: en2.a });
+        } else {
+            window.safwatApplyRange('quran-next-dis', null);
+        }
+
+        if (isManual && typeof showToast === 'function') {
+            showToast(currentLang === 'ar' ? '⚡ تم حساب وتعبئة الجديد + المراجعة القريبة + البعيدة تلقائياً!' : '⚡ Next homework calculated for new + both revisions!', 'success');
+        }
+    };
+
+    document.addEventListener('change', function (e) {
+        const t = e.target;
+        if (!t || !t.id || t.id.indexOf('enable-') !== 0 || !t.checked) return;
+        const prefix = t.id.slice('enable-'.length);
+        const sFrom = document.getElementById(prefix + '-s-from');
+        if (sFrom && sFrom.options.length <= 1) {
+            window.safwatApplyRange(prefix, { sF: 1, aF: 1, sT: 1, aT: 1 });
+        }
+    });
+
+    /* معمل التلاوات: نجيب التسجيلات بكل الطرق الممكنة بدل فلتر teacher_id لوحده */
+    window.safwatLoadAudioRows = async function () {
+        const rows = [];
+        const seen = new Set();
+        const push = r => {
+            if (!r) return;
+            const k = String(r.id || r.audio_url || '');
+            if (!k || seen.has(k)) return;
+            seen.add(k);
+            rows.push(r);
+        };
+
+        try {
+            const { data, error } = await supabaseClient.from('audio_assignments').select('*')
+                .eq('teacher_id', currentTeacherId).order('created_at', { ascending: false });
+            if (!error && data) data.forEach(push);
+        } catch (e) {}
+
+        const ids = (window.dbStudents || dbStudents || []).map(s => s.id).filter(Boolean);
+        for (let i = 0; i < ids.length; i += 80) {
+            try {
+                const chunk = ids.slice(i, i + 80);
+                const { data, error } = await supabaseClient.from('audio_assignments').select('*')
+                    .in('student_id', chunk).order('created_at', { ascending: false });
+                if (!error && data) data.forEach(push);
+            } catch (e) {}
+        }
+
+        try {
+            const { data: files, error } = await supabaseClient.storage.from('audio_assignments')
+                .list('', { limit: 1000, sortBy: { column: 'created_at', order: 'desc' } });
+            if (!error && files && files.length) {
+                const byId = new Map((window.dbStudents || dbStudents || []).map(s => [String(s.id), s]));
+                files.forEach(f => {
+                    const nm = String(f.name || '');
+                    if (!nm || nm.indexOf('.emptyFolderPlaceholder') === 0) return;
+                    const isHadith = nm.indexOf('hadith_') === 0;
+                    const base = isHadith ? nm.slice('hadith_'.length) : nm;
+                    const sid = base.split('_')[0];
+                    if (!byId.has(sid)) return;
+                    const url = supabaseClient.storage.from('audio_assignments').getPublicUrl(nm).data.publicUrl;
+                    if (rows.some(r => String(r.audio_url || '') === String(url))) return;
+                    rows.push({
+                        id: 'storage:' + nm,
+                        student_id: sid,
+                        teacher_id: currentTeacherId,
+                        title: isHadith
+                            ? (currentLang === 'ar' ? 'تسميع حديث شريف' : 'Hadith recitation')
+                            : (currentLang === 'ar' ? 'تلاوة صوتية مرسلة' : 'Audio recitation'),
+                        audio_url: url,
+                        status: 'stored',
+                        created_at: f.created_at || f.updated_at || null
+                    });
+                });
+            }
+        } catch (e) {}
+
+        rows.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+        return rows;
+    };
+})();
+
+</script>
 </body>
 </html>
