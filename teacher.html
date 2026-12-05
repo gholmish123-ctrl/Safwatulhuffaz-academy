@@ -5566,6 +5566,7 @@ BarakAllahu feek 🤍`;
                                     <span class="font-black text-xs sm:text-sm text-slate-800">#${studentRecs.length - idx} — ${assignment.title || assignment.surah_name || (isAr ? 'تلاوة صوتية مرسلة' : 'Audio Recitation')}</span>
                                     <span id="audio-status-pill-${assignment.id}" class="${isPending ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'} text-[10px] font-black px-3 py-1 rounded-full">${isPending ? (isAr ? '🔔 جديد - اضغط للاستماع' : '🔔 New - Play to review') : (isAr ? '✔️ تمت المراجعة' : '✔️ Reviewed')}</span>
                                 </div>
+                                <p class="text-[10px] sm:text-[11px] text-slate-500 font-bold mb-2" dir="rtl">\u{1F4C5} ${window.safwatFormatRecordingDate(assignment)}</p>
                                 <audio controls onplay="onAudioPlayedByTeacher('${assignment.id}', '${assignment.student_id}', '${assignment.audio_url}')" class="w-full h-10 mb-3 rounded-full outline-none" src="${assignment.audio_url}"></audio>
                                 <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-100">
                                     <div class="flex items-center gap-1 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-xl">
@@ -5633,7 +5634,8 @@ BarakAllahu feek 🤍`;
 
                 if (audioUrl) {
                     try {
-                        const fileName = audioUrl.substring(audioUrl.lastIndexOf('/') + 1);
+                        const _cleanUrl = String(audioUrl).split('?')[0];
+                        const fileName = decodeURIComponent(_cleanUrl.substring(_cleanUrl.lastIndexOf('/') + 1));
                         await supabaseClient.storage.from('audio_assignments').remove([fileName]);
                     } catch(e) {}
                 }
@@ -16596,6 +16598,47 @@ const smTimer = setInterval(() => {
         }
     });
 
+    /* اسم الملف جوه بكت التسجيلات من أي رابط */
+    window.safwatAudioFileName = function (url) {
+        const t = String(url || '').split('?')[0];
+        const i = t.indexOf('/audio_assignments/');
+        let nm = '';
+        if (i >= 0) nm = t.slice(i + '/audio_assignments/'.length);
+        else if (t.indexOf('/') === -1) nm = t;
+        try { return nm ? decodeURIComponent(nm) : ''; } catch (e) { return nm; }
+    };
+
+    /* تاريخ ووقت التسجيل بتوقيت القاهرة */
+    window.safwatRecordingTimestamp = function (a) {
+        const raw = a && a.created_at;
+        if (raw) {
+            const t = Date.parse(raw);
+            if (!isNaN(t)) return t;
+        }
+        const name = String(((a && a.audio_url) || '') + ' ' + ((a && a.id) || ''));
+        const m = name.match(/_(\d{10,13})\./) || name.match(/_(\d{10,13})\b/);
+        if (m) {
+            let n = parseInt(m[1], 10);
+            if (n < 1e12) n = n * 1000;
+            return n;
+        }
+        return null;
+    };
+
+    window.safwatFormatRecordingDate = function (a) {
+        const t = window.safwatRecordingTimestamp(a);
+        const isAr = (typeof currentLang !== 'undefined' && currentLang === 'ar');
+        if (!t) return isAr ? 'التاريخ غير محدد' : 'Date unknown';
+        const loc = isAr ? 'ar-EG-u-nu-latn' : 'en-GB';
+        try {
+            const d = new Intl.DateTimeFormat(loc, { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(t));
+            const tm = new Intl.DateTimeFormat(loc, { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }).format(new Date(t));
+            return String(d).replace(/[،,]/g, ' ').replace(/\s+/g, ' ').trim() + ' • ' + tm;
+        } catch (e) {
+            return new Date(t).toLocaleString();
+        }
+    };
+
     /* معمل التلاوات: نجيب التسجيلات بكل الطرق الممكنة بدل فلتر teacher_id لوحده */
     window.safwatLoadAudioRows = async function () {
         const rows = [];
@@ -16652,6 +16695,16 @@ const smTimer = setInterval(() => {
                 });
             }
         } catch (e) {}
+
+        /* [Safwat AudioSigned] لو البكت بقى خاص بنجيب روابط موقعة مؤقتة بدل العامة */
+        for (let k = 0; k < rows.length; k++) {
+            const nm = window.safwatAudioFileName(rows[k].audio_url || '');
+            if (!nm) continue;
+            try {
+                const { data: sg } = await supabaseClient.storage.from('audio_assignments').createSignedUrl(nm, 21600);
+                if (sg && sg.signedUrl) rows[k].audio_url = sg.signedUrl;
+            } catch (e) {}
+        }
 
         rows.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
         return rows;
