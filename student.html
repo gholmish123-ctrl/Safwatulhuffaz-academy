@@ -3573,7 +3573,7 @@ window.switchFamilyMember = async function(memberId, silent = false) {
                 const { error: upErr } = await supabaseClient.storage.from('audio_assignments').upload(fileName, audioBlob, { contentType: 'audio/webm' });
                 if (upErr) throw upErr;
 
-                const audioUrl = supabaseClient.storage.from('audio_assignments').getPublicUrl(fileName).data.publicUrl;
+                const audioUrl = await window.safwatSignedAudioUrl('audio_assignments', fileName);
                 const surahTitle = document.getElementById('playing-surah')?.innerText || 'تلاوة قرآنية';
 
                 await supabaseClient.from('audio_assignments').insert([{
@@ -3774,7 +3774,7 @@ window.switchFamilyMember = async function(memberId, silent = false) {
             try {
                 const fileName = `hadith_${studentData.id}_${Date.now()}.webm`;
                 await supabaseClient.storage.from('audio_assignments').upload(fileName, hadithAudioBlob, { contentType: 'audio/webm' });
-                const audioUrl = supabaseClient.storage.from('audio_assignments').getPublicUrl(fileName).data.publicUrl;
+                const audioUrl = await window.safwatSignedAudioUrl('audio_assignments', fileName);
                 const hTitle = currentAssignedHadithObj ? `📜 حديث #${currentAssignedHadithObj.number}: ${currentAssignedHadithObj.title}` : 'تسميع حديث شريف';
 
                 await supabaseClient.from('audio_assignments').insert([{ student_id: studentData.id, teacher_id: studentData.teacher_id, title: hTitle, audio_url: audioUrl, status: 'pending' }]);
@@ -4710,7 +4710,7 @@ const { data: studentsList } = await supabaseClient
 
             let isRankEligible = false;
             if (studentData) {
-                const { data: topStudents } = await supabaseClient.from('students').select('id, last_month_stars');
+                const { data: topStudents } = await supabaseClient.from(await window.safwatRankingTable()).select('id, last_month_stars');
                 if (topStudents) {
                     topStudents.sort((a, b) => (b.last_month_stars || 0) - (a.last_month_stars || 0));
                     const idx = topStudents.findIndex(s => String(s.id) === String(studentData.id));
@@ -7056,7 +7056,7 @@ const { data: studentsList } = await supabaseClient
             const fileName = `${AppState.student.id}_${Date.now()}.${AppState.recExt}`;
             const { error } = await supabaseClient.storage.from('audio_assignments').upload(fileName, AppState.audioBlob, { contentType: AppState.recMime });
             if (error) throw error;
-            const audioUrl = supabaseClient.storage.from('audio_assignments').getPublicUrl(fileName).data.publicUrl;
+            const audioUrl = await window.safwatSignedAudioUrl('audio_assignments', fileName);
             const surahTitle = document.getElementById('playing-surah')?.innerText || 'تلاوة قرآنية';
 
             await supabaseClient.from('audio_assignments').insert([{
@@ -7197,7 +7197,7 @@ const { data: studentsList } = await supabaseClient
         try {
             const fileName = `hadith_${AppState.student.id}_${Date.now()}.${hr.ext || 'webm'}`;
             await supabaseClient.storage.from('audio_assignments').upload(fileName, hr.blob, { contentType: hr.mime || 'audio/webm' });
-            const audioUrl = supabaseClient.storage.from('audio_assignments').getPublicUrl(fileName).data.publicUrl;
+            const audioUrl = await window.safwatSignedAudioUrl('audio_assignments', fileName);
             const title = AppState.currentHadithObj ? `📜 حديث #${AppState.currentHadithObj.number}: ${AppState.currentHadithObj.title}` : 'تسميع حديث شريف';
             await supabaseClient.from('audio_assignments').insert([{ student_id: AppState.student.id, teacher_id: AppState.student.teacher_id, title, audio_url: audioUrl, status: 'pending' }]);
             showToast(isAr() ? '✅ تم إرسال تسميع الحديث للمعلم بنجاح!' : '✅ Hadith audio sent!', 'success');
@@ -8240,7 +8240,7 @@ const { data: studentsList } = await supabaseClient
         const list = document.getElementById('leaderboard-list');
         if (!list) return;
         try {
-            const { data } = await supabaseClient.from('students').select('id, name, avatar_url, stars_balance, subject');
+            const { data } = await supabaseClient.from(await window.safwatRankingTable()).select('id, name, avatar_url, stars_balance, subject');
             if (!data?.length) return;
             data.sort((a, b) => (b.stars_balance || 0) - (a.stars_balance || 0) || String(a.name || '').localeCompare(String(b.name || ''), ['ar', 'en']));
             list.innerHTML = data.map((std, i) => {
@@ -8288,7 +8288,7 @@ const { data: studentsList } = await supabaseClient
         }
         let eligible = false;
         if (AppState.student) {
-            const { data } = await supabaseClient.from('students').select('id, last_month_stars');
+            const { data } = await supabaseClient.from(await window.safwatRankingTable()).select('id, last_month_stars');
             if (data) {
                 data.sort((a, b) => (b.last_month_stars || 0) - (a.last_month_stars || 0));
                 const idx = data.findIndex(s => String(s.id) === String(AppState.student.id));
@@ -8975,7 +8975,7 @@ const { data: studentsList } = await supabaseClient
         try {
             const [nRes, sRes] = await Promise.all([
                 supabaseClient.from('academy_news').select('*').order('is_pinned', { ascending: false }).order('created_at', { ascending: false }).limit(1),
-                supabaseClient.from('students').select('name, stars_balance, status').order('stars_balance', { ascending: false }).limit(5)
+                supabaseClient.from(await window.safwatRankingTable()).select('name, stars_balance, status').order('stars_balance', { ascending: false }).limit(5)
             ]);
             latest = nRes.data?.[0] || JSON.parse(localStorage.getItem('Safwat_Local_News') || '[]')[0] || null;
             heroes = (sRes.data || []).filter(s => s.status !== 'deleted').slice(0, 3);
@@ -11068,5 +11068,32 @@ html.dark #iz-bar { background: linear-gradient(120deg, rgba(217,183,92,.10), rg
 })();
 </script>
 
+
+<script>
+/* [Safwat AudioSigned] روابط موقعة للتسجيلات لو البكت بقى خاص (بترجع للرابط العام لو التوقيع مش متاح) */
+window.safwatSignedAudioUrl = async function (bucket, fileName) {
+    try {
+        const { data } = await supabaseClient.storage.from(bucket).createSignedUrl(fileName, 21600);
+        if (data && data.signedUrl) return data.signedUrl;
+    } catch (e) {}
+    return supabaseClient.storage.from(bucket).getPublicUrl(fileName).data.publicUrl;
+};
+</script>
+
+<script>
+/* [Safwat Ranking] قائمة المتصدرين بعد قفل جدول الطلاب:
+   بتقرأ من view آمن (students_ranking) ولو الـ view لسه مش موجودة بترجع للجدول القديم */
+(function(){
+    let _t = null;
+    window.safwatRankingTable = async function(){
+        if (_t) return _t;
+        try {
+            const r = await supabaseClient.from('students_ranking').select('id').limit(1);
+            _t = (r && !r.error) ? 'students_ranking' : 'students';
+        } catch (e) { _t = 'students'; }
+        return _t;
+    };
+})();
+</script>
 </body>
 </html>
