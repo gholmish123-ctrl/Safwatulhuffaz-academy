@@ -8719,5 +8719,147 @@ window.simulateStaffPermissions = function() {
 })();
 </script>
 
+
+<script>
+/* [Safwat MediaSigned] بعد قفل بكتس الصور والشهادات (avatars + documents):
+   أي رابط عام لملف في البكتين ده بيتحول لرابط موقّع تلقائيًا (صالح 6 ساعات).
+   لو التوقيع فشل بيرجع للرابط الأصلي، فمفيش حاجة بتتكسر لو الـ SQL لسه ما اتشغلش. */
+(function () {
+    if (window.safwatSignUrl) return;
+    var RX = /\/storage\/v1\/object\/(?:public|sign)\/(avatars|documents)\/([^?#]+)/;
+    var cache = {}, pending = {};
+    function parse(u) {
+        if (typeof u !== 'string' || u.indexOf('/storage/v1/object/') < 0) return null;
+        var m = u.match(RX);
+        return m ? { bucket: m[1], path: decodeURIComponent(m[2]) } : null;
+    }
+    function sign(u, secs) {
+        secs = secs || 21600;
+        var p = parse(u);
+        if (!p) return Promise.resolve(u);
+        var k = p.bucket + '/' + p.path + '|' + secs;
+        if (cache[k]) return Promise.resolve(cache[k]);
+        if (pending[k]) return pending[k];
+        pending[k] = Promise.resolve().then(function () {
+            return supabaseClient.storage.from(p.bucket).createSignedUrl(p.path, secs);
+        }).then(function (r) {
+            var out = (r && r.data && r.data.signedUrl) ? r.data.signedUrl : u;
+            if (out.charAt(0) === '/') out = (typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : '') + '/storage/v1' + out;
+            if (out !== u) cache[k] = out;
+            delete pending[k];
+            return out;
+        }).catch(function () { delete pending[k]; return u; });
+        return pending[k];
+    }
+    window.safwatSignUrl = sign;
+    function cached(u) { var p = parse(u); if (!p) return null; return cache[p.bucket + '/' + p.path + '|21600'] || null; }
+
+    var SEL = 'img[src],audio[src],video[src],source[src],iframe[src],embed[src]';
+    function fixEl(el) {
+        try {
+            var attr = el.hasAttribute('src') ? 'src' : null;
+            if (!attr) return;
+            var u = el.getAttribute('src');
+            if (!parse(u) || el.__sfxDone === u) return;
+            el.__sfxDone = u;
+            sign(u).then(function (s) {
+                if (s && s !== u && el.getAttribute('src') === u) {
+                    el.setAttribute('src', s); el.__sfxDone = s;
+                    var t = el.tagName; if (t === 'SOURCE' && el.parentNode && el.parentNode.load) el.parentNode.load();
+                    if ((t === 'AUDIO' || t === 'VIDEO') && el.load) el.load();
+                }
+            });
+        } catch (e) {}
+    }
+    function fixA(a) {
+        try {
+            var u = a.getAttribute('href');
+            if (!parse(u) || a.__sfxDone === u) return;
+            a.__sfxDone = u;
+            sign(u).then(function (s) { if (s && s !== u && a.getAttribute('href') === u) { a.setAttribute('href', s); a.__sfxDone = s; } });
+        } catch (e) {}
+    }
+    function scan(root) {
+        if (!root || root.nodeType !== 1) return;
+        if (root.matches && root.matches(SEL)) fixEl(root);
+        if (root.matches && root.matches('a[href]')) fixA(root);
+        if (root.querySelectorAll) {
+            root.querySelectorAll(SEL).forEach(fixEl);
+            root.querySelectorAll('a[href]').forEach(fixA);
+        }
+    }
+    new MutationObserver(function (muts) {
+        muts.forEach(function (m) {
+            if (m.type === 'childList') m.addedNodes.forEach(scan);
+            else if (m.type === 'attributes') {
+                if (m.attributeName === 'href') fixA(m.target); else fixEl(m.target);
+            }
+        });
+    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'href'] });
+    document.addEventListener('DOMContentLoaded', function () { scan(document.documentElement); });
+    scan(document.documentElement);
+
+    /* لو الصورة فشلت بسبب رابط عام قديم: وقّعه وجرّب تاني قبل ما أي onerror في الصفحة يستبدلها */
+    document.addEventListener('error', function (e) {
+        var el = e.target;
+        if (!el || !el.getAttribute || !/^(IMG|AUDIO|VIDEO|SOURCE)$/.test(el.tagName)) return;
+        var u = el.getAttribute('src');
+        if (!parse(u) || el.__sfxRetry === u || /[?&]token=/.test(u)) return;
+        el.__sfxRetry = u;
+        e.stopPropagation();
+        sign(u).then(function (s) { if (s && s !== u) { el.setAttribute('src', s); el.__sfxDone = s; } });
+    }, true);
+
+    /* إسناد src من الجافاسكربت (new Image().src = ... / audio.src = ...) */
+    [['HTMLImageElement', 'src'], ['HTMLMediaElement', 'src'], ['HTMLSourceElement', 'src'], ['HTMLIFrameElement', 'src']].forEach(function (pr) {
+        try {
+            var proto = window[pr[0]].prototype, d = Object.getOwnPropertyDescriptor(proto, pr[1]);
+            if (!d || !d.set) return;
+            Object.defineProperty(proto, pr[1], {
+                configurable: true, enumerable: d.enumerable, get: d.get,
+                set: function (v) {
+                    var self = this;
+                    if (!parse(v)) return d.set.call(self, v);
+                    var c = cached(v);
+                    if (c) return d.set.call(self, c);
+                    sign(v).then(function (s) { d.set.call(self, s); });
+                }
+            });
+        } catch (e) {}
+    });
+
+    /* window.open على ملف: افتح تبويب فورًا وبعدين وجّهه للرابط الموقّع */
+    var _open = window.open;
+    window.open = function (u, t, f) {
+        if (parse(u)) {
+            var w = _open.call(window, 'about:blank', t, f);
+            sign(u).then(function (s) { try { w.location.href = s; } catch (e) {} });
+            return w;
+        }
+        return _open.apply(window, arguments);
+    };
+})();
+</script>
+
+<!-- ===== [Safwat NavPerf] تسريع القائمة الجانبية على الموبايل — بلوك مستقل قابل للإزالة =====
+     المشكلة: فتح/غلق مجموعة في القائمة كان بيعيد رسم الهيدر الضبابي (backdrop-filter)
+     وبيعيد تخطيط الصفحة كلها، فالموبايل كان بيتهنج لحظة كل ضغطة.
+     الحل: القائمة بقت في طبقة رسم مستقلة، والتخطيط جوّاها معزول عن الصفحة،
+     والهيدر على الموبايل بقى بدون ضبابية (لونه شبه معتم 96% فالفرق مش ظاهر). -->
+<style id="safwat-navperf-css">
+@media (max-width: 767px) {
+    body > header, body header {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+}
+#main-sidebar, #admin-sidebar {
+    contain: layout style;
+    will-change: transform;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
+#sidebar-nav .sg-items { contain: layout style; }
+</style>
 </body>
 </html>
