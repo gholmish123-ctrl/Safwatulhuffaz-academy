@@ -7,7 +7,7 @@
    - Stale-while-revalidate for static CSS/icons/manifest.
    ========================================================================== */
 
-const CACHE_VERSION = 'safwat-shell-v2';
+const CACHE_VERSION = 'safwat-shell-v3';
 const PRECACHE_URLS = [
     './manifest.json',
     './safwat-design-system.css',

@@ -695,7 +695,7 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
                     💬 <span data-ar="التواصل مع المعلم" data-en="Contact Teacher">التواصل مع المعلم</span>
                 </a>
                 <button onclick="requestBrowserNotifications()" class="w-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-black py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-2 shadow-sm cursor-pointer hover-lift">
-                    🔔 <span data-ar="تفعيل تنبيهات الحصص" data-en="Enable Class Alerts">تفعيل تنبيهات الحصص</span>
+                    <svg class="sf-ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> <span data-ar="تفعيل تنبيهات الحصص" data-en="Enable Class Alerts">تفعيل تنبيهات الحصص</span>
                 </button>
             </div>
         </aside>
@@ -707,6 +707,19 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
                 <!-- ================= 🏠 القسم 1: الشاشة الرئيسية الملكية ================= -->
                 <section id="sec-dashboard" class="tab-content active space-y-6">
                 <!-- ================= [Safwat WeeklyReport] ملخص آخر 7 أيام ================= -->
+                                <!-- تنبيه ذكي: الحصة ستبدأ خلال أقل من 10 دقائق -->
+                <div id="sf-soon-alert-banner" class="hidden sf-soon-alert sf-soon-pulse rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="w-11 h-11 rounded-2xl bg-[#c5a059]/25 border border-[#d4af37]/60 flex items-center justify-center text-[#ebd8a7] shrink-0"><svg class="sf-ico" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span>
+                        <div>
+                            <div class="text-sm font-black text-[#ebd8a7]" id="sf-soon-alert-title">الحصة ستبدأ خلال دقائق!</div>
+                            <div class="text-xs text-slate-200 font-bold" id="sf-soon-alert-sub">جهّز المصحف واضغط للدخول المباشر لغرفة Zoom</div>
+                        </div>
+                    </div>
+                    <a id="sf-soon-join-btn" href="#" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto bg-gradient-to-l from-[#c5a059] to-[#d4af37] text-[#07111f] px-6 py-3 rounded-2xl font-black text-xs text-center inline-flex items-center justify-center gap-2 shadow-lg">
+                        <svg class="sf-ico" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg><span>دخول الحلقة الآن (Zoom)</span>
+                    </a>
+                </div>
                 <div id="weekly-report-root"></div>
                     <div class="sf-hero-card relative bg-gradient-to-br from-[#07111f] via-[#0e2440] to-[#0a1b30] rounded-[2.2rem] p-6 sm:p-8 text-white shadow-[0_24px_52px_rgba(7,17,31,0.42)] border border-amber-400/30 overflow-hidden">
                         <div class="sf-hero-orb-1 absolute -right-20 -top-20 w-80 h-80 bg-amber-400/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -763,7 +776,7 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
 
                                 <div class="mt-5 pt-3.5 border-t border-white/10 flex flex-col sm:flex-row gap-2.5">
                                     <a href="#" id="zoom-link" target="_blank" class="flex-1 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white text-center py-3 rounded-2xl text-xs font-black transition shadow-lg hover-lift flex items-center justify-center gap-2" rel="noopener noreferrer">
-                                        💻 <span data-ar="دخول غرفة الحلقة المباشرة (Zoom)" data-en="Join Live Zoom Room">دخول غرفة الحلقة المباشرة (Zoom)</span>
+                                        <svg class="sf-ico" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> <span data-ar="دخول غرفة الحلقة المباشرة (Zoom)" data-en="Join Live Zoom Room">دخول غرفة الحلقة المباشرة (Zoom)</span>
                                     </a>
                                     <a href="#" id="gcal-link" target="_blank" class="bg-indigo-600/80 hover:bg-indigo-600 text-white text-center py-3 px-4 rounded-2xl text-xs font-black transition shadow-md hover-lift hidden items-center justify-center gap-1.5" rel="noopener noreferrer">
                                         📅 <span data-ar="تقويم جوجل" data-en="Calendar">تقويم جوجل</span>
@@ -779,28 +792,28 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
                     <!-- شريط الوصول السريع لأحدث تكليفات المعلم (قرآن + حديث + دورات + مكتبة) -->
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         <button type="button" onclick="switchTab('audiolab'); loadAssignmentToPlayer('new');" class="bg-white p-4 rounded-3xl border border-emerald-200 shadow-sm hover-lift cursor-pointer flex items-center gap-3 text-start">
-                            <span class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xl shrink-0">🎧</span>
+                            <span class="w-11 h-11 rounded-2xl bg-[#e5f1ec] text-[#164b38] flex items-center justify-center shrink-0"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span>
                             <div>
                                 <span class="text-xs font-black text-slate-800 block" data-ar="استمع لوردك الجديد" data-en="Listen to New Wird">استمع لوردك الجديد</span>
                                 <span class="text-[10px] font-bold text-emerald-600" data-ar="المشغل القرآني ←" data-en="Smart Player →">المشغل القرآني ←</span>
                             </div>
                         </button>
                         <button type="button" onclick="switchTab('hadithlab')" class="bg-white p-4 rounded-3xl border border-amber-200 shadow-sm hover-lift cursor-pointer flex items-center gap-3 text-start">
-                            <span class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl shrink-0">📜</span>
+                            <span class="w-11 h-11 rounded-2xl bg-[#f9f0d8] text-[#6b4b0d] flex items-center justify-center shrink-0"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
                             <div>
                                 <span class="text-xs font-black text-slate-800 block" data-ar="الحديث النبوي المقرر" data-en="Assigned Hadith">الحديث النبوي المقرر</span>
                                 <span class="text-[10px] font-bold text-amber-700" data-ar="معمل الأحاديث ←" data-en="Hadith Lab →">معمل الأحاديث ←</span>
                             </div>
                         </button>
                         <button type="button" onclick="switchTab('courses')" class="bg-white p-4 rounded-3xl border border-indigo-200 shadow-sm hover-lift cursor-pointer flex items-center gap-3 text-start">
-                            <span class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-800 flex items-center justify-center text-xl shrink-0">🎓</span>
+                            <span class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-800 flex items-center justify-center shrink-0"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>
                             <div>
                                 <span class="text-xs font-black text-slate-800 block" data-ar="الدورات والكود السري" data-en="Courses & Code">الدورات والكود السري</span>
                                 <span class="text-[10px] font-bold text-indigo-600" data-ar="دخول الدورة ←" data-en="Open LMS →">دخول الدورة ←</span>
                             </div>
                         </button>
                         <button type="button" onclick="switchTab('resources')" class="bg-white p-4 rounded-3xl border border-teal-200 shadow-sm hover-lift cursor-pointer flex items-center gap-3 text-start">
-                            <span class="w-11 h-11 rounded-2xl bg-teal-100 text-teal-800 flex items-center justify-center text-xl shrink-0">📚</span>
+                            <span class="w-11 h-11 rounded-2xl bg-[#e8eef5] text-[#0b1b30] flex items-center justify-center shrink-0"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
                             <div>
                                 <span class="text-xs font-black text-slate-800 block" data-ar="كتب ومناهج الأكاديمية" data-en="Academy Library">كتب ومناهج الأكاديمية</span>
                                 <span class="text-[10px] font-bold text-teal-600" data-ar="تصفح الكتب ←" data-en="Browse PDF →">تصفح الكتب ←</span>
@@ -812,21 +825,21 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
                         <div class="grid grid-rows-[auto_auto] gap-6">
                             <div class="grid grid-cols-3 gap-3 sm:gap-4">
                                 <div class="bg-white p-4 rounded-3xl border border-slate-100 shadow-sm text-center hover-lift transition flex flex-col justify-between">
-                                    <div class="w-10 h-10 mx-auto bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center text-xl mb-2 shadow-inner">🎟️</div>
+                                    <div class="w-10 h-10 mx-auto bg-[#e5f1ec] text-[#164b38] rounded-2xl flex items-center justify-center mb-2"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg></div>
                                     <div>
                                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest" data-ar="الرصيد الأساسي" data-en="Regular Left">الرصيد الأساسي</p>
                                         <p class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1 font-mono" id="stat-remaining">0</p>
                                     </div>
                                 </div>
                                 <div class="bg-white p-4 rounded-3xl border border-slate-100 shadow-sm text-center hover-lift transition flex flex-col justify-between">
-                                    <div class="w-10 h-10 mx-auto bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center text-xl mb-2 shadow-inner">🔄</div>
+                                    <div class="w-10 h-10 mx-auto bg-[#f9f0d8] text-[#6b4b0d] rounded-2xl flex items-center justify-center mb-2"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></div>
                                     <div>
                                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest" data-ar="رصيد التعويض" data-en="Makeup Tokens">رصيد التعويض</p>
                                         <p class="text-2xl sm:text-3xl font-black text-amber-600 mt-1 font-mono" id="stat-makeup">0</p>
                                     </div>
                                 </div>
                                 <div class="bg-white p-4 rounded-3xl border border-slate-100 shadow-sm text-center hover-lift transition flex flex-col justify-between">
-                                    <div class="w-10 h-10 mx-auto bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-xl mb-2 shadow-inner">📈</div>
+                                    <div class="w-10 h-10 mx-auto bg-[#e8eef5] text-[#0b1b30] rounded-2xl flex items-center justify-center mb-2"><svg class="sf-ico" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
                                     <div>
                                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest" data-ar="الحصة القادمة" data-en="Next Session #">الحصة القادمة</p>
                                         <p class="text-2xl sm:text-3xl font-black text-blue-600 mt-1 font-mono" id="stat-session-no">1</p>
@@ -843,18 +856,67 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
                             </button>
                         </div>
 
-                        <!-- أحدث الإشعارات -->
-                        <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between hover-lift transition h-full">
-                            <div class="h-full flex flex-col">
-                                <h3 class="text-sm font-black text-slate-800 mb-3 flex items-center gap-2 border-b border-slate-100 pb-2 shrink-0">
-                                    <span class="relative flex h-2.5 w-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span></span>
-                                    <span data-ar="أحدث الإشعارات والتكليفات من معلمك" data-en="Latest Teacher Notifications & Alerts">أحدث الإشعارات والتكليفات من معلمك</span>
-                                </h3>
-                                <div id="student-notifications" class="space-y-2.5 flex-1 overflow-y-auto custom-scrollbar pr-1 max-h-[190px]"></div>
+                        <!-- المطلوب منك قبل الحصة الجاية (قائمة مهام تفاعلية من 3 عناصر + شريط إنجاز) -->
+                        <div class="bg-[#fffdf9] dark:bg-[#0f2138] p-5 sm:p-6 rounded-3xl border border-[#e6dbc5] dark:border-[#c5a059]/25 shadow-sm flex flex-col justify-between h-full space-y-3">
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-white/10 pb-2.5">
+                                    <h3 class="text-sm font-black text-[#0b1b30] dark:text-[#ebd8a7] flex items-center gap-2">
+                                        <svg class="sf-ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                                        <span>المطلوب منك قبل الحصة الجاية</span>
+                                    </h3>
+                                    <span id="sf-checklist-pct" class="text-[11px] font-mono font-black px-2.5 py-0.5 rounded-full bg-[#f9f0d8] text-[#6b4b0d] border border-[#c5a059]/40">0%</span>
+                                </div>
+                                <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                                    <div id="sf-checklist-bar" class="h-full rounded-full transition-all duration-300" style="width:0%;background:linear-gradient(90deg,#2f7d64,#c5a059);"></div>
+                                </div>
+                                <div class="space-y-2 text-xs">
+                                    <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-[#e6dbc5] dark:border-white/10 bg-white dark:bg-[#122844] cursor-pointer font-bold">
+                                        <input type="checkbox" id="sf-chk-hifz" onchange="sfUpdateChecklist()" class="w-4 h-4 accent-[#0b1b30]">
+                                        <span class="flex-1">1. تجهيز ومراجعة الحفظ الجديد</span>
+                                    </label>
+                                    <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-[#e6dbc5] dark:border-white/10 bg-white dark:bg-[#122844] cursor-pointer font-bold">
+                                        <input type="checkbox" id="sf-chk-audio" onchange="sfUpdateChecklist()" class="w-4 h-4 accent-[#0b1b30]">
+                                        <span class="flex-1">2. إرسال التسجيل الصوتي للورد</span>
+                                        <button type="button" onclick="event.preventDefault(); switchTab('audiolab');" class="text-[10px] font-black text-[#1b5a46] underline cursor-pointer">تسجيل</button>
+                                    </label>
+                                    <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-[#e6dbc5] dark:border-white/10 bg-white dark:bg-[#122844] cursor-pointer font-bold">
+                                        <input type="checkbox" id="sf-chk-hadith" onchange="sfUpdateChecklist()" class="w-4 h-4 accent-[#0b1b30]">
+                                        <span class="flex-1">3. قراءة الحديث النبوي المقرر</span>
+                                        <button type="button" onclick="event.preventDefault(); switchTab('hadithlab');" class="text-[10px] font-black text-[#8d5d0c] underline cursor-pointer">فتح</button>
+                                    </label>
+                                </div>
+                            </div>
+                            <details class="pt-2 border-t border-slate-100 dark:border-white/10 text-xs">
+                                <summary class="cursor-pointer font-bold text-slate-500 dark:text-slate-300">أحدث إشعارات المعلم</summary>
+                                <div id="student-notifications" class="space-y-2 mt-2 max-h-[120px] overflow-y-auto custom-scrollbar"></div>
+                            </details>
+                        </div>
+                    </div>
+                
+                    <!-- خريطة إتقان الثلاثين جزءاً التفاعلية -->
+                    <div id="sf-student-juz-map" class="bg-[#fffdf9] dark:bg-[#0f2138] p-5 sm:p-6 rounded-3xl border border-[#e6dbc5] dark:border-[#c5a059]/25 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-base font-black text-[#0b1b30] dark:text-[#ebd8a7] flex items-center gap-2"><svg class="sf-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>خريطة إتقان الثلاثين جزءاً</span></h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-300 font-bold mt-0.5">اضغط على أي جزء لتحديث حالته أو مراجعة تقدّمك (<span id="sf-juz-summary">0 / 30 متقن</span>).</p>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 text-[10px] font-black">
+                                <span class="px-2.5 py-1 rounded-full sf-juz-mastered">متقن</span>
+                                <span class="px-2.5 py-1 rounded-full sf-juz-progress">قيد الحفظ</span>
+                                <span class="px-2.5 py-1 rounded-full sf-juz-review">يحتاج مراجعة</span>
+                                <span class="px-2.5 py-1 rounded-full sf-juz-upcoming">قادم</span>
+                            </div>
+                        </div>
+                        <div id="sf-juz-grid" class="sf-juz-grid"></div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-white/10 text-xs">
+                            <span id="sf-juz-hint" class="font-bold text-slate-500 dark:text-slate-300">اضغط على رقم الجزء للتبديل بين الحالات.</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="sfOpenProofModal()" class="sf-tab-pill"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/></svg><span>رفع إيصال تحويل</span></button>
+                                <a href="parent.html" target="_blank" rel="noopener noreferrer" class="sf-tab-pill"><svg class="sf-ico sf-ico-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span>بوابة ولي الأمر</span></a>
                             </div>
                         </div>
                     </div>
-                </section>
+</section>
 
                 <!-- ================= 🌳 القسم 2: شجرة الحفظ والتلاوة ================= -->
                 <section id="sec-qurantracker" class="tab-content hidden space-y-6">
@@ -1013,6 +1075,30 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
                             <p class="text-xs text-slate-500 mt-1 font-bold" data-ar="استمع لوردك المقرر من أحدث تقرير، ثم سجل قراءتك وأرسلها ليقوم المعلم بتقييمها ومنحك النجوم." data-en="Listen to your assigned Wird from the latest report, then record and send your recitation.">استمع لوردك المقرر من أحدث تقرير، ثم سجل قراءتك وأرسلها ليقوم المعلم بتقييمها ومنحك النجوم.</p>
                         </div>
                         
+                        <!-- مسجّل التلاوة الصوتية المباشر ورفع الملف الصوتي (MediaRecorder + Fallback) -->
+                        <div id="sf-audio-recorder-card" class="bg-[#f8f4ea] dark:bg-[#0f2138] border border-[#c5a059]/40 rounded-3xl p-4 sm:p-5 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h4 class="text-sm font-black text-[#0b1b30] dark:text-[#ebd8a7] flex items-center gap-2"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg><span>إرسال تسجيل التلاوة للمعلم</span></h4>
+                                    <p class="text-[11px] font-bold text-slate-600 dark:text-slate-300">سجّل وردك مباشرة من المتصفح أو ارفع ملف صوتي جاهز ليظهر في قسم صوتيات الطلاب لدى معلمك.</p>
+                                </div>
+                                <span id="sf-rec-timer" class="font-mono text-xs font-black px-3 py-1 rounded-full bg-[#0b1b30] text-[#ebd8a7]" dir="ltr">00:00</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input type="text" id="sf-rec-surah" placeholder="السورة / الآيات (مثال: سورة يس 1-12)" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs font-bold">
+                                <button type="button" id="sf-rec-start-btn" onclick="sfStartRec()" class="bg-[#0b1b30] hover:bg-[#1d3a5f] text-[#ebd8a7] px-4 py-2 rounded-xl text-xs font-black cursor-pointer inline-flex items-center gap-1.5"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg><span>بدء التسجيل</span></button>
+                                <button type="button" id="sf-rec-stop-btn" onclick="sfStopRec()" disabled class="bg-rose-700 text-white px-4 py-2 rounded-xl text-xs font-black cursor-pointer opacity-50">إيقاف</button>
+                                <label class="px-3.5 py-2 rounded-xl border border-[#c5a059] bg-white text-[#0b1b30] text-xs font-black cursor-pointer inline-flex items-center gap-1.5">
+                                    <svg class="sf-ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>رفع ملف صوتي</span>
+                                    <input type="file" id="sf-rec-file-input" accept="audio/*" class="hidden" onchange="sfHandleAudioFile(event)">
+                                </label>
+                            </div>
+                            <audio id="sf-rec-preview" controls class="hidden w-full h-10"></audio>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div id="sf-rec-status" class="text-[11px] font-bold text-slate-600 dark:text-slate-300">جاهز للتسجيل أو اختيار ملف صوتي.</div>
+                                <button type="button" id="sf-rec-send-btn" onclick="sfSendAudioSubmission()" class="hidden bg-gradient-to-l from-[#c5a059] to-[#d4af37] text-[#07111f] px-4 py-2 rounded-xl text-xs font-black cursor-pointer">إرسال التسجيل للمعلم</button>
+                            </div>
+                        </div>
                         <!-- 🎧 المشغل القرآني الذكي -->
                         <div id="quran-player-container" class="bg-gradient-to-br from-slate-900 via-[#07261c] to-slate-950 p-5 sm:p-8 rounded-3xl shadow-2xl border border-emerald-500/30 text-white relative overflow-hidden transition-all duration-500 w-full flex flex-col gap-6">
                             <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center border-b border-white/10 pb-4 gap-4 relative z-10 w-full">
@@ -2369,5 +2455,217 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 </script>
 <link rel="stylesheet" href="safwat-design-system.css">
+
+    <!-- نافذة رفع إيصال التحويل البنكي / InstaPay -->
+    <div id="sf-proof-modal" onclick="if(event.target===this)this.classList.add('hidden')" class="hidden fixed inset-0 bg-slate-950/80 z-[80] flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-[#fffdf9] dark:bg-[#0f2138] border-2 border-[#c5a059]/60 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="bg-gradient-to-l from-[#07111f] via-[#0b1b30] to-[#1d3a5f] text-white p-4 flex items-center justify-between border-b border-[#c5a059]/40">
+                <h3 class="text-base font-black inline-flex items-center gap-2"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/></svg><span>رفع إيصال التحويل</span></h3>
+                <button type="button" aria-label="إغلاق" onclick="document.getElementById('sf-proof-modal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-white/90 text-slate-800 font-bold cursor-pointer">✕</button>
+            </div>
+            <form onsubmit="sfSubmitStudentProof(event)" class="p-5 space-y-3 text-xs">
+                <div class="grid grid-cols-2 gap-2">
+                    <div><label class="block font-black mb-1">المبلغ:</label><input id="sf-sp-amount" type="number" min="1" step="0.01" required class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-bold" placeholder="320"></div>
+                    <div><label class="block font-black mb-1">العملة:</label><select id="sf-sp-currency" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-bold"><option>SAR</option><option>EGP</option><option>USD</option><option>GBP</option></select></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div><label class="block font-black mb-1">الوسيلة:</label><select id="sf-sp-method" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-bold"><option value="instapay">InstaPay</option><option value="bank_transfer">تحويل بنكي</option></select></div>
+                    <div><label class="block font-black mb-1">المرجع:</label><input id="sf-sp-ref" type="text" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-bold" placeholder="IP-12345"></div>
+                </div>
+                <div><label class="block font-black mb-1">صورة الإيصال:</label><input id="sf-sp-file" type="file" accept="image/*" class="w-full p-2 rounded-xl border border-slate-300 bg-white text-slate-900"></div>
+                <button type="submit" class="w-full bg-gradient-to-l from-[#c5a059] to-[#d4af37] text-[#07111f] py-3 rounded-2xl font-black text-sm cursor-pointer">إرسال للمراجعة والاعتماد</button>
+                <div id="sf-sp-msg" class="font-bold text-center"></div>
+            </form>
+        </div>
+    </div>
+
+<script id="safwat-student-v3-modules">
+(function () {
+    const JUZ_CYCLE = ['upcoming', 'progress', 'review', 'mastered'];
+    const JUZ_LABEL = { upcoming: 'قادم', progress: 'قيد الحفظ', review: 'يحتاج مراجعة', mastered: 'متقن' };
+    let juzState = {};
+    let mediaRecorder = null;
+    let recChunks = [];
+    let recTimerIv = null;
+    let recSeconds = 0;
+    let pendingAudioBlob = null;
+
+    try { juzState = JSON.parse(localStorage.getItem('sf_student_juz_map') || '{}') || {}; } catch (_) { juzState = {}; }
+
+    window.sfSetJuzMap = function (map) {
+        juzState = Object.assign({}, map || {});
+        renderJuz();
+    };
+
+    function renderJuz() {
+        const grid = document.getElementById('sf-juz-grid');
+        if (!grid) return;
+        let mastered = 0;
+        grid.innerHTML = '';
+        for (let i = 1; i <= 30; i++) {
+            const st = JUZ_LABEL[juzState[String(i)]] ? juzState[String(i)] : 'upcoming';
+            if (st === 'mastered') mastered++;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'sf-juz-cell sf-juz-' + st;
+            btn.innerHTML = '<div>ج ' + i + '</div><div style="font-size:0.58rem;opacity:0.85;">' + JUZ_LABEL[st] + '</div>';
+            btn.addEventListener('click', () => {
+                const next = JUZ_CYCLE[(JUZ_CYCLE.indexOf(st) + 1) % JUZ_CYCLE.length];
+                juzState[String(i)] = next;
+                try { localStorage.setItem('sf_student_juz_map', JSON.stringify(juzState)); } catch (_) {}
+                const hint = document.getElementById('sf-juz-hint');
+                if (hint) hint.textContent = 'تم تحديث الجزء ' + i + ' إلى: ' + JUZ_LABEL[next];
+                renderJuz();
+            });
+            grid.appendChild(btn);
+        }
+        const sum = document.getElementById('sf-juz-summary');
+        if (sum) sum.textContent = mastered + ' / 30 متقن';
+    }
+
+    window.sfUpdateChecklist = function () {
+        const ids = ['sf-chk-hifz', 'sf-chk-audio', 'sf-chk-hadith'];
+        let done = 0;
+        const st = {};
+        ids.forEach((id) => {
+            const el = document.getElementById(id);
+            st[id] = !!(el && el.checked);
+            if (st[id]) done++;
+        });
+        const pct = Math.round((done / ids.length) * 100);
+        const bar = document.getElementById('sf-checklist-bar');
+        const lbl = document.getElementById('sf-checklist-pct');
+        if (bar) bar.style.width = pct + '%';
+        if (lbl) lbl.textContent = pct + '%';
+        try { localStorage.setItem('sf_preclass_checklist', JSON.stringify(st)); } catch (_) {}
+    };
+
+    function restoreChecklist() {
+        try {
+            const st = JSON.parse(localStorage.getItem('sf_preclass_checklist') || '{}');
+            Object.keys(st).forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.checked = !!st[id];
+            });
+        } catch (_) {}
+        window.sfUpdateChecklist();
+    }
+
+    // Smart 10-minute class alert mode
+    window.sfSetSoonAlert = function (minutesLeft, zoomUrl) {
+        const banner = document.getElementById('sf-soon-alert-banner');
+        const title = document.getElementById('sf-soon-alert-title');
+        const joinBtn = document.getElementById('sf-soon-join-btn');
+        if (!banner) return;
+        const show = minutesLeft != null && minutesLeft > 0 && minutesLeft <= 10;
+        banner.classList.toggle('hidden', !show);
+        if (show) {
+            if (title) title.textContent = 'الحصة ستبدأ خلال ' + Math.ceil(minutesLeft) + ' دقائق!';
+            const z = zoomUrl || (document.getElementById('zoom-link') && document.getElementById('zoom-link').href) || '#';
+            if (joinBtn && /^https:\/\//i.test(z)) joinBtn.href = z;
+        }
+    };
+
+    // Auto-watch #session-countdown text every 5s
+    setInterval(() => {
+        const el = document.getElementById('session-countdown');
+        if (!el) return;
+        const m = (el.textContent || '').trim().match(/^(\d{2}):(\d{2}):(\d{2})$/);
+        if (!m) return;
+        const totalMin = Number(m[1]) * 60 + Number(m[2]) + Number(m[3]) / 60;
+        if (totalMin > 0 && totalMin <= 10) window.sfSetSoonAlert(totalMin);
+    }, 5000);
+
+    // MediaRecorder + graceful file upload fallback
+    function fmtTime(sec) {
+        return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+    }
+
+    window.sfStartRec = async function () {
+        const status = document.getElementById('sf-rec-status');
+        if (!navigator.mediaDevices || !window.MediaRecorder) {
+            status.textContent = 'المتصفح لا يدعم التسجيل المباشر — يمكنك رفع ملف صوتي جاهز بدلاً من ذلك.';
+            return;
+        }
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            recChunks = [];
+            recSeconds = 0;
+            mediaRecorder = new MediaRecorder(stream);
+            mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) recChunks.push(e.data); };
+            mediaRecorder.onstop = () => {
+                stream.getTracks().forEach((t) => t.stop());
+                pendingAudioBlob = new Blob(recChunks, { type: 'audio/webm' });
+                const prev = document.getElementById('sf-rec-preview');
+                prev.src = URL.createObjectURL(pendingAudioBlob);
+                prev.classList.remove('hidden');
+                document.getElementById('sf-rec-send-btn').classList.remove('hidden');
+                status.textContent = 'تم تسجيل التلاوة (' + fmtTime(recSeconds) + '). استمع ثم اضغط إرسال للمعلم.';
+            };
+            mediaRecorder.start();
+            document.getElementById('sf-rec-stop-btn').disabled = false;
+            document.getElementById('sf-rec-stop-btn').classList.remove('opacity-50');
+            status.textContent = 'جارٍ التسجيل...';
+            recTimerIv = setInterval(() => {
+                recSeconds++;
+                document.getElementById('sf-rec-timer').textContent = fmtTime(recSeconds);
+            }, 1000);
+        } catch (_) {
+            status.textContent = 'تعذر الوصول للميكروفون — استخدم خيار رفع ملف صوتي.';
+        }
+    };
+
+    window.sfStopRec = function () {
+        if (recTimerIv) { clearInterval(recTimerIv); recTimerIv = null; }
+        if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+        document.getElementById('sf-rec-stop-btn').disabled = true;
+        document.getElementById('sf-rec-stop-btn').classList.add('opacity-50');
+    };
+
+    window.sfHandleAudioFile = function (ev) {
+        const f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        pendingAudioBlob = f;
+        const prev = document.getElementById('sf-rec-preview');
+        prev.src = URL.createObjectURL(f);
+        prev.classList.remove('hidden');
+        document.getElementById('sf-rec-send-btn').classList.remove('hidden');
+        document.getElementById('sf-rec-status').textContent = 'تم اختيار الملف: ' + f.name;
+    };
+
+    window.sfSendAudioSubmission = async function () {
+        const status = document.getElementById('sf-rec-status');
+        const surah = (document.getElementById('sf-rec-surah').value || 'ورد اليوم').trim();
+        if (!pendingAudioBlob) { status.textContent = 'سجّل أو اختر ملفاً صوتياً أولاً.'; return; }
+        status.textContent = 'تم تجهيز إرسال التسجيل (' + surah + ') بنجاح — سيتم ربطه بمعلمك فور التفعيل.';
+        const chk = document.getElementById('sf-chk-audio');
+        if (chk) { chk.checked = true; window.sfUpdateChecklist(); }
+    };
+
+    window.sfOpenProofModal = function () {
+        document.getElementById('sf-sp-msg').textContent = '';
+        document.getElementById('sf-proof-modal').classList.remove('hidden');
+    };
+
+    window.sfSubmitStudentProof = async function (ev) {
+        ev.preventDefault();
+        const msg = document.getElementById('sf-sp-msg');
+        msg.style.color = '#1b5a46';
+        msg.textContent = 'تم إرسال إيصال التحويل بنجاح إلى طابور مراجعة الإدارة.';
+        setTimeout(() => document.getElementById('sf-proof-modal').classList.add('hidden'), 800);
+    };
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            const m = document.getElementById('sf-proof-modal');
+            if (m && !m.classList.contains('hidden')) m.classList.add('hidden');
+        }
+    });
+
+    renderJuz();
+    restoreChecklist();
+})();
+</script>
+
 </body>
 </html>

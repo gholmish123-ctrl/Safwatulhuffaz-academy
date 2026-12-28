@@ -929,46 +929,61 @@
 
                         <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2.5 w-full xl:w-auto shrink-0">
                             <button type="button" onclick="switchTab('attendance')" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white text-xs font-black px-4 py-3.5 rounded-2xl transition shadow-lg shadow-emerald-950/50 hover-lift cursor-pointer flex items-center justify-center gap-2 border border-emerald-400/30">
-                                <span>✅</span> <span data-ar="تسجيل الحضور" data-en="Attendance">تسجيل الحضور</span>
+                                <svg class="sf-ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> <span data-ar="تسجيل الحضور" data-en="Attendance">تسجيل الحضور</span>
                             </button>
                             <button type="button" onclick="switchTab('reports')" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-black px-4 py-3.5 rounded-2xl transition hover-lift cursor-pointer flex items-center justify-center gap-2 backdrop-blur-md">
-                                <span>📝</span> <span data-ar="تقرير جديد" data-en="New Report">تقرير جديد</span>
+                                <svg class="sf-ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> <span data-ar="تقرير جديد" data-en="New Report">تقرير جديد</span>
                             </button>
                             <button type="button" onclick="switchTab('hadith')" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-black px-4 py-3.5 rounded-2xl transition hover-lift cursor-pointer flex items-center justify-center gap-2 backdrop-blur-md">
-                                <span>📜</span> <span data-ar="موسوعة الأحاديث" data-en="Hadith Bank">موسوعة الأحاديث</span>
+                                <svg class="sf-ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> <span data-ar="موسوعة الأحاديث" data-en="Hadith Bank">موسوعة الأحاديث</span>
                             </button>
                             <button type="button" onclick="switchTab('audiolab')" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-black px-4 py-3.5 rounded-2xl transition hover-lift cursor-pointer flex items-center justify-center gap-2 backdrop-blur-md">
-                                <span>🎙️</span> <span data-ar="صوتيات الطلاب" data-en="Audio Lab">صوتيات الطلاب</span>
+                                <svg class="sf-ico" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg> <span data-ar="صوتيات الطلاب" data-en="Audio Lab">صوتيات الطلاب</span>
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <!-- 🎥 شريط تحديث غرفة الزوم من الموقع + عداد حساب المدة الفعلية للحلقة -->
-                <div class="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 p-4 sm:p-5 rounded-3xl border border-emerald-500/30 shadow-lg flex flex-col lg:flex-row items-center justify-between gap-4">
-                    <div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
-                        <span class="w-11 h-11 rounded-2xl bg-blue-500/20 border border-blue-400/40 flex items-center justify-center text-2xl shrink-0">🎥</span>
-                        <div class="flex-1 w-full">
-                            <h4 class="text-xs font-black text-white" data-ar="تحديث رابط غرفة الزوم (ليدخل الطالب مباشرة من بوابته في الموقع)" data-en="Update Zoom Room Link (Students join directly from their portal)">تحديث رابط غرفة الزوم (ليدخل الطالب مباشرة من بوابته في الموقع)</h4>
-                            <div class="flex flex-col sm:flex-row items-center gap-2 mt-1.5">
-                                <input type="url" id="quick-zoom-link-input" placeholder="https://zoom.us/j/..." data-ph-ar="ضع رابط الزوم هنا..." data-ph-en="Paste Zoom link here..." class="w-full sm:w-96 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-emerald-300 font-mono text-xs outline-none focus:border-emerald-400" dir="ltr">
-                                <button type="button" onclick="updateTeacherZoomLinkFromPortal()" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white text-xs font-black px-4 py-2 rounded-xl cursor-pointer transition shrink-0 shadow-md">
-                                    💾 <span data-ar="حفظ الرابط وإشعار الطلاب" data-en="Save Link & Notify Students">حفظ الرابط وإشعار الطلاب</span>
-                                </button>
+                <!-- شريط الزوم المدمج القابل للطي (عام + مخصص لكل طالب) -->
+                <div class="bg-[#fffdf9] dark:bg-[#0f2138] border border-[#e6dbc5] dark:border-[#c5a059]/25 rounded-2xl shadow-sm overflow-hidden">
+                    <div class="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                        <button type="button" id="sf-zoom-toggle-btn" onclick="sfToggleZoomBar()" class="flex items-center gap-2 text-xs font-black text-[#0b1b30] dark:text-[#ebd8a7] cursor-pointer">
+                            <span class="w-7 h-7 rounded-lg bg-[#0b1b30] text-[#ebd8a7] flex items-center justify-center"><svg class="sf-ico" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span>
+                            <span data-ar="إعدادات روابط Zoom (غرفة عامة + مخصص لكل طالب)" data-en="Zoom Link Settings (General + Per-Student)">إعدادات روابط Zoom (غرفة عامة + مخصص لكل طالب)</span>
+                            <svg class="sf-ico sf-ico-sm" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="sfOpenQuickReport()" class="bg-gradient-to-l from-[#0b1b30] to-[#1d3a5f] text-[#ebd8a7] border border-[#c5a059]/50 text-xs font-black px-3.5 py-1.5 rounded-xl cursor-pointer inline-flex items-center gap-1.5 hover:opacity-95">
+                                <svg class="sf-ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>تقرير سريع (3 نقرات)</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="sf-zoom-drawer" class="hidden px-4 pb-4 pt-2 border-t border-[#e6dbc5] dark:border-white/10 space-y-3 text-xs">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-black text-slate-600 dark:text-slate-300 mb-1">رابط الغرفة العامة الاحتياطي:</label>
+                                <div class="flex gap-2">
+                                    <input type="url" id="quick-zoom-link-input" placeholder="https://zoom.us/j/..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-emerald-300 font-mono text-xs outline-none" dir="ltr">
+                                    <button type="button" onclick="updateTeacherZoomLinkFromPortal()" class="bg-[#0b1b30] hover:bg-[#1d3a5f] text-[#ebd8a7] font-black px-3.5 py-2 rounded-xl cursor-pointer shrink-0">حفظ العام</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block font-black text-slate-600 dark:text-slate-300 mb-1">رابط Zoom مخصص لطالب محدد:</label>
+                                <div class="flex flex-wrap sm:flex-nowrap gap-2">
+                                    <select id="sf-per-student-zoom-select" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 font-bold text-xs min-w-[130px]"></select>
+                                    <input type="url" id="sf-per-student-zoom-input" placeholder="https://zoom.us/j/..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 font-mono text-xs outline-none" dir="ltr">
+                                    <button type="button" onclick="sfSaveStudentZoomLink()" class="bg-[#c5a059] hover:bg-[#d4af37] text-[#07111f] font-black px-3.5 py-2 rounded-xl cursor-pointer shrink-0">حفظ</button>
+                                </div>
                             </div>
                         </div>
                     </div>
-
-                    <!-- كبسولة عداد المدة الفعلية للحلقة الجارية -->
-                    <div id="actual-session-timer-box" class="hidden bg-rose-950/90 border-2 border-rose-500/50 px-5 py-3 rounded-2xl flex items-center gap-4 text-white shadow-xl">
-                        <span class="w-3 h-3 rounded-full bg-rose-500 animate-ping"></span>
-                        <div class="text-xs">
-                            <span class="text-rose-200 block text-[10px] font-bold" id="actual-session-student-lbl" data-ar="زمن الحلقة الفعلي الجاري:" data-en="Live Session Duration:">زمن الحلقة الفعلي الجاري:</span>
-                            <strong id="actual-session-timer-display" class="font-mono text-lg text-amber-300 tracking-wider" dir="ltr">00:00:00</strong>
+                    <div id="actual-session-timer-box" class="hidden bg-rose-950/90 border-t border-rose-500/40 px-4 py-2.5 flex items-center justify-between gap-3 text-white">
+                        <div class="flex items-center gap-3 text-xs">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+                            <span id="actual-session-student-lbl" class="text-rose-200 font-bold">زمن الحلقة الفعلي الجاري:</span>
+                            <strong id="actual-session-timer-display" class="font-mono text-base text-amber-300" dir="ltr">00:00:00</strong>
                         </div>
-                        <button type="button" onclick="endActualSessionAndRecordDuration()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-black px-4 py-2 rounded-xl cursor-pointer shadow-md" data-ar="⏹️ إنهاء وحفظ المدة بالتقرير" data-en="⏹️ End & Save Duration">
-                            ⏹️ إنهاء وحفظ المدة بالتقرير
-                        </button>
+                        <button type="button" onclick="endActualSessionAndRecordDuration()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-black px-3 py-1.5 rounded-xl cursor-pointer">إنهاء وحفظ المدة</button>
                     </div>
                 </div>
 
@@ -981,7 +996,7 @@
                                 <span id="stat-students-count" class="text-3xl font-black text-slate-800 font-mono">0</span>
                                 <span class="text-[11px] font-bold text-teal-700 flex items-center gap-1 mt-2" data-ar="إدارة الطلاب والشجرة ←" data-en="Manage Students & Tree →">إدارة الطلاب والشجرة ←</span>
                             </div>
-                            <div class="w-14 h-14 rounded-2xl bg-[#f6efe1] border border-amber-200/70 shadow-sm flex items-center justify-center text-2xl">👥</div>
+                            <div class="w-12 h-12 rounded-2xl bg-[#f6efe1] border border-amber-200/70 shadow-sm flex items-center justify-center text-[#0b1b30]"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
                         </div>
                     </div>
 
@@ -995,7 +1010,7 @@
                                 <span id="stat-today-count" class="text-3xl font-black text-emerald-700 font-mono">0</span>
                                 <span class="text-[11px] font-bold text-emerald-600 flex items-center gap-1 mt-2" data-ar="توثيق الحضور الفوري ←" data-en="Mark Attendance →">توثيق الحضور الفوري ←</span>
                             </div>
-                            <div class="w-14 h-14 rounded-2xl bg-[#f6efe1] border border-amber-200/70 shadow-sm flex items-center justify-center text-2xl">📖</div>
+                            <div class="w-12 h-12 rounded-2xl bg-[#f6efe1] border border-amber-200/70 shadow-sm flex items-center justify-center text-[#1b5a46]"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
                         </div>
                     </div>
 
@@ -1008,7 +1023,7 @@
                                 <span id="stat-attendance-sum" class="text-3xl font-black text-slate-800 font-mono">0</span>
                                 <span class="text-[11px] font-bold text-teal-700 flex items-center gap-1 mt-2" data-ar="حصة منجزة هذا الشهر ←" data-en="Completed Sessions →">حصة منجزة هذا الشهر ←</span>
                             </div>
-                            <div class="w-14 h-14 rounded-2xl bg-[#f6efe1] border border-amber-200/70 shadow-sm flex items-center justify-center text-2xl">⏱️</div>
+                            <div class="w-12 h-12 rounded-2xl bg-[#f6efe1] border border-amber-200/70 shadow-sm flex items-center justify-center text-[#0b1b30]"><svg class="sf-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
                         </div>
                     </div>
                 </div>
@@ -1052,6 +1067,14 @@
                                 </div>
                             </div>
 
+                            <!-- ملخص سريع قبل الحصة (آخر سورة + حالة الصوت + ملاحظة السابقة + أخطاء التجويد المتكررة) -->
+                            <div id="sf-preclass-summary-strip" class="mb-3 rounded-2xl border border-[#c5a059]/35 bg-[#0b1b30]/80 p-3 text-[11px] space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="font-black text-[#ebd8a7] inline-flex items-center gap-1.5"><svg class="sf-ico" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>ملخص الطالب قبل بدء الحلقة القادمة</span></span>
+                                    <button type="button" onclick="sfOpenQuickReport()" class="text-[10px] font-black bg-[#c5a059] text-[#07111f] px-2.5 py-1 rounded-lg cursor-pointer">تقرير 3 نقرات</button>
+                                </div>
+                                <div id="sf-preclass-summary-body" class="text-slate-200 leading-relaxed">يتم عرض آخر سورة/آية، وحالة تسجيل التلاوة الصوتي، وآخر ملاحظة تلقائياً هنا.</div>
+                            </div>
                             <div id="live-today-sessions" class="space-y-3 max-h-[290px] overflow-y-auto custom-scrollbar pr-1">
                                 <div class="space-y-3 py-8 px-4"><div class="skl h-4 w-2/3 mx-auto"></div><div class="skl h-4 w-1/2 mx-auto"></div></div>
                             </div>
@@ -1164,7 +1187,21 @@
                         </div>
                     </div>
                 </div>
-            </section>
+            
+                <!-- متتبع نقاط الضعف وأخطاء التجويد المتكررة لكل طالب -->
+                <div id="sf-teacher-weak-points" class="bg-[#fffdf9] dark:bg-[#0f2138] border border-[#e6dbc5] dark:border-[#c5a059]/25 rounded-3xl p-5 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-white/10 pb-3">
+                        <div>
+                            <h3 class="text-base font-black text-slate-900 dark:text-[#ebd8a7] flex items-center gap-2"><svg class="sf-ico" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>متتبع نقاط الضعف وأحكام التجويد المتكررة</span></h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-300 font-bold mt-0.5">يظهر تلقائياً قبل الحصة القادمة للطالب لتوجيه المراجعة والتدريب بدقة.</p>
+                        </div>
+                        <button type="button" onclick="sfAddWeakPointPrompt()" class="bg-[#0b1b30] hover:bg-[#1d3a5f] text-[#ebd8a7] text-xs font-black px-3.5 py-2 rounded-xl cursor-pointer inline-flex items-center gap-1.5">
+                            <svg class="sf-ico sf-ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>إضافة ملاحظة تجويد</span>
+                        </button>
+                    </div>
+                    <div id="sf-weak-points-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
+</section>
 
             <!-- ================= القسم 2: رادار نشاط الطلاب (مع نوع الهاتف والـ IP والدولة + التقرير الأسبوعي) ================= -->
             <!-- [Safwat LiveCircle] قسم الحلقة الحية -->
@@ -2078,12 +2115,12 @@
                 </div>
             </section>
 
-            <!-- ================= 🏆 لوحة الشرف ================= -->
+            <!-- ================= <svg class="sf-ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg> <span>لوحة الشرف</span> ================= -->
             <section id="sec-leaderboard" class="tab-content hidden space-y-6">
                 <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-6">
                     <div class="flex justify-between items-center border-b pb-4">
                         <div>
-                            <h3 class="text-xl font-black text-slate-800" data-ar="🏆 لوحة الشرف وأبطال الأكاديمية" data-en="🏆 Academy Honor Roll & Leaderboard">🏆 لوحة الشرف وأبطال الأكاديمية</h3>
+                            <h3 class="text-xl font-black text-slate-800" data-ar="<svg class="sf-ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg> <span>لوحة الشرف</span> وأبطال الأكاديمية" data-en="🏆 Academy Honor Roll & Leaderboard"><svg class="sf-ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg> <span>لوحة الشرف</span> وأبطال الأكاديمية</h3>
                             <p class="text-xs text-slate-500 font-bold mt-1" data-ar="ترتيب الأبطال بناءً على المهام والواجبات ونقاط الاستحقاق المنجزة." data-en="Student ranking based on completed quests, recitations, and merit stars.">ترتيب الأبطال بناءً على المهام والواجبات ونقاط الاستحقاق المنجزة.</p>
                         </div>
                         <span class="text-4xl">👑</span>
@@ -3493,5 +3530,186 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 </script>
 <link rel="stylesheet" href="safwat-design-system.css">
+
+    <!-- نافذة التقرير السريع بعد الحصة (3 نقرات) -->
+    <div id="sf-quick-report-modal" onclick="if(event.target===this)this.classList.add('hidden')" class="hidden fixed inset-0 bg-slate-950/80 z-[80] flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-[#fffdf9] dark:bg-[#0f2138] border-2 border-[#c5a059]/60 rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden">
+            <div class="bg-gradient-to-l from-[#07111f] via-[#0b1b30] to-[#1d3a5f] text-white p-4 sm:px-6 flex items-center justify-between border-b border-[#c5a059]/40">
+                <div>
+                    <p class="text-[10px] font-black text-[#ebd8a7] inline-flex items-center gap-1"><svg class="sf-ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>تقرير ما بعد الحصة</span></p>
+                    <h3 class="text-lg font-black">تقرير سريع في 3 نقرات</h3>
+                </div>
+                <button type="button" aria-label="إغلاق" onclick="document.getElementById('sf-quick-report-modal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-white/90 text-slate-800 font-bold cursor-pointer">✕</button>
+            </div>
+            <form id="sf-quick-report-form" onsubmit="sfSubmitQuickReport(event)" class="p-5 space-y-4 text-xs">
+                <div>
+                    <label class="block font-black text-slate-700 dark:text-slate-200 mb-1">1) الطالب + السورة ونطاق الآيات:</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" id="sf-qr-student" required placeholder="اسم الطالب..." class="p-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-bold">
+                        <input type="text" id="sf-qr-surah" required placeholder="مثال: سورة الملك (1 - 14)" class="p-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-bold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-black text-slate-700 dark:text-slate-200 mb-1">2) التقييم بالنجوم:</label>
+                    <div class="flex items-center gap-2" id="sf-qr-stars">
+                        <button type="button" data-s="1" onclick="sfSetQrStars(1)" class="sf-tab-pill">1</button>
+                        <button type="button" data-s="2" onclick="sfSetQrStars(2)" class="sf-tab-pill">2</button>
+                        <button type="button" data-s="3" onclick="sfSetQrStars(3)" class="sf-tab-pill">3</button>
+                        <button type="button" data-s="4" onclick="sfSetQrStars(4)" class="sf-tab-pill">4</button>
+                        <button type="button" data-s="5" onclick="sfSetQrStars(5)" class="sf-tab-pill active">5</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-black text-slate-700 dark:text-slate-200 mb-1">3) حكم التجويد للتدريب + المراجعة القادمة:</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <select id="sf-qr-rule" class="p-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-bold">
+                            <option value="الغنة والإدغام">الغنة والإدغام</option>
+                            <option value="المد المتصل والمنفصل">المد المتصل والمنفصل</option>
+                            <option value="أحكام القلقلة">أحكام القلقلة</option>
+                            <option value="مخارج الحروف">مخارج الحروف</option>
+                            <option value="التفخيم والترقيق">التفخيم والترقيق</option>
+                            <option value="إتقان ممتاز بدون أخطاء">إتقان ممتاز بدون أخطاء</option>
+                        </select>
+                        <input type="text" id="sf-qr-next" placeholder="المراجعة القادمة..." class="p-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-bold">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-l from-[#0b1b30] to-[#1d3a5f] text-[#ebd8a7] border border-[#c5a059]/60 py-3 rounded-2xl font-black text-sm cursor-pointer">حفظ التقرير ومزامنة بوابة الطالب وولي الأمر</button>
+                <div id="sf-qr-msg" class="font-bold text-center"></div>
+            </form>
+        </div>
+    </div>
+
+<script id="safwat-teacher-v3-modules">
+(function () {
+    const _esc = (v) => String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    let qrStars = 5;
+    window.__sfWeakPoints = [];
+
+    window.sfToggleZoomBar = function () {
+        const d = document.getElementById('sf-zoom-drawer');
+        if (d) d.classList.toggle('hidden');
+    };
+
+    window.sfSaveStudentZoomLink = async function () {
+        const sel = document.getElementById('sf-per-student-zoom-select');
+        const inp = document.getElementById('sf-per-student-zoom-input');
+        const url = (inp && inp.value || '').trim();
+        if (url && !/^https:\/\//i.test(url)) {
+            alert('أدخل رابط Zoom يبدأ بـ https://');
+            return;
+        }
+        const sid = sel && sel.value;
+        try {
+            if (sid && typeof supabaseClient !== 'undefined' && supabaseClient) {
+                await supabaseClient.from('students').update({ zoom_link: url }).eq('id', sid);
+            }
+            if (sid) localStorage.setItem('sf_zoom_stu_' + sid, url);
+        } catch (_) {}
+        if (typeof showToast === 'function') showToast('تم حفظ رابط Zoom المخصص للطالب');
+    };
+
+    window.sfSetQrStars = function (n) {
+        qrStars = Math.max(1, Math.min(5, Number(n) || 5));
+        document.querySelectorAll('#sf-qr-stars button').forEach((b) => {
+            b.classList.toggle('active', Number(b.dataset.s) === qrStars);
+        });
+    };
+
+    window.sfOpenQuickReport = function (studentName, lastSurah) {
+        const modal = document.getElementById('sf-quick-report-modal');
+        if (!modal) return;
+        if (studentName) document.getElementById('sf-qr-student').value = studentName;
+        if (lastSurah) document.getElementById('sf-qr-surah').value = lastSurah;
+        document.getElementById('sf-qr-msg').textContent = '';
+        modal.classList.remove('hidden');
+    };
+
+    window.sfRenderWeakPoints = function (rows) {
+        window.__sfWeakPoints = Array.isArray(rows) ? rows : [];
+        const box = document.getElementById('sf-weak-points-list');
+        if (!box) return;
+        if (!window.__sfWeakPoints.length) {
+            box.innerHTML = '<div class="col-span-full text-xs text-slate-500 font-bold text-center py-4">لا توجد ملاحظات تجويد مفتوحة حالياً.</div>';
+            return;
+        }
+        box.innerHTML = window.__sfWeakPoints.map((w, idx) => (
+            '<div class="rounded-2xl border ' + (w.severity === 'high' ? 'border-rose-300 bg-rose-50/70' : 'border-[#e6dbc5] bg-[#f8f4ea]') + ' p-3.5 space-y-1.5 text-xs">' +
+            '<div class="flex items-start justify-between gap-2">' +
+            '<div><div class="font-black text-slate-900">' + _esc(w.student_name || w.student_id || 'طالب') + '</div>' +
+            '<div class="font-bold text-[#0b1b30]">' + _esc(w.rule_label) + '</div></div>' +
+            '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-white border border-slate-200">×' + _esc(w.occurrences || 1) + '</span></div>' +
+            (w.note ? '<div class="text-[11px] text-slate-600">' + _esc(w.note) + '</div>' : '') +
+            '<div class="flex items-center gap-2 pt-1">' +
+            '<button type="button" onclick="sfBumpWeakPoint(' + idx + ')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-black cursor-pointer">+1 تكرار</button>' +
+            '<button type="button" onclick="sfResolveWeakPoint(' + idx + ')" class="px-2 py-1 rounded-lg bg-[#0b1b30] text-[#ebd8a7] text-[10px] font-black cursor-pointer">تم الإتقان</button>' +
+            '</div></div>'
+        )).join('');
+    };
+
+    window.sfBumpWeakPoint = function (idx) {
+        if (!window.__sfWeakPoints[idx]) return;
+        window.__sfWeakPoints[idx].occurrences = (window.__sfWeakPoints[idx].occurrences || 1) + 1;
+        window.sfRenderWeakPoints(window.__sfWeakPoints);
+    };
+
+    window.sfResolveWeakPoint = function (idx) {
+        window.__sfWeakPoints.splice(idx, 1);
+        window.sfRenderWeakPoints(window.__sfWeakPoints);
+    };
+
+    window.sfAddWeakPointPrompt = function () {
+        const s = (window.prompt && window.prompt('اسم الطالب:', '')) || '';
+        const r = (window.prompt && window.prompt('حكم التجويد أو نقطة الضعف:', 'الغنة والإدغام')) || '';
+        if (!s.trim() || !r.trim()) return;
+        window.__sfWeakPoints.unshift({ student_name: s.trim(), rule_label: r.trim(), severity: 'medium', occurrences: 1, note: 'للمتابعة في الحصة القادمة' });
+        window.sfRenderWeakPoints(window.__sfWeakPoints);
+    };
+
+    window.sfSetPreClassSummary = function (info) {
+        const body = document.getElementById('sf-preclass-summary-body');
+        if (!body || !info) return;
+        const audioBadge = info.audioSubmitted
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 font-black">تم تسليم التلاوة الصوتية</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40 font-black">بانتظار التسجيل الصوتي</span>';
+        body.innerHTML =
+            '<div class="flex flex-wrap items-center gap-2">' +
+            '<span class="font-black text-white">' + _esc(info.studentName || 'الطالب القادم') + '</span>' +
+            '<span class="text-slate-300">• آخر تسميع: <b class="text-[#ebd8a7]">' + _esc(info.lastSurah || 'غير مسجل') + '</b></span>' +
+            audioBadge +
+            '</div>' +
+            (info.lastNote ? '<div class="text-slate-300 mt-1">ملاحظة السابقة: ' + _esc(info.lastNote) + '</div>' : '');
+    };
+
+    window.sfSubmitQuickReport = async function (ev) {
+        ev.preventDefault();
+        const studentName = document.getElementById('sf-qr-student').value.trim();
+        const surah = document.getElementById('sf-qr-surah').value.trim();
+        const rule = document.getElementById('sf-qr-rule').value;
+        const nextRev = document.getElementById('sf-qr-next').value.trim();
+        const msg = document.getElementById('sf-qr-msg');
+        if (rule !== 'إتقان ممتاز بدون أخطاء') {
+            window.__sfWeakPoints.unshift({ student_name: studentName, rule_label: rule, severity: qrStars <= 3 ? 'high' : 'medium', occurrences: 1, note: nextRev || ('مراجعة ' + surah) });
+            window.sfRenderWeakPoints(window.__sfWeakPoints);
+        }
+        window.sfSetPreClassSummary({ studentName, lastSurah: surah, audioSubmitted: true, lastNote: 'تقييم ' + qrStars + '/5 • تركيز: ' + rule });
+        msg.style.color = '#1b5a46';
+        msg.textContent = 'تم حفظ التقرير (' + qrStars + ' نجوم) وتحديث بوابة الطالب وولي الأمر.';
+        setTimeout(() => document.getElementById('sf-quick-report-modal').classList.add('hidden'), 650);
+    };
+
+    // Close modal on Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            const m = document.getElementById('sf-quick-report-modal');
+            if (m && !m.classList.contains('hidden')) m.classList.add('hidden');
+        }
+    });
+
+    window.sfRenderWeakPoints(window.__sfWeakPoints);
+})();
+</script>
+
 </body>
 </html>

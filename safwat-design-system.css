@@ -942,3 +942,390 @@ body.sf-portal main section .bg-gradient-to-r.from-slate-900.via-indigo-950 {
 html:not(.dark) body.sf-portal #sec-dashboard .text-teal-700 {
     color: #16365b !important;
 }
+
+/* ==========================================================================
+   V3 UNIFIED REFINEMENTS — TYPOGRAPHY, CALM KPIS, SVG ICONS & NEW MODULES
+   ========================================================================== */
+
+/* 1) Strict Typography Discipline:
+      Decorative calligraphic fonts ONLY for academy brand name & Qur'an verses.
+      Readex Pro for all section headings, modal titles, KPIs, and UI controls. */
+body.sf-portal h1,
+body.sf-portal h2,
+body.sf-portal h3,
+body.sf-portal h4,
+body.sf-portal .modal-title,
+body.sf-portal [id$="-modal"] h2,
+body.sf-portal [id$="-modal"] h3,
+body.sf-portal .font-diwani,
+body.sf-portal .font-calligraphy,
+body.sf-login h1,
+body.sf-login h2,
+body.sf-login h3,
+body.sf-login .font-diwani,
+body.sf-login .font-calligraphy {
+    font-family: 'Readex Pro', 'Tajawal', system-ui, -apple-system, sans-serif !important;
+    letter-spacing: -0.01em;
+}
+
+.sf-brand-name,
+body.sf-portal .sf-brand-name,
+body.sf-login .sf-brand-name {
+    font-family: 'Aref Ruqaa', 'Amiri', serif !important;
+}
+
+.sf-quran-verse,
+.font-quran,
+body.sf-portal .font-quran,
+body.sf-portal .sf-quran-verse,
+body.sf-portal > div:first-of-type {
+    font-family: 'Amiri Quran', 'Amiri', serif !important;
+}
+
+/* 2) Unified Inline SVG Icons (Lucide-style) */
+.sf-ico {
+    width: 1.05rem;
+    height: 1.05rem;
+    display: inline-block;
+    vertical-align: -0.18em;
+    flex-shrink: 0;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.sf-ico-sm { width: 0.92rem; height: 0.92rem; }
+.sf-ico-lg { width: 1.25rem; height: 1.25rem; }
+
+/* 3) Refined Calm Financial KPI Cards (Admin Subscriptions V3) */
+.sf-calm-kpi {
+    background: #fffdf9 !important;
+    background-image: none !important;
+    color: #0b1b30 !important;
+    border: 1px solid #e6dbc5 !important;
+    border-top: 3px solid #c5a059 !important;
+    box-shadow: 0 8px 24px -14px rgba(11, 27, 48, 0.16) !important;
+    position: relative;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.sf-calm-kpi:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px -14px rgba(11, 27, 48, 0.22) !important;
+}
+.sf-calm-kpi .sf-kpi-label {
+    color: #52627a !important;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+.sf-calm-kpi .sf-kpi-val {
+    color: #0b1b30 !important;
+    font-family: 'Readex Pro', ui-monospace, sans-serif !important;
+    font-variant-numeric: tabular-nums;
+}
+.sf-calm-kpi .sf-kpi-sub {
+    color: #6b7280 !important;
+    font-size: 0.68rem;
+    font-weight: 700;
+}
+.sf-calm-kpi-emerald { border-top-color: #2f7d64 !important; }
+.sf-calm-kpi-emerald .sf-kpi-val { color: #1b5a46 !important; }
+.sf-calm-kpi-amber { border-top-color: #c5912d !important; }
+.sf-calm-kpi-amber .sf-kpi-val { color: #8d5d0c !important; }
+.sf-calm-kpi-rose { border-top-color: #c2414c !important; }
+.sf-calm-kpi-rose .sf-kpi-val { color: #9f2230 !important; }
+.sf-calm-kpi-indigo { border-top-color: #3f5c8a !important; }
+.sf-calm-kpi-indigo .sf-kpi-val { color: #243b61 !important; }
+.sf-calm-kpi-gold {
+    border-top-color: #c5a059 !important;
+    background: linear-gradient(145deg, #fffdf9 0%, #f8f2e4 100%) !important;
+}
+.sf-calm-kpi-gold .sf-kpi-val { color: #6e4f12 !important; }
+
+/* Dark mode calm financial KPIs */
+html.dark .sf-calm-kpi {
+    background: #0f2138 !important;
+    background-image: none !important;
+    color: #f6eed8 !important;
+    border-color: rgba(197, 160, 89, 0.22) !important;
+    box-shadow: 0 12px 26px -14px rgba(0, 0, 0, 0.55) !important;
+}
+html.dark .sf-calm-kpi .sf-kpi-label { color: #cbd5e1 !important; }
+html.dark .sf-calm-kpi .sf-kpi-val { color: #f6eed8 !important; }
+html.dark .sf-calm-kpi .sf-kpi-sub { color: #94a3b8 !important; }
+html.dark .sf-calm-kpi-emerald { border-top-color: #49a585 !important; }
+html.dark .sf-calm-kpi-emerald .sf-kpi-val { color: #8de0bf !important; }
+html.dark .sf-calm-kpi-amber { border-top-color: #e0ad4c !important; }
+html.dark .sf-calm-kpi-amber .sf-kpi-val { color: #f5d07a !important; }
+html.dark .sf-calm-kpi-rose { border-top-color: #df6470 !important; }
+html.dark .sf-calm-kpi-rose .sf-kpi-val { color: #fda4af !important; }
+html.dark .sf-calm-kpi-indigo { border-top-color: #6b8fc9 !important; }
+html.dark .sf-calm-kpi-indigo .sf-kpi-val { color: #bfdbfe !important; }
+html.dark .sf-calm-kpi-gold {
+    background: linear-gradient(145deg, #122640 0%, #1d2c3f 100%) !important;
+    border-top-color: #d4af37 !important;
+}
+html.dark .sf-calm-kpi-gold .sf-kpi-val { color: #ebd8a7 !important; }
+
+/* 4) 30-Juz Mastery Map */
+.sf-juz-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.45rem;
+}
+@media (min-width: 640px) {
+    .sf-juz-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+}
+.sf-juz-cell {
+    border-radius: 0.75rem;
+    padding: 0.45rem 0.25rem;
+    text-align: center;
+    font-size: 0.7rem;
+    font-weight: 800;
+    border: 1px solid #dfd3bc;
+    cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+    line-height: 1.25;
+}
+.sf-juz-cell:hover { transform: translateY(-1px); box-shadow: 0 4px 10px -4px rgba(11,27,48,0.25); }
+.sf-juz-mastered {
+    background: #e5f1ec;
+    border-color: #5b9a82;
+    color: #164b38;
+}
+.sf-juz-progress {
+    background: #f9f0d8;
+    border-color: #c5a059;
+    color: #6b4b0d;
+}
+.sf-juz-review {
+    background: #f9ebec;
+    border-color: #c96f78;
+    color: #7c1f29;
+}
+.sf-juz-upcoming {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #475569;
+}
+html.dark .sf-juz-mastered { background: rgba(47,125,100,0.26); border-color: #49a585; color: #a7f3d0; }
+html.dark .sf-juz-progress { background: rgba(197,160,89,0.22); border-color: #d4af37; color: #f6e09e; }
+html.dark .sf-juz-review { background: rgba(194,65,76,0.22); border-color: #e06b76; color: #fecdd3; }
+html.dark .sf-juz-upcoming { background: rgba(30,41,59,0.75); border-color: #334155; color: #94a3b8; }
+
+/* 5) Smart 10-Minute Class Alert Banner */
+.sf-soon-alert {
+    background: linear-gradient(135deg, #0b1b30 0%, #1d3a5f 100%);
+    border: 1.5px solid #d4af37;
+    color: #f6eed8;
+    box-shadow: 0 12px 28px -12px rgba(11, 27, 48, 0.45);
+}
+@keyframes sfPulseBorder {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.45); }
+    50% { box-shadow: 0 0 0 8px rgba(212, 175, 55, 0); }
+}
+.sf-soon-pulse { animation: sfPulseBorder 2.2s infinite; }
+
+/* 6) Compact Collapsible Zoom Bar & Tabs */
+.sf-tab-pill {
+    padding: 0.48rem 0.9rem;
+    border-radius: 0.85rem;
+    font-size: 0.74rem;
+    font-weight: 800;
+    border: 1px solid #dfd3bc;
+    background: #fffdf9;
+    color: #1e293b;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all 0.15s ease;
+}
+.sf-tab-pill.active {
+    background: #0b1b30;
+    border-color: #c5a059;
+    color: #ebd8a7;
+}
+html.dark .sf-tab-pill {
+    background: #122844;
+    border-color: rgba(197, 160, 89, 0.25);
+    color: #e2e8f0;
+}
+html.dark .sf-tab-pill.active {
+    background: #c5a059;
+    border-color: #ebd8a7;
+    color: #07111f;
+}
+
+/* =========================================================================
+   V3 Contrast, Admin Sidebar Lock & Standalone Modal/Drawer Fallbacks
+   (Ensures crisp solid surfaces even when Tailwind arbitrary classes aren't precompiled)
+   ========================================================================= */
+
+/* Keep admin.html Royal Navy sidebar dark in BOTH light & dark modes */
+body.sf-portal #admin-sidebar {
+    background: linear-gradient(180deg, #07111f 0%, #0b1b30 58%, #122844 100%) !important;
+    border-color: rgba(197, 160, 89, 0.28) !important;
+    color: #f8fafc !important;
+}
+body.sf-portal #admin-sidebar nav button:not(.active-nav):not(.bg-amber-500):hover {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    color: #ebd8a7 !important;
+}
+
+/* Teacher & Student V3 Modals (#sf-quick-report-modal, #sf-proof-modal) */
+#sf-quick-report-modal,
+#sf-proof-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(7, 17, 31, 0.72);
+    backdrop-filter: blur(5px);
+}
+#sf-quick-report-modal.hidden,
+#sf-proof-modal.hidden {
+    display: none !important;
+}
+#sf-quick-report-modal > div,
+#sf-proof-modal > div {
+    background: #fffdf9 !important;
+    color: #0b1b30 !important;
+    border: 2px solid rgba(197, 160, 89, 0.65) !important;
+    border-radius: 1.5rem !important;
+    box-shadow: 0 24px 60px -12px rgba(7, 17, 31, 0.55) !important;
+    width: 100%;
+    max-width: 32rem;
+    max-height: 92vh;
+    overflow-y: auto;
+}
+html.dark #sf-quick-report-modal > div,
+html.dark #sf-proof-modal > div {
+    background: #0f2138 !important;
+    color: #f3efe6 !important;
+    border-color: rgba(197, 160, 89, 0.45) !important;
+}
+#sf-quick-report-modal input,
+#sf-quick-report-modal select,
+#sf-quick-report-modal textarea,
+#sf-proof-modal input,
+#sf-proof-modal select,
+#sf-proof-modal textarea {
+    background: #ffffff !important;
+    color: #0b1b30 !important;
+    border: 1.5px solid #dfd3bc !important;
+    border-radius: 0.75rem !important;
+    padding: 0.6rem 0.75rem !important;
+    font-family: 'Readex Pro', system-ui, sans-serif !important;
+}
+html.dark #sf-quick-report-modal input,
+html.dark #sf-quick-report-modal select,
+html.dark #sf-quick-report-modal textarea,
+html.dark #sf-proof-modal input,
+html.dark #sf-proof-modal select,
+html.dark #sf-proof-modal textarea {
+    background: #0b1b30 !important;
+    color: #f3efe6 !important;
+    border-color: rgba(197, 160, 89, 0.35) !important;
+}
+
+/* Teacher V3 pre-class summary strip, zoom drawer & weak points card */
+#sf-preclass-summary-strip {
+    background: #0b1b30 !important;
+    color: #f3efe6 !important;
+    border: 1px solid rgba(197, 160, 89, 0.42) !important;
+    border-radius: 1rem !important;
+    padding: 0.85rem !important;
+}
+#sf-preclass-summary-strip button {
+    background: rgba(197, 160, 89, 0.16) !important;
+    color: #ebd8a7 !important;
+    border: 1px solid rgba(197, 160, 89, 0.45) !important;
+    border-radius: 0.75rem !important;
+    padding: 0.35rem 0.75rem !important;
+}
+#sf-zoom-drawer {
+    background: #fcf9f2 !important;
+    color: #0b1b30 !important;
+    border-top: 1px solid #e6dbc5 !important;
+}
+html.dark #sf-zoom-drawer {
+    background: #0c1c31 !important;
+    color: #f3efe6 !important;
+    border-top-color: rgba(197, 160, 89, 0.25) !important;
+}
+#sf-teacher-weak-points,
+#sf-audio-recorder-card {
+    background: #fffdf9 !important;
+    color: #0b1b30 !important;
+    border: 1px solid #e6dbc5 !important;
+    border-radius: 1.25rem !important;
+    padding: 1rem !important;
+}
+html.dark #sf-teacher-weak-points,
+html.dark #sf-audio-recorder-card {
+    background: #0f2138 !important;
+    color: #f3efe6 !important;
+    border-color: rgba(197, 160, 89, 0.28) !important;
+}
+
+/* Mobile top-bar overflow safety (prevents logout button clipping on 390px) */
+@media (max-width: 640px) {
+    body.sf-portal header {
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+        gap: 0.35rem !important;
+    }
+    body.sf-portal header .flex {
+        gap: 0.3rem !important;
+        flex-wrap: wrap !important;
+    }
+}
+
+/* Modal header bars & primary action buttons (solid royal navy + antique gold) */
+#sf-quick-report-modal > div > div:first-child,
+#sf-proof-modal > div > div:first-child {
+    background: linear-gradient(270deg, #07111f 0%, #0b1b30 55%, #1d3a5f 100%) !important;
+    color: #fffdf9 !important;
+    padding: 1rem 1.35rem !important;
+    border-bottom: 1px solid rgba(197, 160, 89, 0.45) !important;
+}
+#sf-quick-report-modal > div > div:first-child h3,
+#sf-proof-modal > div > div:first-child h3 {
+    color: #fffdf9 !important;
+}
+#sf-quick-report-modal button[type="submit"],
+#sf-proof-modal button[type="submit"],
+#sf-rec-start-btn {
+    background: linear-gradient(135deg, #0b1b30 0%, #1d3a5f 100%) !important;
+    color: #ebd8a7 !important;
+    border: 1px solid rgba(197, 160, 89, 0.65) !important;
+    padding: 0.6rem 1rem !important;
+    border-radius: 0.75rem !important;
+    font-weight: 800 !important;
+}
+#sf-quick-report-modal button[type="submit"]:hover,
+#sf-proof-modal button[type="submit"]:hover,
+#sf-rec-start-btn:hover {
+    filter: brightness(1.08);
+}
+#sf-soon-alert-banner {
+    background: linear-gradient(135deg, #07111f 0%, #0b1b30 58%, #1d3a5f 100%) !important;
+    color: #fffdf9 !important;
+    border: 1.5px solid rgba(197, 160, 89, 0.65) !important;
+}
+#sf-soon-join-btn {
+    background: linear-gradient(135deg, #c5a059 0%, #d4af37 100%) !important;
+    color: #07111f !important;
+    border: 1px solid #ebd8a7 !important;
+    padding: 0.55rem 1.1rem !important;
+    border-radius: 0.85rem !important;
+    font-weight: 800 !important;
+}
+#sf-rec-timer {
+    background: #0b1b30 !important;
+    color: #ebd8a7 !important;
+}
