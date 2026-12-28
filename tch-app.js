@@ -13,8 +13,62 @@ const SUPABASE_URL = "https://cnfykoxjwxujrsxvjdud.supabase.co";
         }
         // تعقيم نص يُحقن كوسيطة نصية داخل onclick="fn('...')" (HTML attribute + JS string معاً)
         function escJsAttr(s) {
-            return String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\r/g, '\\r').replace(/\n/g, '\\n');
         }
+        // [Safwat Sec] تنظيف أي توكن Green-API قديم مخزّن في المتصفح
+        try { localStorage.removeItem('Safwat_GreenAPI_Token'); } catch(e) {}
+        // 🛡️ [Safwat SecHardening] أدوات تعقيم الروابط ومرشحات PostgREST ومعرفات يوتيوب
+        function safeUrl(raw, fallback = '#', allowDataImage = false) {
+            if (raw === null || raw === undefined) return fallback;
+            const u = String(raw).trim();
+            if (!u || u === '#') return fallback;
+            // منع محارف التحكم أو الـ JS/VBScript تماماً
+            if (/[\u0000-\u001F\u007F]/.test(u)) return fallback;
+            const lower = u.toLowerCase().replace(/\s+/g, '');
+            if (lower.startsWith('javascript:') || lower.startsWith('vbscript:') || lower.startsWith('file:')) return fallback;
+            if (lower.startsWith('data:')) {
+                if (allowDataImage && /^data:image\/(png|jpeg|jpg|gif|webp);base64,/i.test(u)) return escHtml(u);
+                return fallback;
+            }
+            if (lower.startsWith('https:') || lower.startsWith('http:') || lower.startsWith('blob:') || lower.startsWith('mailto:') || lower.startsWith('tel:')) {
+                return escHtml(u);
+            }
+            // مسار نسبي آمن (لا يحتوي بروتوكول قبل أول '/')
+            if (/^(\/|\.\/|\.\.\/|[^:?#\\]+(?:\/|$|\?|#))/.test(u) && !lower.startsWith('//')) {
+                return escHtml(u);
+            }
+            return fallback;
+        }
+        function safeUrlRaw(raw, fallback = '') {
+            if (raw === null || raw === undefined) return fallback;
+            const u = String(raw).trim();
+            if (!u || u === '#') return fallback;
+            if (/[\u0000-\u001F\u007F]/.test(u)) return fallback;
+            const lower = u.toLowerCase().replace(/\s+/g, '');
+            if (lower.startsWith('javascript:') || lower.startsWith('vbscript:') || lower.startsWith('data:') || lower.startsWith('file:') || lower.startsWith('//')) return fallback;
+            if (lower.startsWith('https:') || lower.startsWith('http:') || /^(\/|\.\/|\.\.\/|[^:?#\\]+)/.test(u)) return u;
+            return fallback;
+        }
+        function safePostgrestVal(v) {
+            // تنظيف القيمة من فواصل وأقواس ورموز التحكم في فلاتر PostgREST .or(...)
+            return String(v ?? '').replace(/[,()"'\\\r\n]/g, ' ').replace(/\s+/g, ' ').trim();
+        }
+        function safePostgrestId(v) {
+            return String(v ?? '').replace(/[^a-zA-Z0-9_-]/g, '');
+        }
+        function safeYoutubeId(id) {
+            const clean = String(id ?? '').trim();
+            return /^[a-zA-Z0-9_-]{6,20}$/.test(clean) ? clean : '';
+        }
+        function escJsAttr(s) {
+            return String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\r/g, '\\r').replace(/\n/g, '\\n');
+        }
+        window.safeUrl = safeUrl;
+        window.safeUrlRaw = safeUrlRaw;
+        window.safePostgrestVal = safePostgrestVal;
+        window.safePostgrestId = safePostgrestId;
+        window.safeYoutubeId = safeYoutubeId;
+        window.escJsAttr = escJsAttr;
         // JSON.parse آمن لا يُسقط التطبيق كله لو تلفت بيانات التخزين المحلي
         function safeJsonParse(raw, fallback) {
             try { const v = JSON.parse(raw); return (v === null || v === undefined) ? fallback : v; } catch (e) { return fallback; }
@@ -816,7 +870,7 @@ END:VCALENDAR`;
                     html += `
                         <tr class="hover-lift transition-all border-b border-slate-100">
                             <td class="p-4 font-bold text-slate-900 flex items-center gap-3">
-                                <img src="${std.avatar_url || 'https://ui-avatars.com/api/?name='+encodeURIComponent(std.name)}" class="w-9 h-9 rounded-full border border-slate-200 shadow-sm">
+                                <img src="${safeUrl(std.avatar_url || 'https://ui-avatars.com/api/?name='+encodeURIComponent(std.name), '#', true)}" class="w-9 h-9 rounded-full border border-slate-200 shadow-sm">
                                 <div>
                                     <div class="flex items-center gap-2">
                                         <span class="text-sm font-black">${escHtml(std.name)}</span>
@@ -1812,7 +1866,7 @@ BarakAllahu feek 🤍`;
             /* [Safwat WaFix] الرسالة لازم توصل صندوق الكتابة: على الموبايل نفتح تطبيق واتساب مباشرة، ولو ماتفتحش نرجع للرابط العادي */
             const enc = encodeURIComponent(msg);
             const web = 'https://api.whatsapp.com/send?text=' + enc;
-            const openWeb = () => { const w = window.open(web, '_blank'); if (!w) window.location.href = web; };
+            const openWeb = () => { const w = window.open(web, '_blank', 'noopener,noreferrer'); if (!w) window.location.href = web; };
             if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
                 window.location.href = 'whatsapp://send?text=' + enc;
                 setTimeout(() => { if (!document.hidden) openWeb(); }, 1500);
@@ -1917,11 +1971,11 @@ BarakAllahu feek 🤍`;
                         } else if (statusType === 'booked') {
                             let studentObj = studentsMap[String(slotInfo.studentId)];
                             let sName = studentObj?.name ? studentObj.name.split(' ').slice(0, 2).join(' ') : 'Student';
-                            let sNameSafe = sName.replace(/'/g, "\\'");
+                            let sNameSafe = escJsAttr(sName);
                             let pal = getStudentColorClass(slotInfo.studentId);
                             html += `
                                 <div class="group relative w-full h-[38px] rounded-lg ${pal.bg} border border-l-4 ${pal.border} flex items-center justify-between px-2 cursor-pointer">
-                                    <span class="truncate text-[11px] font-black ${pal.text}">${sName}</span>
+                                    <span class="truncate text-[11px] font-black ${pal.text}">${escHtml(sName)}</span>
                                     <div class="hidden group-hover:flex items-center gap-1 bg-slate-900/90 px-1 rounded">
                                         <button type="button" onclick="openEditSlotModal(${d}, ${hIdx}, '${slotInfo.studentId}')" class="text-xs">✏️</button>
                                         <button type="button" onclick="deleteBookedSlot(${d}, ${hIdx}, '${slotInfo.studentId}', '${sNameSafe}')" class="text-xs">🗑️</button>
@@ -1929,10 +1983,10 @@ BarakAllahu feek 🤍`;
                                 </div>`;
                         } else if (statusType === 'private') {
                             let pLabel = (slotInfo.notes && String(slotInfo.notes).trim() !== '') ? String(slotInfo.notes) : (isAr ? 'خاص' : 'Private');
-                            let pLabelSafe = pLabel.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, '&quot;'); /* [Safwat ApostropheFix] */
+                            let pLabelSafe = escJsAttr(pLabel); /* [Safwat ApostropheFix] */
                             html += `
                                 <div class="group relative w-full h-[38px] rounded-lg bg-gradient-to-br from-[#4c0519] to-[#1f2937] border border-l-4 border-rose-500 flex items-center justify-between px-2" title="${isAr ? 'موعد خاص خارج الأكاديمية' : 'Private outside slot'}">
-                                    <span class="truncate text-[11px] font-black text-rose-200">🔒 ${pLabel}</span>
+                                    <span class="truncate text-[11px] font-black text-rose-200">🔒 ${escHtml(pLabel)}</span>
                                     <div class="hidden group-hover:flex items-center gap-1 bg-slate-900/90 px-1 rounded">
                                         <button type="button" onclick="remindPrivateSlot(${d}, ${hIdx}, '${pLabelSafe}')" class="text-xs cursor-pointer" title="تذكير واتساب">📲</button>
                                         <button type="button" onclick="deletePrivateSlot(${d}, ${hIdx}, '${pLabelSafe}')" class="text-xs cursor-pointer">🗑️</button>
@@ -2280,7 +2334,7 @@ BarakAllahu feek 🤍`;
                         <div onclick="openStudentAudioFolder('${s.id}')" class="p-4 rounded-2xl ${hasNew ? 'bg-rose-50 border-2 border-rose-400' : 'bg-slate-50 border border-slate-200'} cursor-pointer hover-lift flex items-center justify-between relative">
                             ${hasNew ? `<span id="stu-audio-badge-${s.id}" class="absolute -top-2 -left-2 bg-rose-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full animate-bounce">🔔 ${item.pendingCount} ${isAr ? 'جديد' : 'New'}</span>` : ''}
                             <div class="flex items-center gap-3 overflow-hidden">
-                                <img src="${s.avatar_url || 'https://ui-avatars.com/api/?name='+encodeURIComponent(s.name)}" class="w-11 h-11 rounded-2xl object-cover border border-purple-300 shrink-0">
+                                <img src="${safeUrl(s.avatar_url || 'https://ui-avatars.com/api/?name='+encodeURIComponent(s.name), '#', true)}" class="w-11 h-11 rounded-2xl object-cover border border-purple-300 shrink-0">
                                 <div class="truncate">
                                     <h5 class="font-black text-xs sm:text-sm truncate">${s.name}</h5>
                                     <p class="text-[10px] text-slate-500 font-bold mt-0.5">🎙️ ${isAr ? 'التسجيلات:' : 'Recordings:'} <b class="font-mono">${item.totalCount}</b></p>
@@ -2323,7 +2377,7 @@ BarakAllahu feek 🤍`;
                                     <span id="audio-status-pill-${assignment.id}" class="${isPending ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'} text-[10px] font-black px-3 py-1 rounded-full">${isPending ? (isAr ? '🔔 جديد - اضغط للاستماع' : '🔔 New - Play to review') : (isAr ? '✔️ تمت المراجعة' : '✔️ Reviewed')}</span>
                                 </div>
                                 <p class="text-[10px] sm:text-[11px] text-slate-500 font-bold mb-2" dir="rtl">\u{1F4C5} ${window.safwatFormatRecordingDate(assignment)}</p>
-                                <audio controls onplay="onAudioPlayedByTeacher('${assignment.id}', '${assignment.student_id}', '${assignment.audio_url}')" class="w-full h-10 mb-3 rounded-full outline-none" src="${assignment.audio_url}"></audio>
+                                <audio controls onplay="onAudioPlayedByTeacher('${assignment.id}', '${assignment.student_id}', '${assignment.audio_url}')" class="w-full h-10 mb-3 rounded-full outline-none" src="${safeUrl(assignment.audio_url, '#', true)}"></audio>
                                 <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-100">
                                     <div class="flex items-center gap-1 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-xl">
                                         <span>⭐</span>
@@ -2900,7 +2954,7 @@ BarakAllahu feek 🤍`;
                         <tr class="border-b border-slate-100 hover:bg-emerald-50/30 transition">
                             <td class="p-4">
                                 <div class="flex items-center gap-3">
-                                    <img src="${std.avatar_url || 'https://ui-avatars.com/api/?name='+encodeURIComponent(std.name)}" class="w-10 h-10 rounded-2xl border border-slate-200">
+                                    <img src="${safeUrl(std.avatar_url || 'https://ui-avatars.com/api/?name='+encodeURIComponent(std.name), '#', true)}" class="w-10 h-10 rounded-2xl border border-slate-200">
                                     <div>
                                         <div class="font-black text-slate-900 text-sm">${escHtml(std.name)}</div>
                                         <div class="mt-1">${renewalBadge}</div>
@@ -3086,7 +3140,7 @@ BarakAllahu feek 🤍`;
                     <div class="flex items-center gap-3">
                         <!-- صورة الطالب الدائرية مع إطار خفيف -->
                         <div class="relative">
-                            <img src="${studentImg}" class="w-11 h-11 rounded-2xl object-cover border-2 border-amber-400/50 shadow-md" alt="${std.name}">
+                            <img src="${safeUrl(studentImg, '#', true)}" class="w-11 h-11 rounded-2xl object-cover border-2 border-amber-400/50 shadow-md" alt="${std.name}">
                             <span class="absolute -bottom-1 -left-1 bg-amber-500 text-slate-950 font-black text-[9px] px-1.5 py-0.2 rounded-full font-mono">#${rank}</span>
                         </div>
                         <div>
@@ -3157,7 +3211,7 @@ BarakAllahu feek 🤍`;
                             <td class="p-4 font-bold text-slate-900">
                                 <div class="flex items-center gap-3">
                                     <span class="text-[10px] font-mono text-slate-400 w-5">${idx + 1}.</span>
-                                    <img src="${std.avatar_url || 'https://ui-avatars.com/api/?name='+encodeURIComponent(std.name)}" class="w-9 h-9 rounded-full border">
+                                    <img src="${safeUrl(std.avatar_url || 'https://ui-avatars.com/api/?name='+encodeURIComponent(std.name), '#', true)}" class="w-9 h-9 rounded-full border">
                                     <div><span>${escHtml(std.name)}</span> <span class="bg-slate-100 text-[10px] px-2 py-0.5 rounded ml-1 text-slate-600 font-bold">${natBadge}</span></div>
                                 </div>
                             </td>
@@ -3745,11 +3799,11 @@ BarakAllahu feek 🤍`;
                             let badgeClass = "q-word-default text-slate-950 hover:bg-amber-500/25";
                             if (farshResult.isFarsh) badgeClass += " word-riwayah-farsh px-1";
 
-                            const safeWord = wordText.replace(/'/g, "\\'");
-                            const safeFarshAr = (farshResult.farshNoteAr || '').replace(/'/g, "\\'");
-                            const safeFarshEn = (farshResult.farshNoteEn || '').replace(/'/g, "\\'");
+                            const safeWord = escJsAttr(wordText);
+                            const safeFarshAr = escJsAttr(farshResult.farshNoteAr || '');
+                            const safeFarshEn = escJsAttr(farshResult.farshNoteEn || '');
 
-                            html += `<span id="${wordKey}" data-farsh-ar="${safeFarshAr}" data-farsh-en="${safeFarshEn}" onclick="onWordClicked(event, '${wordKey}', '${safeWord}', ${ayah.numberInSurah}, ${wordPos})" class="inline-block px-[3px] rounded-md cursor-pointer transition-all select-none ${badgeClass}">${wordText}</span> `;
+                            html += `<span id="${wordKey}" data-farsh-ar="${safeFarshAr}" data-farsh-en="${safeFarshEn}" onclick="onWordClicked(event, '${wordKey}', '${safeWord}', ${ayah.numberInSurah}, ${wordPos})" class="inline-block px-[3px] rounded-md cursor-pointer transition-all select-none ${badgeClass}">${escHtml(wordText)}</span> `;
                         });
 
                         html += `<span onclick="playAyahRecitationAudio(${ayah.number})" title="Listen to Sheikh Al-Husary" class="ayah-medallion cursor-pointer hover:scale-110 transition">${ayah.numberInSurah.toLocaleString('ar-EG')}</span> </span>`;
@@ -3833,10 +3887,10 @@ BarakAllahu feek 🤍`;
                             <div class="flex items-center gap-1.5"><span class="text-[10px] font-bold text-slate-400">${isEnMode ? 'Surah' : 'سورة'} ${sName} • ${isEnMode ? 'Ayah' : 'آية'} ${m.ayahNum}</span><button onclick="deleteMistakeByIndex(${idx})" class="text-rose-600 text-xs cursor-pointer">🗑️</button></div>
                         </div>
                         <div class="flex justify-between bg-slate-50 px-3 py-1.5 rounded-xl text-sm">
-                            <div><span class="text-[9px] text-emerald-600 block">${isEnMode ? 'Correct:' : 'الصواب:'}</span><strong class="text-emerald-800">${m.wordText}</strong></div>
-                            <div class="text-end"><span class="text-[9px] text-rose-600 block">${isEnMode ? 'Error:' : 'نطق الطالب:'}</span><strong class="text-xs text-rose-700">${isEnMode ? (m.studentMistakeEn || m.studentMistake) : m.studentMistake}</strong></div>
+                            <div><span class="text-[9px] text-emerald-600 block">${isEnMode ? 'Correct:' : 'الصواب:'}</span><strong class="text-emerald-800">${escHtml(m.wordText)}</strong></div>
+                            <div class="text-end"><span class="text-[9px] text-rose-600 block">${isEnMode ? 'Error:' : 'نطق الطالب:'}</span><strong class="text-xs text-rose-700">${escHtml(isEnMode ? (m.studentMistakeEn || m.studentMistake) : m.studentMistake)}</strong></div>
                         </div>
-                        ${(isEnMode ? m.noteEn : m.note) ? `<p class="text-[11px] font-bold text-amber-900 bg-amber-50 px-2.5 py-1 rounded-lg">💡 ${isEnMode ? m.noteEn : m.note}</p>` : ''}
+                        ${(isEnMode ? m.noteEn : m.note) ? `<p class="text-[11px] font-bold text-amber-900 bg-amber-50 px-2.5 py-1 rounded-lg">💡 ${escHtml(isEnMode ? m.noteEn : m.note)}</p>` : ''}
                     </div>`;
             }).join('') || `<div class="text-center py-12 opacity-60"><span class="text-4xl block mb-2">✨</span><p class="text-xs font-black text-slate-500">${isEnMode ? 'No mistakes logged yet.. MashaAllah!' : 'لم يتم رصد أخطاء حتى الآن.. قراءة موفقة!'}</p></div>`;
         }
@@ -4142,11 +4196,10 @@ window.getStudentLoginFooter = function(studentObj) {
     const isStuEn = (typeof getStudentPreferredLang === 'function' && getStudentPreferredLang(studentObj) === 'en');
     const platformLink = window.location.origin + window.location.pathname.replace(/\/[^\/]*$/, '/index.html');
     const username = studentObj.email || studentObj.username || studentObj.user_email || studentObj.phone || studentObj.name || '---';
-    const password = studentObj.password || studentObj.pass || studentObj.plain_password || studentObj.pin || studentObj.code || '123456';
-
+    // [Safwat Sec] تم منع إرسال كلمات المرور النصية عبر واتساب/الحافظة
     return isStuEn
-        ? `\n━━━━━━━━━━━━━━━━━━\n🌐 *Student Portal Login Info:*\n🔗 *Portal Link:* ${platformLink}\n👤 *Username:* ${username}\n🔑 *Password:* ${password}`
-        : `\n━━━━━━━━━━━━━━━━━━\n🌐 *بيانات الدخول لمنصة الطالب:*\n🔗 *رابط المنصة:* ${platformLink}\n👤 *اسم المستخدم:* ${username}\n🔑 *كلمة المرور:* ${password}`;
+        ? `\n━━━━━━━━━━━━━━━━━━\n🌐 *Student Portal:*\n🔗 *Portal Link:* ${platformLink}\n👤 *Account:* ${username}\n🔒 *Password:* Use your account password (or Forgot Password on the login page).`
+        : `\n━━━━━━━━━━━━━━━━━━\n🌐 *بوابة الطالب:*\n🔗 *رابط المنصة:* ${platformLink}\n👤 *الحساب:* ${username}\n🔒 *كلمة المرور:* استخدم كلمة مرور حسابك (أو خيار نسيت كلمة المرور من صفحة الدخول).`;
 };
 
 window.openParentWhatsAppChat = function(studentObj, messageText, forceGroup = false) {
@@ -4158,7 +4211,7 @@ window.openParentWhatsAppChat = function(studentObj, messageText, forceGroup = f
     const encodedMsg = encodeURIComponent(messageText);
 
     if (forceGroup) {
-        window.open(`https://api.whatsapp.com/send?text=${encodedMsg}`, '_blank');
+        window.open(`https://api.whatsapp.com/send?text=${encodedMsg}`, '_blank', 'noopener,noreferrer');
         return;
     }
 
@@ -4167,12 +4220,12 @@ window.openParentWhatsAppChat = function(studentObj, messageText, forceGroup = f
     if (cleanPhone.startsWith('00')) cleanPhone = cleanPhone.substring(2);
     if (cleanPhone.length === 11 && cleanPhone.startsWith('01')) cleanPhone = '2' + cleanPhone;
 
-    if (cleanPhone.length >= 10) window.open(`https://wa.me/${cleanPhone}?text=${encodedMsg}`, '_blank');
-    else window.open(`https://api.whatsapp.com/send?text=${encodedMsg}`, '_blank');
+    if (cleanPhone.length >= 10) window.open(`https://wa.me/${cleanPhone}?text=${encodedMsg}`, '_blank', 'noopener,noreferrer');
+    else window.open(`https://api.whatsapp.com/send?text=${encodedMsg}`, '_blank', 'noopener,noreferrer');
 };
 window.sendSilentCloudWhatsApp = async function(studentObj, messageText) {
-    const instId = localStorage.getItem('Safwat_GreenAPI_Id') || '';
-    const token = localStorage.getItem('Safwat_GreenAPI_Token') || '';
+    const instId = ''; // [Safwat Sec] disabled in browser
+    const token = '';
     if (!instId || !token || !studentObj) return false;
 
     if (!messageText.includes('رابط المنصة:') && !messageText.includes('Platform Link:')) {
@@ -4475,7 +4528,7 @@ function setupLiveStudentPresenceChannel() {
 
         window.startActualSessionFromPortal = function(studentId) {
             const zoomUrl = currentTeacherObj?.zoom_link || document.getElementById('quick-zoom-link-input')?.value || 'https://zoom.us';
-            window.open(zoomUrl, '_blank');
+            window.open(zoomUrl, '_blank', 'noopener,noreferrer');
 
             const stu = dbStudents.find(s => String(s.id) === String(studentId)) || dbStudents[0];
             activeSessionStudentId = stu ? stu.id : studentId;
@@ -4662,14 +4715,14 @@ function setupLiveStudentPresenceChannel() {
                 return `
                     <div class="p-4 rounded-2xl border ${isLiveNow ? 'bg-emerald-950 border-emerald-400' : 'bg-slate-900 border-slate-800'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="flex items-center gap-3">
-                            ${item.isPrivate ? '<div class="w-11 h-11 rounded-2xl border border-rose-500/50 bg-gradient-to-br from-[#4c0519] to-[#1f2937] flex items-center justify-center text-lg">🔒</div>' : `<img src="${item.student.avatar_url || 'https://ui-avatars.com/api/?name='+encodeURIComponent(item.student.name)}" class="w-11 h-11 rounded-2xl border border-white/20">`}
+                            ${item.isPrivate ? '<div class="w-11 h-11 rounded-2xl border border-rose-500/50 bg-gradient-to-br from-[#4c0519] to-[#1f2937] flex items-center justify-center text-lg">🔒</div>' : `<img src="${safeUrl(item.student.avatar_url || 'https://ui-avatars.com/api/?name='+encodeURIComponent(item.student.name), '#', true)}" class="w-11 h-11 rounded-2xl border border-white/20">`}
                             <div>
                                 <h4 class="font-black text-sm text-white">${item.student.name} ${isLiveNow ? `<span class="bg-rose-600 text-white text-[10px] px-2 py-0.5 rounded-full ml-1 animate-pulse">${isAr ? 'جارية الآن 🔴' : 'LIVE NOW 🔴'}</span>` : ''}</h4>
                                 <p class="text-[11px] text-emerald-400 font-mono mt-0.5" dir="ltr">${item.timeLabel} → ${item.endTimeLabel} (${item.durationMins}m)</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            ${item.isPrivate ? `<span class="text-[10px] font-black text-rose-200 bg-rose-950/60 border border-rose-500/40 px-2.5 py-1.5 rounded-xl">${isAr ? '🔒 موعد خاص' : '🔒 Private'}</span><button type="button" onclick="window.open(currentTeacherObj?.zoom_link || 'https://zoom.us', '_blank')" class="bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-black px-3 py-1.5 rounded-xl cursor-pointer">${isAr ? '🎥 فتح الزوم' : '🎥 Open Zoom'}</button>` : `<button type="button" onclick="startActualSessionFromPortal('${item.student.id}')" class="bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-black px-3 py-1.5 rounded-xl cursor-pointer">${isAr ? '🚀 بدء وحساب المدة' : '🚀 Start & Track'}</button>
+                            ${item.isPrivate ? `<span class="text-[10px] font-black text-rose-200 bg-rose-950/60 border border-rose-500/40 px-2.5 py-1.5 rounded-xl">${isAr ? '🔒 موعد خاص' : '🔒 Private'}</span><button type="button" onclick="window.open(currentTeacherObj?.zoom_link || 'https://zoom.us', '_blank', 'noopener,noreferrer')" class="bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-black px-3 py-1.5 rounded-xl cursor-pointer">${isAr ? '🎥 فتح الزوم' : '🎥 Open Zoom'}</button>` : `<button type="button" onclick="startActualSessionFromPortal('${item.student.id}')" class="bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-black px-3 py-1.5 rounded-xl cursor-pointer">${isAr ? '🚀 بدء وحساب المدة' : '🚀 Start & Track'}</button>
                             <button type="button" onclick="quickMarkPresentAndOpenReport('${item.student.id}')" class="bg-emerald-600/30 hover:bg-emerald-600 text-emerald-200 hover:text-white border border-emerald-500/40 text-[10px] font-black px-2.5 py-1.5 rounded-xl cursor-pointer">${isAr ? '📝 التقرير' : '📝 Report'}</button>`}
                         </div>
                     </div>`;
@@ -4742,11 +4795,11 @@ function setupLiveStudentPresenceChannel() {
             grid.innerHTML = filtered.map(b => `
                 <div class="bg-white rounded-3xl border p-5 shadow-xs flex flex-col justify-between">
                     <div>
-                        <h4 class="font-black text-slate-900 text-sm mb-1">📕 ${b.title}</h4>
-                        <span class="text-[10px] font-bold text-teal-700 block mb-2">${b.category || ''}</span>
+                        <h4 class="font-black text-slate-900 text-sm mb-1">📕 ${escHtml(b.title)}</h4>
+                        <span class="text-[10px] font-bold text-teal-700 block mb-2">${escHtml(b.category || '')}</span>
                     </div>
                     <div class="flex gap-2 mt-4 pt-3 border-t">
-                        <a href="${b.file_url}" target="_blank" class="flex-1 bg-teal-600 text-white text-xs font-black py-2.5 rounded-xl text-center">📖 ${isAr ? 'فتح PDF' : 'Open PDF'}</a>
+                        <a href="${safeUrl(b.file_url, '#')}" target="_blank" class="flex-1 bg-teal-600 text-white text-xs font-black py-2.5 rounded-xl text-center" rel="noopener noreferrer">📖 ${isAr ? 'فتح PDF' : 'Open PDF'}</a>
                         <button onclick="deleteLibraryBook('${b.id}')" class="px-3 bg-rose-50 text-rose-600 rounded-xl text-xs font-black cursor-pointer">🗑️</button>
                     </div>
                 </div>`).join('') || `<p class="col-span-full text-center py-10 text-slate-400 font-bold">${isAr ? 'لا توجد كتب مرفوعة بعد.' : 'No books uploaded yet.'}</p>`;
@@ -4973,7 +5026,7 @@ function setupLiveStudentPresenceChannel() {
             if (url.toLowerCase().includes('.pdf')) {
                 area.innerHTML = `<iframe src="https://docs.google.com/gview?url=${encodeURIComponent(url)}&embedded=true" class="w-full h-full bg-white border-0" frameborder="0"></iframe>`;
             } else {
-                area.innerHTML = `<img src="${url}" class="max-w-full max-h-full object-contain rounded-2xl shadow-lg">`;
+                area.innerHTML = `<img src="${safeUrl(url, '#', true)}" class="max-w-full max-h-full object-contain rounded-2xl shadow-lg">`;
             }
             modal.classList.remove('hidden');
         };
@@ -5050,9 +5103,9 @@ function setupLiveStudentPresenceChannel() {
                                 <div class="bg-slate-900 text-white p-3.5 rounded-2xl flex flex-wrap justify-between items-center gap-2 text-xs">
                                     <div>
                                         <span class="text-[10px] text-indigo-300 block">${isAr ? 'كود التفعيل السري:' : 'Secret Access Code:'}</span>
-                                        <strong class="font-mono text-amber-300 text-sm tracking-widest" dir="ltr">${secretCode}</strong>
+                                        <strong class="font-mono text-amber-300 text-sm tracking-widest" dir="ltr">${escHtml(secretCode)}</strong>
                                     </div>
-                                    <button type="button" onclick="openEnrollStudentCourseModal('${crs.id}', '${(crs.title||'').replace(/'/g, "\\'")}', '${secretCode}', ${crs.price||0})" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-3.5 py-2 rounded-xl cursor-pointer text-[11px]">
+                                    <button type="button" onclick="openEnrollStudentCourseModal('${escJsAttr(crs.id)}', '${escJsAttr(crs.title||'')}', '${escJsAttr(secretCode)}', ${Number(crs.price)||0})" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-3.5 py-2 rounded-xl cursor-pointer text-[11px]">
                                         🔑 ${isAr ? 'تفعيل طالب / إرسال الكود' : 'Enroll & Send Code'}
                                     </button>
                                 </div>
@@ -5505,19 +5558,17 @@ window.submitCourseCertificateFromClassroom = async function(e) {
 
         // ================= 🔔 مركز الإشعارات والربط السحابي والطيار الآلي (بلغة كل طالب) =================
         window.initNotificationsCenter = function() {
-            const instId = localStorage.getItem('Safwat_GreenAPI_Id') || '';
-            const token = localStorage.getItem('Safwat_GreenAPI_Token') || '';
+            const instId = ''; // [Safwat Sec] disabled in browser
+            const token = '';
             if (document.getElementById('green-api-instance-id')) document.getElementById('green-api-instance-id').value = instId;
             if (document.getElementById('green-api-token')) document.getElementById('green-api-token').value = token;
             loadSentStudentNotificationsLog();
         };
 
         window.saveCloudWhatsAppCredentials = function() {
-            const instId = document.getElementById('green-api-instance-id')?.value.trim() || '';
-            const token = document.getElementById('green-api-token')?.value.trim() || '';
-            localStorage.setItem('Safwat_GreenAPI_Id', instId);
-            localStorage.setItem('Safwat_GreenAPI_Token', token);
-            showToast(currentLang === 'ar' ? '✅ تم حفظ وتفعيل الربط السحابي للواتساب 24/7!' : '✅ 24/7 Cloud WhatsApp activated!', 'success');
+            // [Safwat Sec] تم تعطيل حفظ Green-API Token داخل المتصفح لحماية الحساب — استخدم صندوق wa.me أو انقل الربط إلى Edge Function
+            try { localStorage.removeItem('Safwat_GreenAPI_Id'); localStorage.removeItem('Safwat_GreenAPI_Token'); } catch (e) {}
+            showToast(currentLang === 'ar' ? '🛡️ لحماية مفتاح الواتساب تم تعطيل حفظه في المتصفح. استخدم صندوق واتساب الآمن أو انقله لـ Supabase Edge Function.' : '🛡️ For security, storing WhatsApp API tokens in the browser is disabled. Use the safe WhatsApp queue or a Supabase Edge Function.', 'warning');
         };
 
         window.testCloudWhatsAppConnection = async function() {
@@ -5706,11 +5757,10 @@ window.syncGlobalTeacherState = function() {
         const isStuEn = (typeof getStudentPreferredLang === 'function' && getStudentPreferredLang(studentObj) === 'en');
         const portalUrl = window.location.origin + window.location.pathname.replace(/\/[^\/]*$/, '/index.html');
         const username = studentObj.email || studentObj.username || studentObj.user_email || studentObj.phone || studentObj.name || '---';
-        const password = studentObj.password || studentObj.pass || studentObj.plain_password || studentObj.pin || studentObj.code || '123456';
-
+        // [Safwat Sec] تم إزالة إرسال كلمات المرور النصية عبر واتساب/الحافظة — يستخدم الطالب كلمة مروره أو "نسيت كلمة المرور"
         return isStuEn
-            ? `\n━━━━━━━━━━━━━━━━━━\n🌐 *Student Portal Login Info:*\n🔗 *Portal Link:* ${portalUrl}\n👤 *Username:* ${username}\n🔑 *Password:* ${password}`
-            : `\n━━━━━━━━━━━━━━━━━━\n🌐 *بيانات الدخول لبوابة الطالب:*\n🔗 *رابط المنصة:* ${portalUrl}\n👤 *اسم المستخدم:* ${username}\n🔑 *كلمة المرور:* ${password}`;
+            ? `\n━━━━━━━━━━━━━━━━━━\n🌐 *Student Portal:*\n🔗 *Portal Link:* ${portalUrl}\n👤 *Account:* ${username}\n🔒 *Password:* Use your account password (or Forgot Password on the login page).`
+            : `\n━━━━━━━━━━━━━━━━━━\n🌐 *بوابة الطالب:*\n🔗 *رابط المنصة:* ${portalUrl}\n👤 *الحساب:* ${username}\n🔒 *كلمة المرور:* استخدم كلمة مرور حسابك (أو خيار نسيت كلمة المرور من صفحة الدخول).`;
     };
 
     window.appendCredentialsIfMissing = function(studentObj, messageText) {
@@ -5729,7 +5779,7 @@ window.syncGlobalTeacherState = function() {
         const encodedMsg = encodeURIComponent(messageText);
 
         if (forceGroup) {
-            window.open(`https://api.whatsapp.com/send?text=${encodedMsg}`, '_blank');
+            window.open(`https://api.whatsapp.com/send?text=${encodedMsg}`, '_blank', 'noopener,noreferrer');
             return;
         }
 
@@ -5738,13 +5788,13 @@ window.syncGlobalTeacherState = function() {
         if (cleanPhone.startsWith('00')) cleanPhone = cleanPhone.substring(2);
         if (cleanPhone.length === 11 && cleanPhone.startsWith('01')) cleanPhone = '2' + cleanPhone;
 
-        if (cleanPhone.length >= 10) window.open(`https://wa.me/${cleanPhone}?text=${encodedMsg}`, '_blank');
-        else window.open(`https://api.whatsapp.com/send?text=${encodedMsg}`, '_blank');
+        if (cleanPhone.length >= 10) window.open(`https://wa.me/${cleanPhone}?text=${encodedMsg}`, '_blank', 'noopener,noreferrer');
+        else window.open(`https://api.whatsapp.com/send?text=${encodedMsg}`, '_blank', 'noopener,noreferrer');
     };
 
     window.sendSilentCloudWhatsApp = async function(studentObj, messageText) {
-        const instId = localStorage.getItem('Safwat_GreenAPI_Id') || '';
-        const token = localStorage.getItem('Safwat_GreenAPI_Token') || '';
+        const instId = ''; // [Safwat Sec] disabled in browser
+        const token = '';
         if (!instId || !token || !studentObj) return false;
 
         const enrichedMsg = window.appendCredentialsIfMissing(studentObj, messageText);
@@ -6967,7 +7017,7 @@ window.syncGlobalTeacherState = function() {
                             <div class="bg-slate-900 text-white p-3.5 rounded-2xl flex flex-wrap justify-between items-center gap-2 text-xs">
                                 <div>
                                     <span class="text-[10px] text-indigo-300 block">${isAr ? 'كود التفعيل السري:' : 'Secret Access Code:'}</span>
-                                    <strong class="font-mono text-amber-300 text-sm tracking-widest" dir="ltr">${secretCode}</strong>
+                                    <strong class="font-mono text-amber-300 text-sm tracking-widest" dir="ltr">${escHtml(secretCode)}</strong>
                                 </div>
                                 <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-xl font-black text-[11px]">
                                     👥 ${isAr ? 'المشتركون:' : 'Enrolled:'} ${enrolled.length}
@@ -7168,12 +7218,12 @@ window.syncGlobalTeacherState = function() {
                                                 ${isReviewed ? '✔️ تمت المراجعة' : '🔔 جديد'}
                                             </span>
                                         </div>
-                                        ${sub.answerText ? `<p class="text-xs font-bold text-slate-700 bg-white p-2 rounded-lg border">💬 ${sub.answerText}</p>` : ''}
+                                        ${sub.answerText ? `<p class="text-xs font-bold text-slate-700 bg-white p-2 rounded-lg border">💬 ${escHtml(sub.answerText)}</p>` : ''}
                                     </div>
                                     <div class="flex flex-wrap items-center gap-1.5">
                                         ${sub.fileUrl && sub.fileUrl !== '#' ? `
-                                            <button type="button" onclick="openTeacherPdfPreview('${sub.fileUrl}', 'حل الطالب: ${safeStuName}')" class="bg-indigo-600 text-white font-black px-3 py-1.5 rounded-lg cursor-pointer">👁️ معاينة</button>
-                                            <a href="${sub.fileUrl}" target="_blank" download class="bg-slate-800 text-amber-300 font-black px-3 py-1.5 rounded-lg">📥 تحميل</a>
+                                            <button type="button" onclick="openTeacherPdfPreview('${escJsAttr(safeUrlRaw(sub.fileUrl))}', 'حل الطالب: ${escJsAttr(safeStuName)}')" class="bg-indigo-600 text-white font-black px-3 py-1.5 rounded-lg cursor-pointer">👁️ معاينة</button>
+                                            <a href="${safeUrl(sub.fileUrl, '#')}" target="_blank" download class="bg-slate-800 text-amber-300 font-black px-3 py-1.5 rounded-lg" rel="noopener noreferrer">📥 تحميل</a>
                                         ` : ''}
                                         <button type="button" onclick="gradeStudentAssignmentSubmission('${sub.id}', '${sub.studentId}', '${safeStuName}', '${safeAssTitle}')" class="bg-emerald-600 text-white font-black px-3 py-1.5 rounded-lg cursor-pointer">⭐ اعتماد ومكافأة</button>
                                     </div>
@@ -7194,7 +7244,7 @@ window.syncGlobalTeacherState = function() {
                                         <button type="button" onclick="openTeacherPdfPreview('${embeddedUrl}', '${a.cleanTitle.replace(/'/g, "\\'")}')" class="bg-slate-900 text-amber-300 font-black text-xs px-3.5 py-2 rounded-xl cursor-pointer">📖 ${isAr ? 'قراءة PDF' : 'Read PDF'}</button>
                                         <button type="button" onclick="forceDownloadTeacherFile('${embeddedUrl}', '${a.cleanTitle.replace(/'/g, "\\'")}')" class="bg-emerald-600 text-white font-black text-xs px-3.5 py-2 rounded-xl cursor-pointer">📥 ${isAr ? 'تحميل' : 'Download'}</button>
                                     ` : `
-                                        <a href="${embeddedUrl}" target="_blank" rel="noopener noreferrer" class="bg-blue-600 hover:bg-blue-700 text-white font-black text-xs px-4 py-2 rounded-xl shadow-xs flex items-center gap-1">🔗 ${isAr ? 'فتح الرابط' : 'Open Link'}</a>
+                                        <a href="${safeUrl(embeddedUrl, '#')}" target="_blank" rel="noopener noreferrer" class="bg-blue-600 hover:bg-blue-700 text-white font-black text-xs px-4 py-2 rounded-xl shadow-xs flex items-center gap-1">🔗 ${isAr ? 'فتح الرابط' : 'Open Link'}</a>
                                     `
                                 ) : `<span class="text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg">${isAr ? '📝 تكليف نصي' : '📝 Text Task'}</span>`}
                                 <button type="button" onclick="deleteCourseAssignment('${a.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-xs px-3 py-2 rounded-xl cursor-pointer">🗑️</button>
@@ -7538,8 +7588,8 @@ window.syncGlobalTeacherState = function() {
 
             waCaption = window.appendCredentialsIfMissing(std, waCaption);
 
-            const instId = localStorage.getItem('Safwat_GreenAPI_Id') || '';
-            const token = localStorage.getItem('Safwat_GreenAPI_Token') || '';
+            const instId = ''; // [Safwat Sec] disabled in browser
+            const token = '';
             let rawPhone = std.parent_phone || std.guardian_phone || std.whatsapp || std.phone || '';
             let cleanPhone = String(rawPhone).replace(/[^0-9]/g, '');
             if (cleanPhone.startsWith('00')) cleanPhone = cleanPhone.substring(2);
@@ -7983,7 +8033,7 @@ window.syncGlobalTeacherState = function() {
             return `
                 <div class="py-2.5 px-2 flex flex-wrap items-center justify-between gap-2 hover:bg-slate-50 rounded-xl transition">
                     <div class="flex items-center gap-2.5">
-                        <img src="${s.avatar_url || 'https://ui-avatars.com/api/?name='+encodeURIComponent(s.name)}" class="w-9 h-9 rounded-xl border">
+                        <img src="${safeUrl(s.avatar_url || 'https://ui-avatars.com/api/?name='+encodeURIComponent(s.name), '#', true)}" class="w-9 h-9 rounded-xl border">
                         <div>
                             <h5 class="font-black text-xs text-slate-900">${s.name}</h5>
                             <span class="text-[10px] font-bold text-slate-400">${s.subject || 'القرآن الكريم'}</span>
@@ -8426,7 +8476,7 @@ window.syncGlobalTeacherState = function() {
                     <span>🖼️ صورة مرفقة (اسحب من هنا)</span>
                     <button type="button" onclick="this.closest('.mswb-floating-card').remove()" class="mswb-card-controls text-rose-600 font-black cursor-pointer">✕</button>
                 </div>
-                <img src="${ev.target.result}" class="w-full h-auto rounded-xl pointer-events-none">`;
+                <img src="${safeUrl(ev.target.result, '#', true)}" class="w-full h-auto rounded-xl pointer-events-none">`;
             objectsLayer.appendChild(card);
             makeCardDraggable(card);
         };
@@ -9259,8 +9309,8 @@ window.syncGlobalTeacherState = function() {
             <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2 rounded-xl border text-xs">
                 <div class="truncate">
                     <span class="font-black text-indigo-700 ml-1">س${idx + 1}:</span>
-                    <span class="font-bold text-slate-800">${item.q}</span>
-                    <span class="text-[10px] bg-emerald-100 text-emerald-800 font-black px-2 py-0.5 rounded mr-2">✅ الصواب: ${item.opts[item.correct]}</span>
+                    <span class="font-bold text-slate-800">${escHtml(item.q)}</span>
+                    <span class="text-[10px] bg-emerald-100 text-emerald-800 font-black px-2 py-0.5 rounded mr-2">✅ الصواب: ${escHtml(item.opts[item.correct])}</span>
                 </div>
                 <button type="button" onclick="removeMcqDraftQuestion(${idx})" class="text-rose-500 font-black px-2 cursor-pointer">✕</button>
             </div>`).join('');
@@ -9559,7 +9609,7 @@ window.syncGlobalTeacherState = function() {
             <div class="flex flex-col items-center justify-end">
                 <div class="relative mb-2 flex flex-col items-center">
                     ${isFirst ? `<span class="text-3xl animate-crown -mb-2 z-10">👑</span>` : `<span class="text-xl mb-1">${medal}</span>`}
-                    <img src="${getAvatar(item.studentName)}" class="${isFirst ? 'w-20 h-20 ring-4 ring-amber-400' : 'w-14 h-14 ring-2 ring-white/60'} rounded-2xl object-cover shadow-xl">
+                    <img src="${safeUrl(getAvatar(item.studentName), '#', true)}" class="${isFirst ? 'w-20 h-20 ring-4 ring-amber-400' : 'w-14 h-14 ring-2 ring-white/60'} rounded-2xl object-cover shadow-xl">
                     <h4 class="font-black ${isFirst ? 'text-sm sm:text-base text-amber-300' : 'text-xs sm:text-sm text-white'} mt-2 truncate max-w-[120px]">${item.studentName}</h4>
                     <span class="text-[10px] font-mono text-emerald-300 font-bold">⚡ ${item.elapsedSecs || 12}s</span>
                 </div>
@@ -9606,7 +9656,7 @@ window.syncGlobalTeacherState = function() {
             list.slice(3).forEach((item, idx) => lines.push(`${idx + 4}. ${item.studentName} (${item.score}/${item.maxScore})`));
         }
         lines.push(`━━━━━━━━━━━━━━━━━━`, `✨ *مبارك لفرسان القرآن الكريم، وزادكم الله علماً وإتقاناً!*`);
-        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
     };
 
     // =========================================================================
@@ -9791,18 +9841,16 @@ window.syncGlobalTeacherState = function() {
                 );
 
                 if (matchedManager) {
+                    // [Safwat Sec] تم منع سحب أو تخزين مفاتيح Green-API في المتصفح/localStorage
                     window.activeBranchConfig = {
                         name: matchedManager.branch_name || "أكاديمية صفوة الحفاظ",
-                        logo: matchedManager.branch_logo || "logo.png",
-                        greenId: matchedManager.green_id || "",
-                        greenToken: matchedManager.green_token || "",
+                        logo: safeUrlRaw(matchedManager.branch_logo, "logo.png"),
                         ownerEmail: ownerEmail
                     };
-
-                    if (matchedManager.green_id && matchedManager.green_token) {
-                        localStorage.setItem('Safwat_GreenAPI_Id', matchedManager.green_id);
-                        localStorage.setItem('Safwat_GreenAPI_Token', matchedManager.green_token);
-                    }
+                    try {
+                        localStorage.removeItem('Safwat_GreenAPI_Id');
+                        localStorage.removeItem('Safwat_GreenAPI_Token');
+                    } catch (e) {}
 
                     applyTeacherBranchDOM(window.activeBranchConfig);
                 }
@@ -11626,7 +11674,7 @@ window.smRenderPulse = async function(){
     const weekStart = smCairoDateStr(new Date(Date.now() - 6*86400000));
     let logs = [], duels = [], audios = [];
     try { const r = await supabaseClient.from('daily_quests_log').select('student_id,quest_id,date').in('student_id', ids).gte('date', weekStart); logs = r.data || []; } catch(e) {}
-    try { const r = await supabaseClient.from('quiz_duels').select('*').eq('status','completed').or(`challenger_id.in.(${ids.join(',')}),opponent_id.in.(${ids.join(',')})`).order('created_at', { ascending: false }).limit(100); duels = r.data || []; } catch(e) {}
+    try { const r = await supabaseClient.from('quiz_duels').select('*').eq('status','completed').or(`challenger_id.in.(${ids.map(safePostgrestId).filter(Boolean).join(',')}),opponent_id.in.(${ids.map(safePostgrestId).filter(Boolean).join(',')})`).order('created_at', { ascending: false }).limit(100); duels = r.data || []; } catch(e) {}
     try { const r = await supabaseClient.from('audio_assignments').select('student_id,status').in('student_id', ids).eq('status', 'pending'); audios = r.data || []; } catch(e) {}
     const per = {};
     ids.forEach(id => per[id] = { today:0, stars:0, audio:0, duel:null });
@@ -12729,8 +12777,8 @@ const smTimer = setInterval(() => {
     }
     function wOpenChat(phone, msg) {
         const enc = encodeURIComponent(msg || '');
-        if (phone && phone.length >= 10) window.open('https://wa.me/' + phone + '?text=' + enc, '_blank');
-        else window.open('https://api.whatsapp.com/send?text=' + enc, '_blank');
+        if (phone && phone.length >= 10) window.open('https://wa.me/' + phone + '?text=' + enc, '_blank', 'noopener,noreferrer');
+        else window.open('https://api.whatsapp.com/send?text=' + enc, '_blank', 'noopener,noreferrer');
     }
     window.waMeSend = function (id) { const it = WQ.find(x => x.id === id); if (it) wOpenChat(it.phone, it.msg); };
     window.waMeCopy = async function (id) {

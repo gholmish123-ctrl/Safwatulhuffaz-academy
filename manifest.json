@@ -1,0 +1,31 @@
+{
+  "name": "أكاديمية صفوة الحفاظ | Safwat Al-Huffaz Academy",
+  "short_name": "صفوة الحفاظ",
+  "description": "منصة أكاديمية صفوة الحفاظ لتحفيظ القرآن الكريم والإقراء بالسند المتصل والمتون العلمية",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF7F1",
+  "theme_color": "#0B1B30",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "logo-icon-64.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "logo-touch-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

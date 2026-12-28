@@ -1,0 +1,944 @@
+/* ==========================================================================
+   Safwat Al-Huffaz Academy — Unified Royal Manuscript Design System
+   Palette inspired directly by logo.png: Deep Navy, Antique Gold, Warm Ivory
+   Supports Light (default) & Dark (html.dark) seamlessly across all 3 portals.
+   ========================================================================== */
+
+:root {
+    --sf-navy-950: #07111f;
+    --sf-navy-900: #0b1b30;
+    --sf-navy-800: #122844;
+    --sf-navy-700: #1d3a5f;
+    --sf-navy-600: #2a4f7c;
+
+    --sf-gold-700: #7a5e1e;
+    --sf-gold-600: #9f7c2c;
+    --sf-gold-500: #c5a059;
+    --sf-gold-400: #d4af37;
+    --sf-gold-200: #ebd8a7;
+    --sf-gold-100: #f6eed8;
+
+    --sf-ivory-0: #fffdf9;
+    --sf-ivory-50: #faf7f1;
+    --sf-ivory-100: #f3ede0;
+    --sf-ivory-200: #e7decb;
+    --sf-ivory-300: #d7cab0;
+
+    --sf-ink-900: #0f2136;
+    --sf-ink-700: #2c3f56;
+    --sf-ink-500: #556578;
+    --sf-ink-400: #7c8999;
+
+    --sf-emerald-700: #0c5d46;
+    --sf-emerald-600: #0f7658;
+    --sf-emerald-100: #e6f4ef;
+    --sf-rose-600: #b4233c;
+    --sf-rose-100: #fdecee;
+
+    /* Map legacy custom properties so existing JS/CSS stay harmonized */
+    --primary: var(--sf-navy-800);
+    --primary-hover: var(--sf-navy-900);
+    --primary-light: var(--sf-gold-100);
+    --gold: var(--sf-gold-500);
+    --oasis-bg: var(--sf-ivory-50);
+    --oasis-surface: var(--sf-ivory-0);
+    --oasis-border: var(--sf-ivory-200);
+    --oasis-ink: var(--sf-ink-900);
+    --oasis-muted: var(--sf-ink-500);
+
+    --sf-bg: var(--sf-ivory-50);
+    --sf-surface: var(--sf-ivory-0);
+    --sf-surface-2: var(--sf-ivory-100);
+    --sf-border: var(--sf-ivory-200);
+    --sf-border-strong: rgba(197, 160, 89, 0.48);
+    --sf-text: var(--sf-ink-900);
+    --sf-text-muted: var(--sf-ink-500);
+    --sf-shadow-sm: 0 2px 10px -4px rgba(11, 27, 48, 0.08);
+    --sf-shadow-md: 0 12px 30px -14px rgba(11, 27, 48, 0.14);
+    --sf-shadow-lg: 0 28px 65px -24px rgba(11, 27, 48, 0.28);
+    --sf-ring: 0 0 0 3px rgba(197, 160, 89, 0.28);
+    --sf-radius-card: 1.35rem;
+    --sf-radius-ctl: 0.9rem;
+}
+
+html.dark {
+    --primary: #d4af37;
+    --primary-hover: #e5c667;
+    --primary-light: rgba(212, 175, 55, 0.14);
+    --oasis-bg: #07111f;
+    --oasis-surface: #0d1d33;
+    --oasis-border: #1e3554;
+    --oasis-ink: #f3efe6;
+    --oasis-muted: #9eb0c6;
+
+    --sf-bg: #07111f;
+    --sf-surface: #0d1d33;
+    --sf-surface-2: #122640;
+    --sf-border: #1e3554;
+    --sf-border-strong: rgba(212, 175, 55, 0.36);
+    --sf-text: #f3efe6;
+    --sf-text-muted: #9eb0c6;
+    --sf-shadow-sm: 0 2px 12px -4px rgba(0, 0, 0, 0.45);
+    --sf-shadow-md: 0 16px 36px -14px rgba(0, 0, 0, 0.55);
+    --sf-shadow-lg: 0 32px 72px -24px rgba(0, 0, 0, 0.68);
+    --sf-ring: 0 0 0 3px rgba(212, 175, 55, 0.26);
+}
+
+/* ---------- Typography Base ---------- */
+body {
+    font-family: 'Readex Pro', 'Tajawal', system-ui, -apple-system, sans-serif !important;
+    background-color: var(--sf-bg) !important;
+    color: var(--sf-text) !important;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+html:not(.dark) body {
+    background-image:
+        radial-gradient(950px 560px at 88% -8%, rgba(197, 160, 89, 0.11), transparent 60%),
+        radial-gradient(800px 500px at 8% 108%, rgba(18, 40, 68, 0.06), transparent 58%) !important;
+}
+
+html.dark body {
+    background-image:
+        radial-gradient(1000px 620px at 88% -10%, rgba(29, 58, 95, 0.42), transparent 60%),
+        radial-gradient(840px 520px at 6% 108%, rgba(197, 160, 89, 0.09), transparent 56%) !important;
+}
+
+button, input, select, textarea, label, optgroup, option {
+    font-family: 'Readex Pro', 'Tajawal', system-ui, -apple-system, sans-serif;
+}
+
+.font-calligraphy { font-family: 'Amiri', serif !important; }
+.font-quran { font-family: 'Amiri Quran', 'Amiri', serif !important; }
+.font-diwani { font-family: 'Aref Ruqaa', 'Amiri', serif !important; }
+.font-mono, [class*="font-mono"] { font-family: ui-monospace, 'SFMono-Regular', 'Cascadia Code', monospace !important; }
+
+/* Respect reduced motion for calm reading experience */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ---------- Refined Scrollbars ---------- */
+.custom-scrollbar::-webkit-scrollbar,
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(197, 160, 89, 0.35);
+    border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(197, 160, 89, 0.6);
+}
+
+/* ---------- Shared Focus & Accessibility ---------- */
+:focus-visible {
+    outline: 2px solid var(--sf-gold-500);
+    outline-offset: 2px;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+select,
+textarea {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+/* ==========================================================================
+   App Portals (student.html & teacher.html) — Unified Royal Shell
+   ========================================================================== */
+body.sf-portal {
+    background-color: var(--sf-bg) !important;
+}
+
+/* Top Qur'anic Ribbon — calm, dignified, static centered or gentle fade */
+body.sf-portal > div:first-of-type {
+    background: linear-gradient(90deg, #07111f 0%, #10253f 50%, #07111f 100%) !important;
+    border-bottom: 1px solid rgba(197, 160, 89, 0.38) !important;
+    color: var(--sf-gold-200) !important;
+    font-family: 'Amiri', serif !important;
+    letter-spacing: 0.01em;
+}
+body.sf-portal > div:first-of-type .animate-marquee {
+    animation-duration: 38s !important;
+}
+
+/* Sticky Glass Header */
+body.sf-portal > header {
+    background: rgba(255, 253, 249, 0.90) !important;
+    backdrop-filter: blur(16px) saturate(130%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(130%) !important;
+    border-bottom: 1px solid var(--sf-border) !important;
+    box-shadow: var(--sf-shadow-sm) !important;
+}
+html.dark body.sf-portal > header {
+    background: rgba(11, 27, 48, 0.88) !important;
+    border-bottom-color: rgba(197, 160, 89, 0.22) !important;
+}
+
+body.sf-portal > header h1 {
+    color: var(--sf-navy-900) !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em;
+}
+html.dark body.sf-portal > header h1 {
+    color: var(--sf-gold-200) !important;
+}
+
+body.sf-portal > header #live-date,
+body.sf-portal > header #header-teacher-name {
+    color: var(--sf-gold-700) !important;
+}
+html.dark body.sf-portal > header #live-date,
+html.dark body.sf-portal > header #header-teacher-name {
+    color: var(--sf-gold-200) !important;
+    opacity: 0.9;
+}
+
+/* Logo Badge */
+body.sf-portal > header img[src*="logo"] {
+    border: 1.5px solid var(--sf-gold-500) !important;
+    background: var(--sf-ivory-0) !important;
+    padding: 3px;
+    border-radius: 0.95rem !important;
+    box-shadow: 0 4px 14px -4px rgba(11, 27, 48, 0.18) !important;
+}
+
+/* Header Controls */
+body.sf-portal > header select,
+body.sf-portal > header button[onclick*="toggleDarkMode"],
+body.sf-portal > header #bell-container > div:first-child,
+body.sf-portal > header button[onclick*="switchTab('dashboard')"] {
+    background-color: var(--sf-ivory-100) !important;
+    border: 1px solid var(--sf-border) !important;
+    color: var(--sf-ink-900) !important;
+    border-radius: 0.8rem !important;
+    box-shadow: none !important;
+}
+body.sf-portal > header select:hover,
+body.sf-portal > header button[onclick*="toggleDarkMode"]:hover,
+body.sf-portal > header #bell-container > div:first-child:hover {
+    border-color: var(--sf-gold-500) !important;
+    background-color: var(--sf-ivory-0) !important;
+}
+html.dark body.sf-portal > header select,
+html.dark body.sf-portal > header button[onclick*="toggleDarkMode"],
+html.dark body.sf-portal > header #bell-container > div:first-child,
+html.dark body.sf-portal > header button[onclick*="switchTab('dashboard')"] {
+    background-color: var(--sf-navy-800) !important;
+    border-color: var(--sf-border) !important;
+    color: var(--sf-ivory-50) !important;
+}
+html.dark body.sf-portal > header select:hover,
+html.dark body.sf-portal > header button[onclick*="toggleDarkMode"]:hover {
+    border-color: var(--sf-gold-500) !important;
+}
+
+/* Header clock pill */
+body.sf-portal > header .xl\:flex.bg-slate-900,
+body.sf-portal > header .lg\:flex.bg-gradient-to-r {
+    background: var(--sf-navy-900) !important;
+    border: 1px solid rgba(197, 160, 89, 0.36) !important;
+    color: var(--sf-ivory-50) !important;
+}
+html:not(.dark) body.sf-portal > header .lg\:flex.bg-gradient-to-r {
+    background: var(--sf-gold-100) !important;
+    border-color: rgba(197, 160, 89, 0.45) !important;
+    color: var(--sf-navy-900) !important;
+}
+
+/* Sidebar Shell */
+body.sf-portal aside,
+body.sf-portal #sidebar,
+body.sf-portal #mobile-drawer {
+    background: var(--sf-surface) !important;
+    border-color: var(--sf-border) !important;
+    box-shadow: var(--sf-shadow-sm) !important;
+}
+html.dark body.sf-portal aside,
+html.dark body.sf-portal #sidebar,
+html.dark body.sf-portal #mobile-drawer {
+    background: linear-gradient(180deg, #0b1b30 0%, #081526 100%) !important;
+    border-color: rgba(197, 160, 89, 0.16) !important;
+}
+
+/* Sidebar group headers */
+body.sf-portal .sg-head {
+    background: var(--sf-ivory-100) !important;
+    border: 1px solid var(--sf-border) !important;
+    border-radius: 0.85rem !important;
+    padding: 0.55rem 0.9rem !important;
+    transition: all 0.2s ease;
+}
+body.sf-portal .sg-head:hover {
+    border-color: var(--sf-gold-500) !important;
+    filter: none !important;
+}
+body.sf-portal .sg-head .sg-title {
+    color: var(--sf-gold-700) !important;
+    font-family: 'Readex Pro', 'Tajawal', sans-serif !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+}
+body.sf-portal .sg-head .sg-arrow {
+    color: var(--sf-gold-600) !important;
+}
+html.dark body.sf-portal .sg-head {
+    background: rgba(29, 58, 95, 0.45) !important;
+    border-color: rgba(197, 160, 89, 0.22) !important;
+}
+html.dark body.sf-portal .sg-head .sg-title,
+html.dark body.sf-portal .sg-head .sg-arrow {
+    color: var(--sf-gold-200) !important;
+}
+
+/* Sidebar navigation items */
+body.sf-portal aside nav button,
+body.sf-portal #sidebar button[id^="nav-"],
+body.sf-portal .nav-btn {
+    border-radius: 0.85rem !important;
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+    transition: all 0.18s ease !important;
+}
+body.sf-portal aside nav button:not(.theme-bg):not(.active-nav):hover,
+body.sf-portal #sidebar button[id^="nav-"]:not(.theme-bg):not(.active-nav):hover {
+    background-color: var(--sf-ivory-100) !important;
+    color: var(--sf-navy-900) !important;
+}
+html.dark body.sf-portal aside nav button:not(.theme-bg):not(.active-nav):hover,
+html.dark body.sf-portal #sidebar button[id^="nav-"]:not(.theme-bg):not(.active-nav):hover {
+    background-color: rgba(255, 255, 255, 0.06) !important;
+    color: var(--sf-gold-200) !important;
+}
+
+/* Active Nav Highlight — Navy + Gold Accent */
+body.sf-portal .theme-bg,
+body.sf-portal .active-nav,
+body.sf-portal button[id^="nav-"].bg-emerald-600,
+body.sf-portal button[id^="nav-"].bg-emerald-700,
+body.sf-portal button[id^="nav-"].bg-gradient-to-r {
+    background: linear-gradient(135deg, var(--sf-navy-800) 0%, var(--sf-navy-950) 100%) !important;
+    color: var(--sf-gold-200) !important;
+    border: 1px solid rgba(197, 160, 89, 0.45) !important;
+    box-shadow: 0 8px 20px -10px rgba(11, 27, 48, 0.45) !important;
+}
+html.dark body.sf-portal .theme-bg,
+html.dark body.sf-portal .active-nav {
+    background: linear-gradient(135deg, rgba(197, 160, 89, 0.22) 0%, rgba(197, 160, 89, 0.10) 100%) !important;
+    color: var(--sf-gold-200) !important;
+    border: 1px solid rgba(212, 175, 55, 0.5) !important;
+}
+
+/* Harmonize old emerald/teal surfaces in light mode */
+html:not(.dark) body.sf-portal .bg-white {
+    background-color: var(--sf-ivory-0) !important;
+}
+html:not(.dark) body.sf-portal .bg-slate-50,
+html:not(.dark) body.sf-portal .bg-slate-50\/70 {
+    background-color: var(--sf-ivory-50) !important;
+}
+html:not(.dark) body.sf-portal .border-slate-200,
+html:not(.dark) body.sf-portal .border-slate-200\/80,
+html:not(.dark) body.sf-portal .border-slate-100 {
+    border-color: var(--sf-ivory-200) !important;
+}
+
+/* Harmonize hero dark banners (emerald-950/teal-900/slate-950 -> Royal Navy) */
+body.sf-portal .from-emerald-950,
+body.sf-portal .via-emerald-950,
+body.sf-portal .from-emerald-900,
+body.sf-portal .from-teal-950,
+body.sf-portal .from-indigo-950 {
+    --tw-gradient-from: #0b1b30 var(--tw-gradient-from-position) !important;
+    --tw-gradient-via: #122844 var(--tw-gradient-via-position) !important;
+}
+body.sf-portal .to-emerald-950,
+body.sf-portal .to-teal-900,
+body.sf-portal .to-emerald-900 {
+    --tw-gradient-to: #0f2744 var(--tw-gradient-to-position) !important;
+}
+
+/* Primary Action Buttons (emerald -> Royal Navy with subtle gold border) */
+body.sf-portal .bg-emerald-600,
+body.sf-portal .bg-emerald-700,
+body.sf-portal .bg-teal-600,
+body.sf-portal .bg-teal-700 {
+    background-color: var(--sf-navy-800) !important;
+    color: var(--sf-ivory-0) !important;
+    border-color: rgba(197, 160, 89, 0.35) !important;
+}
+body.sf-portal .hover\:bg-emerald-700:hover,
+body.sf-portal .hover\:bg-emerald-800:hover,
+body.sf-portal .hover\:bg-teal-700:hover {
+    background-color: var(--sf-navy-900) !important;
+}
+html.dark body.sf-portal .bg-emerald-600,
+html.dark body.sf-portal .bg-emerald-700,
+html.dark body.sf-portal .bg-teal-600,
+html.dark body.sf-portal .bg-teal-700 {
+    background-color: var(--sf-gold-500) !important;
+    color: #0b1b30 !important;
+}
+html.dark body.sf-portal .hover\:bg-emerald-700:hover,
+html.dark body.sf-portal .hover\:bg-emerald-800:hover {
+    background-color: var(--sf-gold-400) !important;
+}
+
+/* Cards Soft Elevation */
+body.sf-portal main section > div.rounded-3xl,
+body.sf-portal main section > div.rounded-\[2rem\],
+body.sf-portal main section .rounded-3xl.border,
+body.sf-portal main section .rounded-2xl.border {
+    box-shadow: var(--sf-shadow-sm);
+}
+
+/* Dark mode clean surfaces & readable contrast (overrides old muddy greens) */
+html.dark body.sf-portal .bg-white,
+html.dark body.sf-portal .bg-white\/95,
+html.dark body.sf-portal .bg-white\/90,
+html.dark body.sf-portal .bg-white\/80,
+html.dark body.sf-portal .bg-white\/70 {
+    background-color: var(--sf-surface) !important;
+    color: var(--sf-text) !important;
+    border-color: var(--sf-border) !important;
+}
+html.dark body.sf-portal .bg-slate-50,
+html.dark body.sf-portal .bg-slate-50\/70,
+html.dark body.sf-portal .bg-slate-100,
+html.dark body.sf-portal .bg-gray-50,
+html.dark body.sf-portal .bg-gray-100 {
+    background-color: var(--sf-surface-2) !important;
+    color: var(--sf-text) !important;
+    border-color: var(--sf-border) !important;
+}
+html.dark body.sf-portal .bg-emerald-50,
+html.dark body.sf-portal .bg-teal-50,
+html.dark body.sf-portal .bg-amber-50,
+html.dark body.sf-portal .bg-indigo-50,
+html.dark body.sf-portal .bg-blue-50,
+html.dark body.sf-portal .bg-purple-50,
+html.dark body.sf-portal .bg-rose-50,
+html.dark body.sf-portal .bg-orange-50 {
+    background-color: rgba(29, 58, 95, 0.35) !important;
+    border-color: var(--sf-border) !important;
+}
+html.dark body.sf-portal .text-slate-900,
+html.dark body.sf-portal .text-slate-800,
+html.dark body.sf-portal .text-gray-900,
+html.dark body.sf-portal .text-gray-800,
+html.dark body.sf-portal .text-emerald-950,
+html.dark body.sf-portal .text-emerald-900 {
+    color: var(--sf-text) !important;
+}
+html.dark body.sf-portal .text-slate-700,
+html.dark body.sf-portal .text-slate-600,
+html.dark body.sf-portal .text-slate-500 {
+    color: var(--sf-text-muted) !important;
+}
+html.dark body.sf-portal .text-emerald-700,
+html.dark body.sf-portal .text-emerald-800,
+html.dark body.sf-portal .text-teal-700,
+html.dark body.sf-portal .text-teal-800 {
+    color: var(--sf-gold-200) !important;
+}
+html.dark body.sf-portal .border-slate-200,
+html.dark body.sf-portal .border-slate-100,
+html.dark body.sf-portal .border-slate-300,
+html.dark body.sf-portal .border-emerald-100,
+html.dark body.sf-portal .border-emerald-200,
+html.dark body.sf-portal .border-amber-200 {
+    border-color: var(--sf-border) !important;
+}
+
+/* Fix hardcoded dark teacher notes inputs: light-mode friendly & crisp in dark mode */
+html:not(.dark) body.sf-portal :is(
+    #arabic-notes, #placement-notes, #sanad-rep-notes, #cert-message-input,
+    #reward-note, #support-msg, #notif-center-body, #course-desc-input,
+    #exam-final-notes, #quran-final-notes, #hadith-modal-ar, #hadith-modal-en,
+    #quick-zoom-link-input
+) {
+    background-color: var(--sf-ivory-0) !important;
+    color: var(--sf-ink-900) !important;
+    border: 1.5px solid var(--sf-ivory-300) !important;
+    caret-color: var(--sf-gold-600) !important;
+}
+html:not(.dark) body.sf-portal :is(
+    #arabic-notes, #placement-notes, #sanad-rep-notes, #cert-message-input,
+    #reward-note, #support-msg, #notif-center-body, #course-desc-input,
+    #exam-final-notes, #quran-final-notes, #hadith-modal-ar, #hadith-modal-en,
+    #quick-zoom-link-input
+)::placeholder {
+    color: var(--sf-ink-400) !important;
+    opacity: 1 !important;
+}
+html.dark body.sf-portal :is(
+    #arabic-notes, #placement-notes, #sanad-rep-notes, #cert-message-input,
+    #reward-note, #support-msg, #notif-center-body, #course-desc-input,
+    #exam-final-notes, #quran-final-notes, #hadith-modal-ar, #hadith-modal-en,
+    #quick-zoom-link-input
+) {
+    background-color: #091627 !important;
+    color: #f3efe6 !important;
+    border: 1.5px solid #264163 !important;
+    caret-color: #d4af37 !important;
+}
+html.dark body.sf-portal :is(
+    #arabic-notes, #placement-notes, #sanad-rep-notes, #cert-message-input,
+    #reward-note, #support-msg, #notif-center-body, #course-desc-input,
+    #exam-final-notes, #quran-final-notes, #hadith-modal-ar, #hadith-modal-en,
+    #quick-zoom-link-input
+)::placeholder {
+    color: #7c91ab !important;
+    opacity: 1 !important;
+}
+body.sf-portal :is(
+    #arabic-notes, #placement-notes, #sanad-rep-notes, #cert-message-input,
+    #reward-note, #support-msg, #notif-center-body, #course-desc-input,
+    #exam-final-notes, #quran-final-notes, #hadith-modal-ar, #hadith-modal-en,
+    #quick-zoom-link-input
+):focus {
+    border-color: var(--sf-gold-500) !important;
+    box-shadow: var(--sf-ring) !important;
+    outline: none !important;
+}
+
+/* Teacher & Student forms general polish */
+body.sf-portal input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+body.sf-portal select,
+body.sf-portal textarea {
+    border-radius: 0.78rem;
+}
+body.sf-portal input:focus,
+body.sf-portal select:focus,
+body.sf-portal textarea:focus {
+    border-color: var(--sf-gold-500) !important;
+    box-shadow: var(--sf-ring);
+}
+html.dark body.sf-portal input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+html.dark body.sf-portal select,
+html.dark body.sf-portal textarea {
+    background-color: #091627;
+    color: #f3efe6;
+    border-color: #243e5f;
+}
+
+/* Logout Button refined */
+body.sf-portal #btn-logout {
+    background: linear-gradient(135deg, #9f1f36 0%, #7d172a 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 0.85rem !important;
+    box-shadow: 0 6px 16px -8px rgba(159, 31, 54, 0.55) !important;
+}
+body.sf-portal #btn-logout:hover {
+    background: linear-gradient(135deg, #b4233c 0%, #921b31 100%) !important;
+}
+
+/* Parent Lock button refined */
+body.sf-portal #btn-parent-lock {
+    background: var(--sf-navy-900) !important;
+    border: 1px solid rgba(197, 160, 89, 0.45) !important;
+    color: var(--sf-gold-200) !important;
+    border-radius: 0.85rem !important;
+}
+
+/* Mobile polish */
+@media (max-width: 768px) {
+    body.sf-portal > header {
+        padding-inline: 0.85rem !important;
+        padding-block: 0.65rem !important;
+    }
+    body.sf-portal > header h1 {
+        font-size: 0.92rem !important;
+    }
+}
+
+/* ==========================================================================
+   index.html — Royal Login Sanctuary Refinements
+   Declutters spinning/flashing noise, elevates typography, ivory/navy harmony
+   ========================================================================== */
+body.sf-login .stars-layer,
+body.sf-login .mandala-spin {
+    animation: none !important;
+    opacity: 0.06 !important;
+}
+
+body.sf-login #royal-ticker {
+    background: #07111f !important;
+    border-color: rgba(197, 160, 89, 0.30) !important;
+}
+
+body.sf-login .emerald-sanctuary-wing {
+    background:
+        radial-gradient(600px 420px at 85% 0%, rgba(197, 160, 89, 0.16), transparent 62%),
+        linear-gradient(160deg, #0b1b30 0%, #10253f 55%, #081526 100%) !important;
+}
+
+html:not(.dark) body.sf-login {
+    background:
+        radial-gradient(1100px 680px at 88% -8%, rgba(197, 160, 89, 0.16), transparent 60%),
+        radial-gradient(900px 620px at -6% 110%, rgba(18, 40, 68, 0.09), transparent 58%),
+        linear-gradient(180deg, #fcfaf5 0%, #f5efe2 100%) !important;
+    color: var(--sf-ink-900) !important;
+}
+
+html:not(.dark) body.sf-login .imperial-portal-frame {
+    background: #fffdf9 !important;
+    border: 1.5px solid rgba(197, 160, 89, 0.50) !important;
+    box-shadow: 0 32px 72px -28px rgba(11, 27, 48, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.85) inset !important;
+}
+
+html.dark body.sf-login {
+    background:
+        radial-gradient(1000px 620px at 86% -8%, rgba(29, 58, 95, 0.50), transparent 60%),
+        radial-gradient(820px 540px at -6% 110%, rgba(197, 160, 89, 0.11), transparent 56%),
+        linear-gradient(180deg, #060f1c 0%, #09182b 100%) !important;
+    color: #f3efe6 !important;
+}
+
+html.dark body.sf-login .imperial-portal-frame {
+    background: #0d1d33 !important;
+    border: 1.5px solid rgba(212, 175, 55, 0.42) !important;
+    box-shadow: 0 36px 80px -24px rgba(0, 0, 0, 0.68) !important;
+}
+
+/* Remove harsh neon yellow #FFD76A input text in dark mode */
+html.dark body.sf-login .input-manuscript {
+    background: #081526 !important;
+    border: 1.5px solid rgba(197, 160, 89, 0.34) !important;
+    color: #f3efe6 !important;
+    caret-color: #d4af37 !important;
+    box-shadow: none !important;
+}
+html.dark body.sf-login .input-manuscript::placeholder {
+    color: rgba(158, 176, 198, 0.65) !important;
+}
+html.dark body.sf-login .input-manuscript:focus {
+    background: #0b1b30 !important;
+    border-color: #d4af37 !important;
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22) !important;
+}
+html.dark body.sf-login .input-manuscript:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 60px #081526 inset !important;
+    -webkit-text-fill-color: #f3efe6 !important;
+    caret-color: #d4af37 !important;
+}
+
+html:not(.dark) body.sf-login .input-manuscript {
+    background: #ffffff !important;
+    border: 1.5px solid #dfd3bc !important;
+    color: #0f2136 !important;
+    caret-color: #9f7c2c !important;
+    box-shadow: inset 0 1px 2px rgba(11, 27, 48, 0.04) !important;
+}
+html:not(.dark) body.sf-login .input-manuscript:focus {
+    border-color: #c5a059 !important;
+    box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.22) !important;
+}
+
+/* Primary login button */
+body.sf-login .btn-imperial-emerald {
+    background: linear-gradient(135deg, #16365b 0%, #0b1b30 100%) !important;
+    border: 1px solid #c5a059 !important;
+    color: #f6e7bc !important;
+    box-shadow: 0 12px 26px -12px rgba(11, 27, 48, 0.55) !important;
+    transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease !important;
+}
+body.sf-login .btn-imperial-emerald:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 16px 32px -12px rgba(11, 27, 48, 0.65) !important;
+}
+html.dark body.sf-login .btn-imperial-emerald {
+    background: linear-gradient(135deg, #d4af37 0%, #b58d2d 100%) !important;
+    border-color: #ebd8a7 !important;
+    color: #0b1b30 !important;
+}
+
+/* Crisp role tabs */
+html:not(.dark) body.sf-login .role-tabs-wrap {
+    background: #f3ede0 !important;
+    border: 1px solid #e2d5bc !important;
+}
+html.dark body.sf-login .role-tabs-wrap {
+    background: #081526 !important;
+    border: 1px solid #1e3554 !important;
+}
+body.sf-login .role-tab-active {
+    background: linear-gradient(135deg, #16365b 0%, #0b1b30 100%) !important;
+    color: #f6e7bc !important;
+    border: 1px solid rgba(197, 160, 89, 0.55) !important;
+}
+html.dark body.sf-login .role-tab-active {
+    background: rgba(197, 160, 89, 0.18) !important;
+    color: #ebd8a7 !important;
+    border: 1px solid rgba(212, 175, 55, 0.55) !important;
+}
+
+/* Refined 2FA Overlay */
+#sf-2fa-overlay .sf-2fa-card {
+    background: linear-gradient(165deg, #0b1b30, #122844) !important;
+    border: 1px solid rgba(197, 160, 89, 0.55) !important;
+    box-shadow: 0 32px 72px -18px rgba(0, 0, 0, 0.72) !important;
+}
+#sf-2fa-code {
+    color: #f6e7bc !important;
+    border-color: rgba(197, 160, 89, 0.55) !important;
+}
+#sf-2fa-verify, #sf-2fa-retry {
+    background: linear-gradient(135deg, #d4af37, #b58d2d) !important;
+    color: #0b1b30 !important;
+    border: 1px solid #ebd8a7 !important;
+}
+
+/* Calm floating logo */
+body.sf-login .animate-float-royal {
+    animation-duration: 7s !important;
+}
+
+/* Disable tilted parallax noise on login card */
+body.sf-login .imperial-portal-frame {
+    transform: none !important;
+}
+
+/* Smooth print styles */
+@media print {
+    body.sf-portal > div:first-of-type,
+    body.sf-portal > header,
+    body.sf-portal aside,
+    body.sf-portal #sidebar {
+        display: none !important;
+    }
+    body.sf-portal {
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
+}
+
+/* ==========================================================================
+   Polish Pass — Unify Hero Banners, Zoom Bar, Dark-Mode Chips & Mobile Label
+   Overrides legacy #safwat-oasis-css emerald gradients with Royal Navy + Gold
+   ========================================================================== */
+
+/* 1) Hero Dashboard Banner (student.html & teacher.html) -> True Royal Navy */
+body.sf-portal .sf-hero-card,
+body.sf-portal #sec-dashboard > div[class*="from-[#041d15]"],
+body.sf-portal #sec-dashboard > div:first-child:not(#weekly-report-root) {
+    background:
+        radial-gradient(580px 280px at 14% 0%, rgba(197, 160, 89, 0.16), transparent 65%),
+        radial-gradient(520px 260px at 88% 100%, rgba(42, 79, 124, 0.28), transparent 65%),
+        linear-gradient(135deg, #06101e 0%, #0d213a 52%, #091729 100%) !important;
+    border: 1px solid rgba(197, 160, 89, 0.38) !important;
+    box-shadow: 0 24px 52px -22px rgba(7, 17, 31, 0.62), inset 0 0 0 1px rgba(235, 216, 167, 0.11) !important;
+}
+/* Suppress any lingering emerald blur orbs / dot grids / green accent text inside hero banners */
+body.sf-portal .sf-hero-card .sf-hero-orb-1,
+body.sf-portal .sf-hero-card .bg-emerald-500\/15 {
+    background-color: rgba(197, 160, 89, 0.10) !important;
+}
+body.sf-portal .sf-hero-card .sf-hero-orb-2,
+body.sf-portal .sf-hero-card .bg-amber-500\/15 {
+    background-color: rgba(212, 175, 55, 0.11) !important;
+}
+body.sf-portal .sf-hero-card .sf-hero-dots {
+    background-image: radial-gradient(rgba(212, 175, 55, 0.42) 1px, transparent 1px) !important;
+    background-size: 22px 22px !important;
+    opacity: 0.10 !important;
+}
+body.sf-portal .sf-hero-card #student-course,
+body.sf-portal .sf-hero-card #txt-centered-teacher-name + p {
+    color: #ebd8a7 !important;
+}
+body.sf-portal .sf-hero-card .bg-slate-950\/65 {
+    background-color: rgba(6, 16, 30, 0.72) !important;
+    border-color: rgba(197, 160, 89, 0.24) !important;
+}
+body.sf-portal .sf-hero-card .from-amber-400.via-emerald-400 {
+    background-image: linear-gradient(135deg, #d4af37 0%, #c5a059 55%, #2a4f7c 100%) !important;
+}
+/* Unified Royal Navy & Gold CTA inside student hero card (Zoom button) */
+body.sf-portal .sf-hero-card button[onclick*="joinZoom"],
+body.sf-portal .sf-hero-card a[id*="zoom"],
+body.sf-portal .sf-hero-card button[id*="zoom"] {
+    background: linear-gradient(135deg, #d4af37 0%, #b58d2d 100%) !important;
+    color: #07111f !important;
+    border: 1px solid #f0dfa8 !important;
+}
+/* High-contrast Royal Navy teacher sidebar footer card */
+body.sf-portal .sf-sidebar-footer-card {
+    background: linear-gradient(145deg, #0b1b30 0%, #142c4c 100%) !important;
+    border: 1px solid rgba(212, 175, 55, 0.45) !important;
+    box-shadow: 0 12px 26px -14px rgba(7, 17, 31, 0.55) !important;
+}
+body.sf-portal .sf-sidebar-footer-card p:first-child {
+    color: #f3dc98 !important;
+}
+body.sf-portal .sf-sidebar-footer-card p:last-child {
+    color: #e6ecf4 !important;
+    opacity: 0.96 !important;
+}
+/* Also harmonize teacher countdown/schedule dark cards away from dark-teal */
+body.sf-portal #sec-dashboard .from-emerald-950,
+body.sf-portal #sec-dashboard .via-emerald-950,
+body.sf-portal #sec-dashboard .bg-slate-900 {
+    border-color: rgba(197, 160, 89, 0.24) !important;
+}
+body.sf-portal #sec-dashboard [class*="bg-[#041d15]"],
+body.sf-portal #sec-dashboard [class*="from-[#041d15]"] {
+    background-image: linear-gradient(135deg, #06101e 0%, #0d213a 58%, #091729 100%) !important;
+    background-color: #0b1b30 !important;
+}
+body.sf-portal .sf-hero-card #txt-centered-teacher-name {
+    background-image: linear-gradient(90deg, #fffdf9 0%, #f6eed8 55%, #d4af37 100%) !important;
+}
+
+/* 2) Teacher Zoom Bar & dark inline cards -> Solid Royal Navy (fix white gradient leak) */
+body.sf-portal #sec-dashboard .bg-gradient-to-r.from-slate-900,
+body.sf-portal main .bg-gradient-to-r.from-slate-900,
+body.sf-portal main .bg-gradient-to-l.from-emerald-950,
+body.sf-portal main .bg-gradient-to-br.from-emerald-950,
+body.sf-portal main .bg-gradient-to-r.from-emerald-950 {
+    background-image: linear-gradient(135deg, #0b1b30 0%, #122844 58%, #091729 100%) !important;
+    background-color: #0b1b30 !important;
+    border-color: rgba(197, 160, 89, 0.34) !important;
+}
+body.sf-portal #sec-dashboard button[onclick*="updateTeacherZoomLinkFromPortal"] {
+    background: linear-gradient(135deg, #d4af37 0%, #b58d2d 100%) !important;
+    color: #0b1b30 !important;
+    border: 1px solid #ebd8a7 !important;
+}
+body.sf-portal #sec-dashboard button[onclick*="updateTeacherZoomLinkFromPortal"]:hover {
+    filter: brightness(1.07);
+}
+
+/* Teacher dashboard inner dark panels (countdown & live schedule) -> Navy slate */
+body.sf-portal #sec-dashboard .bg-emerald-950,
+body.sf-portal #sec-dashboard .bg-emerald-900\/80,
+body.sf-portal #sec-dashboard .bg-emerald-900\/60,
+body.sf-portal #sec-dashboard [class*="bg-emerald-950"] {
+    background-color: rgba(11, 27, 48, 0.90) !important;
+    border-color: rgba(197, 160, 89, 0.25) !important;
+}
+
+/* Teacher & Student bottom hero inner card borders harmonized */
+body.sf-portal #sec-dashboard > div:first-child .border-emerald-500\/30,
+body.sf-portal #sec-dashboard > div:first-child .border-teal-500\/30,
+body.sf-portal #sec-dashboard > div:first-child .border-emerald-400\/30 {
+    border-color: rgba(197, 160, 89, 0.28) !important;
+}
+
+/* 3) Teacher & Student sidebar tinted buttons + header badge in Dark Mode */
+html.dark body.sf-portal #nav-competition,
+html.dark body.sf-portal #nav-live,
+html.dark body.sf-portal #main-sidebar [class*="bg-amber-50"],
+html.dark body.sf-portal #main-sidebar [class*="bg-rose-50"],
+html.dark body.sf-portal #main-sidebar [class*="bg-emerald-50"],
+html.dark body.sf-portal #main-sidebar [class*="bg-purple-50"],
+html.dark body.sf-portal #main-sidebar [class*="bg-blue-50"],
+html.dark body.sf-portal #main-sidebar [class*="bg-teal-50"],
+html.dark body.sf-portal #main-sidebar [class*="bg-indigo-50"],
+html.dark body.sf-portal #main-sidebar [class*="from-amber-50"],
+html.dark body.sf-portal #main-sidebar [class*="from-emerald-50"] {
+    background-image: none !important;
+    background-color: rgba(29, 58, 95, 0.36) !important;
+    border-color: rgba(197, 160, 89, 0.26) !important;
+    color: #f3efe6 !important;
+}
+html.dark body.sf-portal #nav-competition {
+    background-color: rgba(197, 160, 89, 0.14) !important;
+    border-color: rgba(212, 175, 55, 0.44) !important;
+    color: #ebd8a7 !important;
+}
+html.dark body.sf-portal #nav-live {
+    background-color: rgba(180, 35, 60, 0.18) !important;
+    border-color: rgba(244, 63, 94, 0.38) !important;
+    color: #fecdd3 !important;
+}
+html.dark body.sf-portal #main-sidebar [class*="bg-amber-50"]:hover,
+html.dark body.sf-portal #main-sidebar [class*="bg-emerald-50"]:hover,
+html.dark body.sf-portal #main-sidebar [class*="bg-purple-50"]:hover {
+    background-color: rgba(197, 160, 89, 0.16) !important;
+    border-color: rgba(212, 175, 55, 0.45) !important;
+}
+
+/* Stat icon squares (#f6efe1) & pastel header pills in Dark Mode */
+html.dark body.sf-portal .bg-\[\#f6efe1\],
+html.dark body.sf-portal [class*="bg-\[\#f6efe1\]"] {
+    background-color: rgba(197, 160, 89, 0.14) !important;
+    border-color: rgba(212, 175, 55, 0.32) !important;
+    color: #ebd8a7 !important;
+}
+html.dark body.sf-portal .bg-amber-50\/80,
+html.dark body.sf-portal .bg-amber-100\/70,
+html.dark body.sf-portal [class*="bg-amber-50/"],
+html.dark body.sf-portal [class*="bg-emerald-50/"],
+html.dark body.sf-portal [class*="bg-blue-50/"],
+html.dark body.sf-portal [class*="bg-purple-50/"],
+html.dark body.sf-portal [class*="bg-rose-50/"],
+html.dark body.sf-portal [class*="bg-indigo-50/"] {
+    background-color: rgba(29, 58, 95, 0.40) !important;
+    border-color: rgba(197, 160, 89, 0.24) !important;
+}
+
+/* Ensure muted light-mode border harmony on teacher stat cards */
+html:not(.dark) body.sf-portal #sec-dashboard .border-emerald-200,
+html:not(.dark) body.sf-portal #sec-dashboard .border-amber-100 {
+    border-color: var(--sf-ivory-200) !important;
+}
+
+/* Ensure readable dark text on light-mode sidebar #nav-competition */
+html:not(.dark) body.sf-portal #nav-competition {
+    background: linear-gradient(135deg, #fbf4e2 0%, #f4e6c1 100%) !important;
+    border-color: rgba(197, 160, 89, 0.55) !important;
+    color: #6b4f14 !important;
+}
+
+/* 4) Fix student.html & teacher.html avatar box inside dark hero banner */
+body.sf-portal #sec-dashboard > div:first-child img[src*="logo"] {
+    border: 2px solid rgba(212, 175, 55, 0.65) !important;
+    background: #fffdf9 !important;
+}
+
+/* 5) Fix light-mode contrast for mobile "SAFWAT AL-HUFFAZ" label on index.html */
+html:not(.dark) body.sf-login .lg\:hidden span.text-\[\#F3E5AB\],
+html:not(.dark) body.sf-login .md\:hidden span.text-\[\#F3E5AB\],
+html:not(.dark) body.sf-login > main span[class*="tracking-[0.22em]"],
+html:not(.dark) body.sf-login span[class*="tracking-[0.22em]"] {
+    color: #7a5e1e !important;
+}
+/* Keep pale gold inside the dark navy desktop wing */
+body.sf-login .emerald-sanctuary-wing span[class*="tracking-"] {
+    color: #f3e5ab !important;
+}
+/* Ensure #theme-toggle / dark-mode button icon contrast in light mode */
+html:not(.dark) body.sf-login #dark-mode-toggle,
+html:not(.dark) body.sf-portal #dark-mode-toggle {
+    color: #0b1b30 !important;
+    border-color: #dfd3bc !important;
+    background-color: #fffdf9 !important;
+}
+
+/* Keep top Qur'anic bar readable on narrow viewports with subtle gold divider */
+body.sf-portal > div:first-of-type {
+    border-bottom: 1px solid rgba(197, 160, 89, 0.34) !important;
+}
+
+/* Also ensure secondary student.html gradient dark header panels use Royal Navy */
+body.sf-portal main section .bg-gradient-to-r.from-slate-900.via-indigo-950 {
+    background-image: linear-gradient(135deg, #0b1b30 0%, #122844 58%, #091729 100%) !important;
+    border-color: rgba(197, 160, 89, 0.34) !important;
+}
+
+/* Crisp light-mode text-teal-700/emerald-700 mapped subtly to Royal Navy */
+html:not(.dark) body.sf-portal #sec-dashboard .text-teal-700 {
+    color: #16365b !important;
+}

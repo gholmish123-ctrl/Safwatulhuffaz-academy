@@ -4,6 +4,11 @@
     <link rel="icon" type="image/png" sizes="64x64" href="logo-icon-64.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0B1B30">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; worker-src 'self'; manifest-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://cdn.islamic.network https://everyayah.com https://cdn.pixabay.com https://cnfykoxjwxujrsxvjdud.supabase.co; connect-src 'self' https://cnfykoxjwxujrsxvjdud.supabase.co wss://cnfykoxjwxujrsxvjdud.supabase.co https://api.aladhan.com https://api.alquran.cloud https://api.quran.com https://quran-json.risanb.com https://raw.githubusercontent.com https://cdn.jsdelivr.net https://ipapi.co https://ipwho.is https://api.db-ip.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://docs.google.com https://forms.google.com; form-action 'self' https://cnfykoxjwxujrsxvjdud.supabase.co;">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" sizes="180x180" href="logo-touch-180.png">
     <title id="page-title">بوابة الأكاديمية | أكاديمية صفوة الحفاظ</title>
     
     <!-- [Safwat Perf4] Tailwind v4 مبنية مسبقاً: نفس الـ CSS بدون مترجم داخل المتصفح -->
@@ -15,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://cnfykoxjwxujrsxvjdud.supabase.co" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Amiri+Quran&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Aref+Ruqaa:wght@400;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Amiri+Quran&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
     
     <style>
 :root {
@@ -133,8 +138,8 @@
         .input-manuscript {
             background: linear-gradient(165deg, rgba(23, 40, 78, 0.95) 0%, rgba(8, 16, 34, 0.95) 100%);
             border-color: rgba(232, 184, 75, 0.55);
-            color: #FFD76A;
-            caret-color: #FFD76A;
+            color: #F3E5AB;
+            caret-color: #F3E5AB;
             box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(243, 229, 171, 0.08);
         }
         .input-manuscript::placeholder { color: rgba(243, 229, 171, 0.38); }
@@ -142,20 +147,20 @@
             .input-manuscript {
             background: linear-gradient(165deg, rgba(23, 40, 78, 0.95) 0%, rgba(8, 16, 34, 0.95) 100%);
             border-color: rgba(232, 184, 75, 0.55);
-            color: #FFD76A;
-            caret-color: #FFD76A;
+            color: #F3E5AB;
+            caret-color: #F3E5AB;
             box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(243, 229, 171, 0.08);
         }
         }
         .input-manuscript:focus {
             background: linear-gradient(165deg, rgba(30, 50, 95, 0.97) 0%, rgba(10, 20, 42, 0.97) 100%);
-            border-color: #FFD76A;
+            border-color: #F3E5AB;
             box-shadow: 0 0 0 4px rgba(255, 215, 106, 0.18), 0 0 20px rgba(212, 175, 55, 0.16);
         }
         .input-manuscript:-webkit-autofill {
             -webkit-box-shadow: 0 0 0 60px #101F3D inset;
-            -webkit-text-fill-color: #FFD76A;
-            caret-color: #FFD76A;
+            -webkit-text-fill-color: #F3E5AB;
+            caret-color: #F3E5AB;
         }
 
         button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
@@ -202,20 +207,20 @@
         html.dark .input-manuscript {
             background: linear-gradient(165deg, rgba(23, 40, 78, 0.95) 0%, rgba(8, 16, 34, 0.95) 100%) !important;
             border-color: rgba(232, 184, 75, 0.55) !important;
-            color: #FFD76A !important;
-            caret-color: #FFD76A !important;
+            color: #F3E5AB !important;
+            caret-color: #F3E5AB !important;
             box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(243, 229, 171, 0.08) !important;
         }
         html.dark .input-manuscript::placeholder { color: rgba(243, 229, 171, 0.38); }
         html.dark .input-manuscript:focus {
             background: linear-gradient(165deg, rgba(30, 50, 95, 0.97) 0%, rgba(10, 20, 42, 0.97) 100%) !important;
-            border-color: #FFD76A !important;
+            border-color: #F3E5AB !important;
             box-shadow: 0 0 0 4px rgba(255, 215, 106, 0.18), 0 0 20px rgba(212, 175, 55, 0.16) !important;
         }
         html.dark .input-manuscript:-webkit-autofill {
             -webkit-box-shadow: 0 0 0 60px #101F3D inset;
-            -webkit-text-fill-color: #FFD76A;
-            caret-color: #FFD76A;
+            -webkit-text-fill-color: #F3E5AB;
+            caret-color: #F3E5AB;
         }
         html.dark .text-DynamicTitle { color: #FAF8F3 !important; }
         html.dark .text-DynamicSub { color: #CBD5E1 !important; }
@@ -401,7 +406,7 @@
     </style>
     <link rel="stylesheet" href="tw-index.css">
 </head>
-<body class="min-h-screen flex flex-col justify-between relative selection:bg-[#D4AF37] selection:text-[#0A1424]">
+<body class="min-h-screen flex flex-col justify-between relative selection:bg-[#D4AF37] selection:text-[#0A1424] sf-login">
 
     <!-- خلفية النقش الهندسي الإسلامي -->
     <div class="fixed inset-0 islamic-arabesque-bg pointer-events-none z-0" aria-hidden="true"></div>
@@ -506,7 +511,7 @@
                             <div class="absolute inset-0 andalusi-arch border-2 border-dashed border-[#F3E5AB]/70"></div>
                             <div class="absolute -inset-1.5 andalusi-arch border border-[#D4AF37]/30"></div>
                             <div class="w-22 h-24 andalusi-arch bg-[#FAF8F3] p-2 shadow-2xl border-2 border-[#D4AF37] flex items-center justify-center overflow-hidden animate-float-royal">
-                                <img src="logo.png" alt="شعار أكاديمية صفوة الحفاظ" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=SA&background=04241A&color=F3E5AB'">
+                                <img src="logo.png" alt="شعار أكاديمية صفوة الحفاظ" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='logo-icon-64.png'">
                             </div>
                         </div>
 
@@ -519,17 +524,17 @@
                         <!-- عداد الأكاديمية الحي — عدّل الأرقام الحقيقية من data-target هنا -->
                         <div id="royal-stats" class="flex items-center justify-center gap-5 mt-4" dir="rtl">
                             <div class="text-center">
-                                <div class="stat-num text-xl font-black text-[#FFD76A] font-mono" data-target="1250">0</div>
+                                <div class="stat-num text-xl font-black text-[#F3E5AB] font-mono" data-target="1250">0</div>
                                 <div id="stat-lbl-students" class="text-[9px] text-[#C4D8EE]/80 font-bold mt-0.5">طالب وطالبة</div>
                             </div>
                             <span class="w-px h-7 bg-[#D4AF37]/35" aria-hidden="true"></span>
                             <div class="text-center">
-                                <div class="stat-num text-xl font-black text-[#FFD76A] font-mono" data-target="86">0</div>
+                                <div class="stat-num text-xl font-black text-[#F3E5AB] font-mono" data-target="86">0</div>
                                 <div id="stat-lbl-circles" class="text-[9px] text-[#C4D8EE]/80 font-bold mt-0.5">حلقة قرآنية</div>
                             </div>
                             <span class="w-px h-7 bg-[#D4AF37]/35" aria-hidden="true"></span>
                             <div class="text-center">
-                                <div class="stat-num text-xl font-black text-[#FFD76A] font-mono" data-target="342">0</div>
+                                <div class="stat-num text-xl font-black text-[#F3E5AB] font-mono" data-target="342">0</div>
                                 <div id="stat-lbl-ijazat" class="text-[9px] text-[#C4D8EE]/80 font-bold mt-0.5">إجازة بالسند</div>
                             </div>
                         </div>
@@ -611,7 +616,7 @@
                 <!-- رأس مدمج للموبايل فقط -->
                 <div class="lg:hidden flex items-center justify-center gap-3 pb-4 mb-4 border-b border-[#D4AF37]/30">
                     <div class="w-12 h-13 andalusi-arch bg-[#FAF8F3] p-1 shadow-md border-2 border-[#D4AF37] flex items-center justify-center overflow-hidden shrink-0">
-                        <img src="logo.png" alt="شعار أكاديمية صفوة الحفاظ" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=SA&background=04241A&color=F3E5AB'">
+                        <img src="logo.png" alt="شعار أكاديمية صفوة الحفاظ" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='logo-icon-64.png'">
                     </div>
                     <div class="text-start">
                         <span class="text-[9px] text-[#F3E5AB] dark:text-[#F3E5AB] font-mono font-black tracking-[0.22em] uppercase block">SAFWAT AL-HUFFAZ</span>
@@ -678,7 +683,7 @@
                                 <label id="lbl-email" for="email" class="block text-[#F3E5AB] text-DynamicTitle form-label-royal text-xs font-black mb-1.5">البريد الإلكتروني</label>
                                 <div class="relative">
                                     <span class="absolute inset-y-0 start-0 flex items-center ps-3.5 text-[#D4AF37] pointer-events-none" aria-hidden="true">✉️</span>
-                                    <input type="email" id="email" required autofocus autocomplete="email" placeholder="student@safwat.academy" class="input-manuscript w-full min-h-[48px] ps-10 pe-4 py-3 rounded-2xl font-bold text-[#FFD76A] focus:outline-none text-start">
+                                    <input type="email" id="email" required autofocus autocomplete="email" placeholder="student@safwat.academy" class="input-manuscript w-full min-h-[48px] ps-10 pe-4 py-3 rounded-2xl font-bold text-[#F3E5AB] focus:outline-none text-start">
                                 </div>
                             </div>
 
@@ -689,7 +694,7 @@
                                 </div>
                                 <div class="relative">
                                     <span class="absolute inset-y-0 start-0 flex items-center ps-3.5 text-[#D4AF37] pointer-events-none" aria-hidden="true">🔒</span>
-                                    <input type="password" id="password" required autocomplete="current-password" placeholder="••••••••" class="input-manuscript w-full min-h-[48px] ps-10 pe-12 py-3 rounded-2xl font-bold text-[#FFD76A] focus:outline-none text-start">
+                                    <input type="password" id="password" required autocomplete="current-password" placeholder="••••••••" class="input-manuscript w-full min-h-[48px] ps-10 pe-12 py-3 rounded-2xl font-bold text-[#F3E5AB] focus:outline-none text-start">
                                     <button type="button" id="toggle-password" aria-pressed="false" aria-label="إظهار أو إخفاء كلمة المرور" class="absolute inset-y-0 end-0 flex items-center pe-3.5 text-[#C4D8EE]/70 hover:text-[#F3E5AB] dark:hover:text-[#F3E5AB] focus:outline-none cursor-pointer min-w-[44px] justify-center">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                                     </button>
@@ -767,9 +772,9 @@
                         <!-- الخطوة 3: كلمة السر الجديدة -->
                         <form id="forgot-step3-form" class="hidden space-y-4">
                             <div>
-                                <label id="lbl-new-password" for="new-password" class="block text-[#F3E5AB] text-DynamicTitle text-xs font-black mb-1.5">كلمة المرور الجديدة (6 أحرف على الأقل)</label>
+                                <label id="lbl-new-password" for="new-password" class="block text-[#F3E5AB] text-DynamicTitle text-xs font-black mb-1.5">كلمة المرور الجديدة (8 أحرف على الأقل)</label>
                                 <div class="relative">
-                                    <input type="password" id="new-password" required minlength="6" autocomplete="new-password" oninput="evaluatePasswordStrength(this.value)" placeholder="••••••••" class="input-manuscript w-full min-h-[48px] px-4 py-3 pe-12 rounded-2xl focus:outline-none text-start font-bold">
+                                    <input type="password" id="new-password" required minlength="8" autocomplete="new-password" oninput="evaluatePasswordStrength(this.value)" placeholder="••••••••" class="input-manuscript w-full min-h-[48px] px-4 py-3 pe-12 rounded-2xl focus:outline-none text-start font-bold">
                                     <button type="button" id="toggle-new-password" aria-pressed="false" aria-label="إظهار أو إخفاء كلمة المرور الجديدة" class="absolute inset-y-0 end-0 flex items-center pe-3.5 text-[#C4D8EE]/70 hover:text-[#F3E5AB] focus:outline-none cursor-pointer min-w-[44px] justify-center">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                                     </button>
@@ -863,7 +868,7 @@
                 sendCode: "إرسال كود التحقق",
                 codeInputLabel: "كود التحقق المرسل لبريدك (6 أرقام)",
                 confirmCode: "تأكيد الكود",
-                newPasswordLabel: "كلمة المرور الجديدة (6 أحرف على الأقل)",
+                newPasswordLabel: "كلمة المرور الجديدة (8 أحرف على الأقل)",
                 savePassword: "حفظ كلمة المرور الجديدة",
                 backToLogin: "← العودة لتسجيل الدخول",
                 needHelp: "هل تواجه مشكلة في الدخول؟",
@@ -879,7 +884,7 @@
                 errSuspended: "عذراً، هذا الحساب غير نشط حالياً. يرجى مراجعة إدارة الأكاديمية.",
                 errCode: "كود التحقق غير صحيح أو انتهت صلاحيته.",
                 errGeneral: "حدث خطأ: تأكد من صحة البريد الإلكتروني وأنه مسجل بالفعل.",
-                errShortPass: "⚠️ يجب أن تتكون كلمة المرور الجديدة من 6 أحرف أو أرقام على الأقل.",
+                errShortPass: "⚠️ يجب أن تتكون كلمة المرور الجديدة من 8 أحرف أو أرقام على الأقل.",
                 errSave: "فشل الحفظ: يرجى إعادة التحقق من الكود واختيار كلمة مرور جديدة.",
                 succSent: "✅ تم إرسال كود التحقق (6 أرقام) إلى بريدك الإلكتروني.",
                 succVerified: "✅ تم تأكيد الكود بنجاح! أدخل كلمة المرور الجديدة الآن.",
@@ -942,7 +947,7 @@
                 errSuspended: "This account is currently inactive. Please contact administration.",
                 errCode: "Invalid or expired verification code.",
                 errGeneral: "Error: Please verify that your email is registered.",
-                errShortPass: "⚠️ New password must be at least 6 characters long.",
+                errShortPass: "⚠️ New password must be at least 8 characters long.",
                 errSave: "Failed to save: Please re-verify OTP and choose a new password.",
                 succSent: "✅ Verification code sent to your email.",
                 succVerified: "✅ Code verified! Enter your new password below.",
@@ -1315,11 +1320,12 @@
             } else {
                 btn.disabled = false;
                 btn.removeAttribute('aria-busy');
-                btn.innerHTML = translations[currentLang][textKey];
+                btn.textContent = translations[currentLang][textKey];
             }
         }
 
         // التوجيه الذكي حسب الصلاحية
+        window.routeUserByRole = routeUserByRole;
         async function routeUserByRole(userId) {
             try {
                 const { data: profile, error: profileError } = await supabaseClient
@@ -1606,7 +1612,7 @@
             if (!isOtpVerifiedSession) {
                 return showErrorMessage(translations[currentLang].errSave);
             }
-            if (newPassword.length < 6) {
+            if (newPassword.length < 8) {
                 return showErrorMessage(translations[currentLang].errShortPass);
             }
 
@@ -1773,7 +1779,6 @@ html:not(.dark) a[href*="wa.me"] { color: #0A1424 !important; }
 
 <!-- ==================== [Safwat Lux] ترقية الخط والألوان الفاخرة — بلوك إضافي آمن الحذف ==================== -->
 <style id="safwat-lux">
-@import url('https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap');
 
 /* ✒️ الخط الأساسي لكل الواجهة (الوضعين) — Readex Pro أنظف وأفخم من Tajawal */
 body, button, input, select, textarea, label {
@@ -1848,7 +1853,7 @@ html:not(.dark) .trial-banner-box {
 <style id="safwat-2fa-login">
 #sf-2fa-overlay{position:fixed;inset:0;background:rgba(2,10,20,.88);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(6px);}
 #sf-2fa-overlay .sf-2fa-card{background:linear-gradient(165deg,#0b1c30,#122740);border:1px solid rgba(212,175,55,.5);border-radius:1.6rem;padding:1.8rem 1.5rem;width:100%;max-width:380px;text-align:center;box-shadow:0 30px 80px -20px rgba(0,0,0,.7);}
-#sf-2fa-code{width:100%;max-width:220px;margin:0 auto;padding:.8rem;border-radius:1rem;border:2px solid rgba(212,175,55,.55);background:rgba(255,255,255,.06);color:#FFD76A;font-family:monospace;font-size:1.6rem;font-weight:900;text-align:center;letter-spacing:.5em;outline:none;direction:ltr;}
+#sf-2fa-code{width:100%;max-width:220px;margin:0 auto;padding:.8rem;border-radius:1rem;border:2px solid rgba(212,175,55,.55);background:rgba(255,255,255,.06);color:#F3E5AB;font-family:monospace;font-size:1.6rem;font-weight:900;text-align:center;letter-spacing:.5em;outline:none;direction:ltr;}
 #sf-2fa-code:focus{border-color:#D4AF37;box-shadow:0 0 0 4px rgba(212,175,55,.2);}
 </style>
 <script>
@@ -1986,11 +1991,20 @@ html:not(.dark) .trial-banner-box {
             return window.__sfOrigRoute(userId);
         };
     }
-    var wt = setInterval(function(){ if (window.routeUserByRole) { wrapRoute(); clearInterval(wt); } }, 30);
-    setTimeout(function(){ clearInterval(wt); }, 10000);
+    window.__sfWrapRoute2FA = wrapRoute;
+    wrapRoute();
+    document.addEventListener('DOMContentLoaded', wrapRoute);
     console.log('[Safwat 2FA] login gate loaded');
 })();
 </script>
 
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+    });
+}
+</script>
+<link rel="stylesheet" href="safwat-design-system.css">
 </body>
 </html>

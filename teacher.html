@@ -4,6 +4,11 @@
     <link rel="icon" type="image/png" sizes="64x64" href="logo-icon-64.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0B1B30">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; worker-src 'self'; manifest-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://cdn.islamic.network https://everyayah.com https://cdn.pixabay.com https://cnfykoxjwxujrsxvjdud.supabase.co; connect-src 'self' https://cnfykoxjwxujrsxvjdud.supabase.co wss://cnfykoxjwxujrsxvjdud.supabase.co https://api.aladhan.com https://api.alquran.cloud https://api.quran.com https://quran-json.risanb.com https://raw.githubusercontent.com https://cdn.jsdelivr.net https://ipapi.co https://ipwho.is https://api.db-ip.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://docs.google.com https://forms.google.com; form-action 'self' https://cnfykoxjwxujrsxvjdud.supabase.co;">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" sizes="180x180" href="logo-touch-180.png">
     <title data-ar="لوحة المعلم | أكاديمية صفوة الحفاظ" data-en="Teacher Portal | Safwat Al-Huffaz Academy">لوحة المعلم | أكاديمية صفوة الحفاظ</title>
     
     <!-- [Safwat Perf2] Tailwind مبنية مسبقاً: نفس الـ CSS بدون مترجم داخل المتصفح -->
@@ -16,7 +21,7 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://cnfykoxjwxujrsxvjdud.supabase.co" crossorigin>
     <!-- [Safwat Perf1] دمج روابط الخطوط الثلاثة في طلب واحد (نفس العائلات والأوزان) -->
-    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Amiri+Quran&family=Tajawal:wght@400;500;700;900&family=Scheherazade+New:wght@400;700&family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Aref+Ruqaa:wght@400;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Amiri+Quran&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
     <style id="custom-theme-css">
         :root { 
             --primary: #047857; 
@@ -589,6 +594,7 @@
         html.dark .text-green-800, html.dark .text-lime-800 { color: #86efac !important; }
     
 
+    </style>
     <style id="safwat-teacher-pro-css">
         /* [Safwat Teacher Pro] إضافات قابلة للإزالة: مجموعات القايمة + جدول الجلسات + بطاقة الراتب */
         .sg-head { display:flex; align-items:center; justify-content:space-between; width:100%; padding:8px 14px; margin-top:12px; border-radius:12px; background:linear-gradient(135deg,#f3ead3,#ece0c2); border:1px solid #e3d3ae; cursor:pointer; user-select:none; transition:filter .2s; }
@@ -756,7 +762,7 @@
     <link rel="stylesheet" href="tw-teacher.css">
     <link rel="preload" href="tch-app.js" as="script">
 </head>
-<body class="bg-slate-50/70 flex flex-col h-screen overflow-hidden text-slate-800">
+<body class="bg-slate-50/70 flex flex-col h-screen overflow-hidden text-slate-800 sf-portal">
 
     <!-- شريط الآيات العلوية الملكي -->
     <div class="w-full bg-gradient-to-r from-slate-950 via-emerald-950 to-slate-950 text-amber-200/90 py-2 shadow-sm text-xs font-bold overflow-hidden whitespace-nowrap relative z-50 border-b border-amber-500/30">
@@ -770,7 +776,7 @@
         <div class="flex items-center gap-3.5">
             <button onclick="toggleSidebar()" class="md:hidden text-2xl text-slate-600 hover:text-emerald-600 transition cursor-pointer p-1.5 rounded-xl hover:bg-slate-100">☰</button>
             <div class="relative">
-                <img src="logo.png" alt="Logo" class="w-11 h-11 object-contain rounded-2xl border-2 border-emerald-500/30 shadow-sm hover-lift p-0.5 bg-white" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Safwa&background=047857&color=fff'">
+                <img src="logo.png" alt="Logo" class="w-11 h-11 object-contain rounded-2xl border-2 border-emerald-500/30 shadow-sm hover-lift p-0.5 bg-white" onerror="this.onerror=null; this.src='logo-icon-64.png'">
                 <span class="absolute -bottom-0.5 -left-0.5 w-3 h-3 bg-emerald-500 border-2 border-white rounded-full"></span>
             </div>
             <div class="hidden sm:block">
@@ -881,7 +887,7 @@
                 </div>
             </nav>
 
-            <div class="mt-6 p-3.5 rounded-2xl bg-gradient-to-br from-slate-900 to-emerald-950 text-white border border-emerald-500/20 shadow-md text-center">
+            <div class="sf-sidebar-footer-card mt-6 p-3.5 rounded-2xl bg-gradient-to-br from-[#0b1b30] to-[#122844] text-white border border-amber-400/35 shadow-md text-center">
                 <p class="text-[11px] font-bold text-amber-300 mb-1" data-ar="🌟 بوابة صفوة الحفاظ" data-en="🌟 Safwat Al-Huffaz Portal">🌟 بوابة صفوة الحفاظ</p>
                 <p class="text-[10px] text-slate-300 leading-relaxed" data-ar="إصدار احترافي ثنائي اللغة متكامل مع الطيار الآلي وموسوعة الأحاديث" data-en="Bilingual Pro Edition with Auto-Pilot & Hadith Bank">إصدار احترافي ثنائي اللغة متكامل مع الطيار الآلي وموسوعة الأحاديث</p>
             </div>
@@ -893,17 +899,17 @@
             <section id="sec-dashboard" class="tab-content active space-y-6">
                 
                 <!-- 1. الهيرو بانر الملكي -->
-                <div class="relative bg-gradient-to-br from-[#041d15] via-[#093528] to-[#0f172a] rounded-[2rem] p-6 sm:p-8 text-white shadow-[0_20px_50px_rgba(4,120,87,0.22)] border border-emerald-500/30 overflow-hidden">
-                    <div class="absolute -right-20 -top-20 w-80 h-80 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
-                    <div class="absolute left-1/3 -bottom-24 w-72 h-72 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
-                    <div class="absolute inset-0 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:20px_20px] opacity-10 pointer-events-none"></div>
+                <div class="sf-hero-card relative bg-gradient-to-br from-[#07111f] via-[#0e2440] to-[#0a1b30] rounded-[2rem] p-6 sm:p-8 text-white shadow-[0_24px_52px_rgba(7,17,31,0.42)] border border-amber-400/30 overflow-hidden">
+                    <div class="sf-hero-orb-1 absolute -right-20 -top-20 w-80 h-80 bg-amber-400/10 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="sf-hero-orb-2 absolute left-1/3 -bottom-24 w-72 h-72 bg-amber-500/12 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="sf-hero-dots absolute inset-0 opacity-10 pointer-events-none"></div>
                     
                     <div class="relative z-10 flex flex-col xl:flex-row items-center justify-between gap-6">
                         <div class="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-start w-full xl:w-auto">
                             <div class="relative shrink-0 group">
                                 <div class="absolute -inset-1 bg-gradient-to-r from-amber-400 via-emerald-400 to-teal-500 rounded-3xl blur-xs opacity-75 group-hover:opacity-100 transition duration-500"></div>
                                 <div class="relative w-22 h-22 rounded-2xl border-2 border-amber-300/90 p-1 bg-slate-900 overflow-hidden shadow-2xl">
-                                    <img id="teacher-avatar" src="https://ui-avatars.com/api/?name=Teacher&background=047857&color=fff&size=120" alt="Teacher Profile" class="w-full h-full object-cover rounded-xl">
+                                    <img id="teacher-avatar" src="logo-icon-64.png" alt="Teacher Profile" class="w-full h-full object-cover rounded-xl">
                                 </div>
                                 <span class="absolute -bottom-1 -right-1 flex h-5 w-5" title="Online">
                                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -2398,7 +2404,7 @@
                     <div class="xl:col-span-7 flex items-center justify-center">
                         <div id="cert-live-preview-wrapper" class="w-full bg-[#FCF6E3] p-5 sm:p-8 rounded-[2rem] border-4 border-[#C59B27] shadow-2xl relative overflow-hidden text-center" dir="rtl">
                             <div class="border-[3px] border-double border-[#0B3B24] p-6 sm:p-8 rounded-2xl relative bg-white/60 backdrop-blur-xs">
-                                <img src="logo.png" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Safwa&background=047857&color=fff'" class="w-16 h-16 mx-auto rounded-2xl border-2 border-[#C59B27] shadow-md mb-2 bg-white p-0.5">
+                                <img src="logo.png" onerror="this.onerror=null; this.src='logo-icon-64.png'" class="w-16 h-16 mx-auto rounded-2xl border-2 border-[#C59B27] shadow-md mb-2 bg-white p-0.5">
                                 <h4 id="prev-cert-academy" class="text-xs font-black text-emerald-900 tracking-wider">أكاديمية صفوة الحفاظ للقرآن الكريم واللغات</h4>
                                 <h2 id="prev-cert-main-title" class="text-2xl sm:text-3xl font-diwani font-black text-[#B8860B] my-3">شهادة شكر وتقدير وإتقان</h2>
                                 <p id="prev-cert-intro" class="text-xs font-bold text-slate-600">تتشرف إدارة الأكاديمية ومعلم الحلقة بمنح هذا الوسام المبارك للطالب:</p>
@@ -3196,7 +3202,7 @@
     <div id="daily-print-zone" class="hidden bg-white min-h-screen font-sans p-8" dir="rtl">
         <div class="border-4 border-double border-slate-300 p-8 rounded-3xl relative">
             <div class="text-center mb-6 border-b-2 border-slate-100 pb-4">
-                <img src="logo.png" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Safwa&background=047857&color=fff'" class="w-16 h-16 mx-auto rounded-full mb-2 shadow-md">
+                <img src="logo.png" onerror="this.onerror=null; this.src='logo-icon-64.png'" class="w-16 h-16 mx-auto rounded-full mb-2 shadow-md">
                 <h1 class="text-2xl font-black text-slate-800 mb-1" id="p-daily-title">أكاديمية صفوة الحفاظ للقرآن واللغات</h1>
                 <p class="text-xs font-bold text-slate-500" id="p-daily-sub">تقرير متابعة الحصة التعليمية</p>
             </div>
@@ -3215,7 +3221,7 @@
     <div id="exam-print-zone" class="hidden bg-white min-h-screen font-sans p-8" dir="rtl">
         <div class="border-4 border-slate-800 p-8 rounded-3xl relative">
             <div class="text-center mb-6 border-b-2 border-slate-200 pb-4">
-                <img src="logo.png" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Safwa&background=047857&color=fff'" class="w-16 h-16 mx-auto rounded-full mb-2 shadow-md">
+                <img src="logo.png" onerror="this.onerror=null; this.src='logo-icon-64.png'" class="w-16 h-16 mx-auto rounded-full mb-2 shadow-md">
                 <h1 class="text-2xl font-black text-slate-800 mb-1" id="p-exam-title">تقرير تقييم واختبار</h1>
                 <p class="text-xs font-bold text-slate-500" id="p-exam-sub">أكاديمية صفوة الحفاظ للقرآن الكريم واللغات</p>
             </div>
@@ -3479,5 +3485,13 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
 }
 #sidebar-nav .sg-items { contain: layout style; }
 </style>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+    });
+}
+</script>
+<link rel="stylesheet" href="safwat-design-system.css">
 </body>
 </html>
