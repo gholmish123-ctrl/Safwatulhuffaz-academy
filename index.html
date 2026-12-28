@@ -1,16 +1,20 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" id="html-tag">
 <head>
-    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="icon" type="image/png" sizes="64x64" href="logo-icon-64.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="page-title">بوابة الأكاديمية | أكاديمية صفوة الحفاظ</title>
     
-    <!-- Tailwind CSS v4 -->
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- [Safwat Perf4] Tailwind v4 مبنية مسبقاً: نفس الـ CSS بدون مترجم داخل المتصفح -->
     <!-- Supabase JS v2 -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- Google Fonts -->
+    <!-- [Safwat Perf1] preconnect: توفير زمن DNS/TLS قبل تحميل الخطوط والسكربتات -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cnfykoxjwxujrsxvjdud.supabase.co" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Amiri+Quran&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
     
     <style>
@@ -395,6 +399,7 @@
             .reveal-item { opacity: 1 !important; transform: none !important; animation: none !important; }
         }
     </style>
+    <link rel="stylesheet" href="tw-index.css">
 </head>
 <body class="min-h-screen flex flex-col justify-between relative selection:bg-[#D4AF37] selection:text-[#0A1424]">
 
