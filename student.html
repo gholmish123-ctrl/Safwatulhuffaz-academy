@@ -720,6 +720,22 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
                         <svg class="sf-ico" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg><span>دخول الحلقة الآن (Zoom)</span>
                     </a>
                 </div>
+                <!-- إشعار لطيف ومؤدب بموعد التجديد (بدون إحراج للطالب) -->
+                <div id="sf-student-renewal-banner" class="hidden sf-polite-banner" role="status" aria-live="polite">
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                        <div class="sf-polite-banner-ico">
+                            <svg class="sf-ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </div>
+                        <div class="min-w-0">
+                            <div id="sf-st-ren-title" class="text-sm font-black">تذكير لطيف لولي الأمر</div>
+                            <div id="sf-st-ren-sub" class="text-xs opacity-90 font-semibold mt-0.5">موعد تجديد الباقة الشهرية اقترب — نواصل رحلة الحفظ بكل يسر.</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="sfOpenProofModal()" class="sf-polite-banner-btn">
+                        <svg class="sf-ico sf-ico-sm" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/></svg>
+                        <span>بيانات التحويل والإيصال</span>
+                    </button>
+                </div>
                 <div id="weekly-report-root"></div>
                     <div class="sf-hero-card relative bg-gradient-to-br from-[#07111f] via-[#0e2440] to-[#0a1b30] rounded-[2.2rem] p-6 sm:p-8 text-white shadow-[0_24px_52px_rgba(7,17,31,0.42)] border border-amber-400/30 overflow-hidden">
                         <div class="sf-hero-orb-1 absolute -right-20 -top-20 w-80 h-80 bg-amber-400/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -2461,9 +2477,27 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
         <div class="bg-[#fffdf9] dark:bg-[#0f2138] border-2 border-[#c5a059]/60 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
             <div class="bg-gradient-to-l from-[#07111f] via-[#0b1b30] to-[#1d3a5f] text-white p-4 flex items-center justify-between border-b border-[#c5a059]/40">
                 <h3 class="text-base font-black inline-flex items-center gap-2"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/></svg><span>رفع إيصال التحويل</span></h3>
-                <button type="button" aria-label="إغلاق" onclick="document.getElementById('sf-proof-modal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-white/90 text-slate-800 font-bold cursor-pointer">✕</button>
+                <button type="button" aria-label="إغلاق" onclick="document.getElementById('sf-proof-modal').classList.add('hidden')" class="w-8 h-8 rounded-full font-black cursor-pointer inline-flex items-center justify-center" style="background:#fffdf9;color:#0b1b30;border:1px solid #c5a059;">✕</button>
             </div>
             <form onsubmit="sfSubmitStudentProof(event)" class="p-5 space-y-3 text-xs">
+                <div class="sf-discount-box">
+                    <div class="min-w-0 flex-1">
+                        <span class="sf-discount-pill">خصم 10% لـ 3 شهور</span>
+                        <div class="text-[11px] font-bold mt-1">ميزة الدفع المسبق للأسر</div>
+                    </div>
+                    <span class="text-[11px] text-[#ebd8a7] font-bold">اسأل الإدارة أو ولي الأمر</span>
+                </div>
+                <div class="sf-payinfo-card">
+                    <div class="text-[11px] font-black">بيانات التحويل المعتمدة (اضغط للنسخ)</div>
+                    <div class="sf-payinfo-row">
+                        <div class="min-w-0"><div class="text-[10px] opacity-70 font-bold">InstaPay</div><div dir="ltr" class="font-mono font-bold text-[11px] truncate">safwat.huffaz@instapay</div></div>
+                        <button type="button" onclick="sfCopyPayInfo(this,'safwat.huffaz@instapay')" class="sf-copy-btn">نسخ</button>
+                    </div>
+                    <div class="sf-payinfo-row">
+                        <div class="min-w-0"><div class="text-[10px] opacity-70 font-bold">Vodafone Cash</div><div dir="ltr" class="font-mono font-bold text-[11px] truncate">+201099471391</div></div>
+                        <button type="button" onclick="sfCopyPayInfo(this,'+201099471391')" class="sf-copy-btn">نسخ</button>
+                    </div>
+                </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div><label class="block font-black mb-1">المبلغ:</label><input id="sf-sp-amount" type="number" min="1" step="0.01" required class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-bold" placeholder="320"></div>
                     <div><label class="block font-black mb-1">العملة:</label><select id="sf-sp-currency" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-bold"><option>SAR</option><option>EGP</option><option>USD</option><option>GBP</option></select></div>
@@ -2647,6 +2681,25 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
         document.getElementById('sf-proof-modal').classList.remove('hidden');
     };
 
+    window.sfCopyPayInfo = async function (btn, val) {
+        try { await navigator.clipboard.writeText(val); } catch (_) {}
+        if (btn) {
+            btn.classList.add('is-copied');
+            btn.textContent = 'تم النسخ';
+            setTimeout(() => { btn.classList.remove('is-copied'); btn.textContent = 'نسخ'; }, 1500);
+        }
+    };
+    window.sfSetStudentRenewalBanner = function (opts) {
+        const el = document.getElementById('sf-student-renewal-banner');
+        if (!el) return;
+        if (!opts || !opts.show) { el.classList.add('hidden'); el.classList.remove('is-paused'); return; }
+        el.classList.remove('hidden');
+        el.classList.toggle('is-paused', Boolean(opts.paused));
+        const t = document.getElementById('sf-st-ren-title');
+        const s = document.getElementById('sf-st-ren-sub');
+        if (t) t.textContent = opts.title || (opts.paused ? 'تم إيقاف الحلقات مؤقتاً لحين تأكيد ولي الأمر' : 'تذكير لطيف لولي الأمر بموعد التجديد');
+        if (s) s.textContent = opts.subtitle || 'بارك الله في همتك في الحفظ؛ يمكن لولي الأمر إرسال إيصال التحويل بكل يسر من الزر المجاور.';
+    };
     window.sfSubmitStudentProof = async function (ev) {
         ev.preventDefault();
         const msg = document.getElementById('sf-sp-msg');

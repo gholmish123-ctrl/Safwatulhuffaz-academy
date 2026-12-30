@@ -1074,6 +1074,10 @@
                                     <button type="button" onclick="sfOpenQuickReport()" class="text-[10px] font-black bg-[#c5a059] text-[#07111f] px-2.5 py-1 rounded-lg cursor-pointer">تقرير 3 نقرات</button>
                                 </div>
                                 <div id="sf-preclass-summary-body" class="text-slate-200 leading-relaxed">يتم عرض آخر سورة/آية، وحالة تسجيل التلاوة الصوتي، وآخر ملاحظة تلقائياً هنا.</div>
+                                <div id="sf-preclass-softpause-chip" class="hidden sf-softpause-chip" role="status">
+                                    <svg class="sf-ico sf-ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg>
+                                    <span id="sf-preclass-softpause-text">ملاحظة إدارية هادئة: اشتراك الطالب في فترة إيقاف مؤقت بانتظار تأكيد التجديد.</span>
+                                </div>
                             </div>
                             <div id="live-today-sessions" class="space-y-3 max-h-[290px] overflow-y-auto custom-scrollbar pr-1">
                                 <div class="space-y-3 py-8 px-4"><div class="skl h-4 w-2/3 mx-auto"></div><div class="skl h-4 w-1/2 mx-auto"></div></div>
@@ -3711,5 +3715,14 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 })();
 </script>
 
+<script>
+window.sfSetTeacherSoftPauseNotice = function (isPaused, noteText) {
+    const chip = document.getElementById('sf-preclass-softpause-chip');
+    if (!chip) return;
+    chip.classList.toggle('hidden', !isPaused);
+    const txt = document.getElementById('sf-preclass-softpause-text');
+    if (txt && noteText) txt.textContent = noteText;
+};
+</script>
 </body>
 </html>

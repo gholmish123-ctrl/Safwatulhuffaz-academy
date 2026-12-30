@@ -142,6 +142,23 @@
                 </div>
             </section>
 
+            <!-- Polite Renewal Banner (<=3 days / grace / overdue / soft-paused) -->
+            <section id="pv-polite-banner" class="sf-polite-banner pv-hidden" role="status" aria-live="polite">
+                <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 240px;">
+                    <div class="sf-polite-banner-ico">
+                        <svg class="sf-ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+                    </div>
+                    <div style="min-width:0;">
+                        <div id="pv-polite-title" style="font-size:0.86rem;font-weight:800;line-height:1.4;">تذكير لطيف بموعد التجديد</div>
+                        <div id="pv-polite-body" style="font-size:0.74rem;opacity:0.9;margin-top:2px;line-height:1.55;">يمكنكم إتمام التحويل ورفع الإيصال مباشرة بالأسفل لضمان استمرار الحلقات بسلاسة.</div>
+                    </div>
+                </div>
+                <a href="#pv-proof-section" class="sf-polite-banner-btn">
+                    <svg class="sf-ico sf-ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>تجديد ورفع الإيصال</span>
+                </a>
+            </section>
+
             <!-- 3 Calm KPIs -->
             <section class="pv-grid-3">
                 <div class="pv-card sf-calm-kpi sf-calm-kpi-emerald" style="margin:0;">
@@ -199,11 +216,32 @@
                 </section>
 
                 <!-- Transfer Proof Upload -->
-                <section class="pv-card">
+                <section id="pv-proof-section" class="pv-card">
                     <h2 style="margin:0 0 12px;font-size:1rem;display:flex;align-items:center;gap:8px;">
                         <svg class="sf-ico" style="color:#c5a059;" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                         رفع إيصال تحويل (InstaPay / تحويل بنكي)
                     </h2>
+                    <!-- 3-Month Prepayment Discount Highlight -->
+                    <div id="pv-discount-box" class="sf-discount-box" style="margin-bottom:12px;">
+                        <div style="min-width:0;flex:1 1 180px;">
+                            <span id="pv-disc-pill" class="sf-discount-pill">خصم 10% للدفع المسبق</span>
+                            <div style="font-size:0.78rem;font-weight:700;margin-top:6px;">جدّد 3 شهور دفعة واحدة ووفّر</div>
+                            <div id="pv-disc-calc" style="font-size:0.7rem;color:#cbd5e1;margin-top:2px;">اختر عدد الشهور 3 لحساب الخصم تلقائياً</div>
+                        </div>
+                        <button type="button" id="pv-apply-3m-btn" class="pv-btn pv-btn-gold" style="font-size:0.72rem;padding:7px 11px;">تطبيق 3 شهور</button>
+                    </div>
+                    <!-- Copyable Payment Transfer Details Card -->
+                    <div id="pv-payinfo-card" class="sf-payinfo-card" style="margin-bottom:12px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                            <span style="font-size:0.74rem;font-weight:800;display:inline-flex;align-items:center;gap:6px;">
+                                <svg class="sf-ico sf-ico-sm" style="color:#c5a059;" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                                بيانات التحويل المعتمدة
+                            </span>
+                            <span style="font-size:0.64rem;opacity:0.75;">اضغط للنسخ</span>
+                        </div>
+                        <div id="pv-payinfo-rows" style="display:flex;flex-direction:column;gap:6px;"></div>
+                        <div id="pv-payinfo-note" class="pv-muted" style="font-size:0.67rem;line-height:1.5;">يرجى كتابة اسم الطالب في ملاحظة التحويل ثم رفع صورة الإيصال.</div>
+                    </div>
                     <form id="pv-proof-form" style="display:flex;flex-direction:column;gap:10px;">
                         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                             <div>
@@ -325,6 +363,93 @@
             document.getElementById('pv-kpi-plan').textContent = (sub.monthly_price ? (sub.monthly_price + ' ' + (sub.currency || s.currency || 'SAR') + ' / شهر') : 'الاشتراك الشهري');
             const pill = document.getElementById('pv-renewal-pill');
             pill.textContent = paidThrough !== 'غير محدد' ? ('مدفوع حتى ' + paidThrough) : 'قيد المتابعة';
+
+            // Round 5: Renewal status banner + Grace period
+            const ren = data.renewal_status || {};
+            const rStatus = ren.status || sub.renewal_state || (sub.soft_paused ? 'soft_paused' : 'active');
+            const daysLeft = (typeof ren.days_left === 'number') ? ren.days_left : null;
+            const daysOverdue = Number(ren.days_overdue || 0);
+            const graceDays = Number(data.grace_days || 5);
+            const banner = document.getElementById('pv-polite-banner');
+            const bTitle = document.getElementById('pv-polite-title');
+            const bBody = document.getElementById('pv-polite-body');
+            banner.classList.remove('pv-hidden', 'is-paused');
+            if (rStatus === 'soft_paused') {
+                banner.classList.add('is-paused');
+                pill.textContent = 'موقوف مؤقتاً للتجديد';
+                pill.style.background = '#1d3a5f'; pill.style.color = '#ebd8a7';
+                bTitle.textContent = 'الحلقات متوقفة مؤقتاً لحين تأكيد التجديد';
+                bBody.textContent = 'نقدّر انشغالكم؛ تم الإيقاف المؤقت الهادئ بعد انتهاء فترة السماح (' + graceDays + ' أيام). فور رفع الإيصال ستُستأنف الحلقات مباشرةً.';
+            } else if (rStatus === 'grace') {
+                pill.textContent = 'فترة سماح (' + (daysOverdue > 0 ? ('متأخر ' + daysOverdue + ' يوم') : 'قريب الانتهاء') + ')';
+                pill.style.background = '#fbf3de'; pill.style.color = '#6b4b0d';
+                bTitle.textContent = 'فترة السماح متاحة حالياً لاستمرار حلقات ابنكم/ابنتكم';
+                bBody.textContent = 'مضى ' + daysOverdue + ' أيام على موعد التجديد (' + paidThrough + '). تنتهي فترة السماح في ' + (ren.grace_until || 'قريباً') + ' — يمكنكم رفع الإيصال بسهولة من الأسفل.';
+            } else if (rStatus === 'overdue') {
+                pill.textContent = 'مستحق التجديد (' + daysOverdue + ' يوم)';
+                pill.style.background = '#fae8ea'; pill.style.color = '#8c202c';
+                bTitle.textContent = 'تذكير لطيف باستحقاق تجديد الاشتراك';
+                bBody.textContent = 'مرّ ' + daysOverdue + ' يوماً على تاريخ الاستحقاق (' + paidThrough + '). يُرجى التحويل ورفع الإيصال أو التواصل مع الإدارة لترتيب جدول مريح.';
+            } else if (rStatus === 'frozen') {
+                banner.classList.add('pv-hidden');
+                pill.textContent = 'الاشتراك مجمّد مؤقتاً';
+                pill.style.background = '#eef1f5'; pill.style.color = '#475569';
+            } else if (daysLeft !== null && daysLeft <= 3) {
+                pill.textContent = daysLeft <= 0 ? 'يستحق التجديد اليوم' : ('متبقٍ ' + daysLeft + ' أيام');
+                pill.style.background = '#fbf3de'; pill.style.color = '#6b4b0d';
+                bTitle.textContent = daysLeft <= 0 ? 'اليوم موعد تجديد الاشتراك الشهري' : ('تذكير لطيف: يتبقى ' + daysLeft + ' أيام على موعد التجديد');
+                bBody.textContent = 'يمكنكم الاستفادة من خصم الدفع المسبق لـ 3 شهور ورفع صورة الإيصال مباشرةً من هذه الصفحة.';
+            } else {
+                banner.classList.add('pv-hidden');
+                pill.style.background = '#e5f1ec'; pill.style.color = '#164b38';
+            }
+
+            // Round 5: Copyable payment details
+            const pay = data.payment_info || {};
+            const payItems = [
+                { lbl: 'InstaPay', val: pay.instapay_handle || 'safwat.huffaz@instapay' },
+                { lbl: pay.bank_name ? ('تحويل بنكي (' + pay.bank_name + ')') : 'IBAN / الحساب البنكي', val: pay.bank_iban || 'EG380003000123456789012345678' },
+                { lbl: 'Vodafone Cash', val: pay.vodafone_cash || '+201099471391' }
+            ].filter((x) => String(x.val || '').trim() !== '');
+            const payRows = document.getElementById('pv-payinfo-rows');
+            payRows.innerHTML = payItems.map((it) => (
+                '<div class="sf-payinfo-row">' +
+                '<div style="min-width:0;"><div style="font-size:0.64rem;opacity:0.7;font-weight:700;">' + esc(it.lbl) + '</div>' +
+                '<div dir="ltr" style="font-family:monospace;font-weight:700;font-size:0.72rem;word-break:break-all;">' + esc(it.val) + '</div></div>' +
+                '<button type="button" class="sf-copy-btn" data-copy="' + esc(it.val) + '">نسخ</button>' +
+                '</div>'
+            )).join('');
+            payRows.querySelectorAll('.sf-copy-btn').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    const val = btn.getAttribute('data-copy') || '';
+                    try { await navigator.clipboard.writeText(val); } catch (_) {}
+                    btn.classList.add('is-copied');
+                    btn.textContent = 'تم النسخ';
+                    setTimeout(() => { btn.classList.remove('is-copied'); btn.textContent = 'نسخ'; }, 1600);
+                });
+            });
+            if (pay.payment_note) document.getElementById('pv-payinfo-note').textContent = pay.payment_note;
+
+            // Round 5: 3-month prepayment discount calculator
+            const monthly = Number(sub.monthly_price || 0);
+            const cur = sub.currency || s.currency || 'SAR';
+            const discPct = Number(data.prepay_3m_discount_pct != null ? data.prepay_3m_discount_pct : 10);
+            document.getElementById('pv-disc-pill').textContent = 'خصم ' + discPct + '% للدفع المسبق';
+            const raw3 = monthly > 0 ? +(monthly * 3).toFixed(2) : 0;
+            const disc3 = monthly > 0 ? +(raw3 * (1 - discPct / 100)).toFixed(2) : 0;
+            const saved3 = +(raw3 - disc3).toFixed(2);
+            document.getElementById('pv-disc-calc').textContent = monthly > 0
+                ? ('3 شهور: ' + disc3 + ' ' + cur + ' بدلاً من ' + raw3 + ' ' + cur + ' (توفير ' + saved3 + ' ' + cur + ')')
+                : ('خصم ' + discPct + '% يُطبّق تلقائياً عند اختيار 3 شهور أو أكثر');
+            const apply3Btn = document.getElementById('pv-apply-3m-btn');
+            apply3Btn.onclick = () => {
+                document.getElementById('pv-months').value = '3';
+                if (disc3 > 0) document.getElementById('pv-amount').value = String(disc3);
+                document.getElementById('pv-currency').value = cur;
+                apply3Btn.textContent = 'تم التطبيق';
+                setTimeout(() => { apply3Btn.textContent = 'تطبيق 3 شهور'; }, 1600);
+            };
+
             document.getElementById('pv-last-surah').textContent = s.last_surah_ayah || 'لم يُسجّل بعد';
             document.getElementById('pv-last-note').textContent = s.last_session_note || 'لا توجد ملاحظات إضافية حالياً.';
             renderJuzMap(s.juz_mastery || {});
