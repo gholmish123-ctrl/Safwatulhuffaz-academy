@@ -590,7 +590,14 @@ const SUPABASE_URL = "https://cnfykoxjwxujrsxvjdud.supabase.co";
             const name = currentLang === 'ar' ? (teacher.name_ar || '') : (teacher.name_en || teacher.name_ar || '');
             document.getElementById('txt-centered-teacher-name').innerText = currentLang === 'ar' ? `فضيلة الشيخ / ${name}` : `Teacher / ${name}`;
             document.getElementById('header-teacher-name').innerText = currentLang === 'ar' ? `مرحباً بك، ${name}` : `Welcome, ${name}`;
-            if(teacher.avatar_url) document.getElementById('teacher-avatar').src = teacher.avatar_url;
+            /* [Safwat Avatar] صورة المعلم من teachers.avatar_url، وإلا أحرف الاسم الحقيقية */
+            const _tAv = document.getElementById('teacher-avatar');
+            if (_tAv) {
+                const _initials = encodeURIComponent((name || teacher.name_en || 'Teacher').trim());
+                _tAv.src = teacher.avatar_url
+                    ? teacher.avatar_url
+                    : `https://ui-avatars.com/api/?name=${_initials}&background=047857&color=fff&size=160&font-size=0.36`;
+            }
 
             const zInput = document.getElementById('quick-zoom-link-input');
             if(zInput && teacher.zoom_link) zInput.value = teacher.zoom_link;
@@ -936,10 +943,11 @@ END:VCALENDAR`;
                 if (typeof renderBookingGrid === 'function') renderBookingGrid();
 
                 switchTab('reports');
-                const formSelect = document.getElementById('form-student-select');
-                if (formSelect) {
-                    formSelect.value = studentId;
-                    await onStudentChange(studentId);
+                if (typeof window.safwatOpenStudentReport === 'function') {
+                    await window.safwatOpenStudentReport(studentId);
+                } else {
+                    const formSelect = document.getElementById('form-student-select');
+                    if (formSelect) { formSelect.value = studentId; await onStudentChange(studentId); }
                 }
                 window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -3301,12 +3309,17 @@ BarakAllahu feek 🤍`;
                 }
 
                 const optionHtml = `<option value="${std.id}">${escHtml(std.name)} ${isNonArab ? '(🇬🇧 EN)' : '(🇸🇦 AR)'}</option>`;
-                [selectDropdown, placementSelect, sanadSelect, sanadRepSelect, examSelect, certSelect].forEach(sel => { if(sel) sel.innerHTML += optionHtml; });
+                /* [Safwat Track Split] تقرير الحصة العادي يشوف طلاب المسار العادي فقط، وتقرير السند يشوف طلاب السند فقط.
+                   العلامة الحقيقية في قاعدة البيانات: students.subject يحتوي (سند / sanad). */
+                const stdIsSanad = safwatIsSanadStudent(std);
+                if (selectDropdown && !stdIsSanad) selectDropdown.innerHTML += optionHtml;
+                if (sanadRepSelect && stdIsSanad) sanadRepSelect.innerHTML += optionHtml;
+                [placementSelect, sanadSelect, examSelect, certSelect].forEach(sel => { if(sel) sel.innerHTML += optionHtml; });
             });
 
             if(selectDropdown && selectDropdown.options.length > 0) {
-                selectDropdown.value = dbStudents[0].id;
-                onStudentChange(dbStudents[0].id, true);
+                selectDropdown.value = selectDropdown.options[0].value;
+                onStudentChange(selectDropdown.options[0].value, true);
             }
             if(sanadSelect && sanadSelect.options.length > 0) renderStudentKhatmas(sanadSelect.value);
             if(sanadRepSelect && sanadRepSelect.options.length > 0) populateSanadKhatmasForReport(sanadRepSelect.value, true);
@@ -5522,36 +5535,149 @@ window.submitCourseCertificateFromClassroom = async function(e) {
         };
 
 
-        /* [Safwat Seals] نص الأختام على القوس — عربي/إنجليزي كل واحد باتجاهه */
-        window.safwatPaintCertificateSeals = function(isEn) {
-            const arc = (textId, pathId, text, size, family) => {
-                const t = document.getElementById(textId);
-                const p = document.getElementById(pathId);
-                if (!t || !p) return;
-                t.setAttribute('font-size', String(size));
-                t.setAttribute('font-family', family);
-                const tp = t.querySelector('textPath');
-                if (tp) {
-                    // النص لازم يتحط جوه الـ textPath نفسه — لو حطيناه على <text> الـ textPath بيتشال
-                    tp.setAttribute('href', '#' + pathId);
-                    tp.textContent = text;
-                } else {
-                    t.textContent = text;
-                }
+        /* [Safwat Seals v2] ختم حقيقي مبني كـ SVG نصي ثم <img src="data:image/svg+xml,…">
+           السبب: html2canvas-pro بيرسم <img> بشكل مضمون، لكن الـ inline <svg> اللي جوه الصفحة مش بيتصدّر. */
+        window.safwatSealSVG = function (cfg) {
+            const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const AR = "'Noto Naskh Arabic','Noto Sans Arabic',serif";
+            const LAT = "Georgia,'Times New Roman',serif";
+            const fam = cfg.isEn ? LAT : AR;
+            const famAlt = cfg.isEn ? AR : LAT;
+
+            /* حجم الخط بيتقلّص تلقائياً لو النص طويل — عشان ما يخرجش بره الشريط */
+            const fitSize = (txt, base, min, capacity) => {
+                const n = String(txt || '').length;
+                if (!n) return base;
+                return n > capacity ? Math.max(min, base * capacity / n) : base;
             };
-            const latin = 'Quicksand, Arial, sans-serif';
-            const arabic = "'Aref Ruqaa', 'Amiri', 'Tajawal', serif";
-            // ختم المعلم
-            arc('seal-t-top', isEn ? 'seal-t-top-en' : 'seal-t-top-ar',
-                isEn ? 'SAFWAT AL-HUFFAZ' : 'أكاديمية صفوة الحفاظ',
-                isEn ? 7.4 : 7.2, isEn ? latin : arabic);
-            arc('seal-t-bot', isEn ? 'seal-t-bot-en' : 'seal-t-bot-ar',
-                isEn ? 'CERTIFIED TEACHER' : 'معتمد ومجاز للإقراء',
-                isEn ? 6.8 : 7.0, isEn ? latin : arabic);
-            // ختم الأكاديمية
-            arc('seal-a-top', isEn ? 'seal-a-top-en' : 'seal-a-top-ar',
-                isEn ? 'SAFWAT AL-HUFFAZ' : 'أكاديمية صفوة الحفاظ',
-                isEn ? 7.4 : 7.2, isEn ? latin : arabic);
+
+            const top = esc(cfg.topText), bot = esc(cfg.botText);
+            const topSize = fitSize(cfg.topText, cfg.topBase || 12.5, 7.4, cfg.topCap || 26);
+            const botSize = fitSize(cfg.botText, cfg.botBase || 11.5, 7, cfg.botCap || 26);
+
+            /* اسم المعلم: يتقسم سطرين لو طويل + يتصغّر عشان يدخل جوه الطبق */
+            const nameLines = [];
+            if (cfg.name) {
+                const words = String(cfg.name).trim().split(/\s+/);
+                if (words.length >= 3) {
+                    const half = Math.ceil(words.length / 2);
+                    nameLines.push(words.slice(0, half).join(' '), words.slice(half).join(' '));
+                } else {
+                    nameLines.push(words.join(' '));
+                }
+            }
+            const longest = nameLines.reduce((m, l) => Math.max(m, l.length), 0);
+            const nameSize = nameLines.length > 1
+                ? Math.min(15.5, 150 / Math.max(6, longest * 0.62))
+                : Math.min(17, 150 / Math.max(6, longest * 0.62));
+
+            const micro = (cfg.microText || '').trim();
+            const microRepeat = micro ? (micro + '  ·  ').repeat(Math.max(2, Math.round(360 / Math.max(6, micro.length * 1.75)))) : '';
+
+            const nameBlock = nameLines.map((line, idx) => {
+                const y = nameLines.length > 1 ? 92 + idx * (nameSize + 2.2) : 99;
+                return `<text x="100" y="${y}" text-anchor="middle" font-family="${fam}" font-size="${nameSize.toFixed(1)}" font-weight="700" fill="${cfg.ink}" letter-spacing="0.3">${esc(line)}</text>`;
+            }).join('');
+
+            const centre = cfg.kind === 'teacher'
+                ? `
+                <g>
+                    <rect x="39" y="78" width="122" height="${(nameLines.length * (nameSize + 2.2) + 10).toFixed(1)}" rx="6" fill="${cfg.paper2}" stroke="${cfg.ring}" stroke-width="0.9" stroke-opacity="0.75"/>
+                    <path d="M100 68.5 l1.9 4 4.4 0.6 -3.2 3.1 0.8 4.4 -3.9 -2.1 -3.9 2.1 0.8 -4.4 -3.2 -3.1 4.4 -0.6 z" fill="${cfg.ring}" fill-opacity="0.9"/>
+                    ${nameBlock}
+                    <path d="M88 128 h24" stroke="${cfg.ring}" stroke-width="0.8" stroke-opacity="0.75"/>
+                    <text x="100" y="136" text-anchor="middle" font-family="${famAlt}" font-size="4.8" font-weight="700" fill="${cfg.ink}" fill-opacity="0.7" letter-spacing="0.9">${esc(cfg.subText || '')}</text>
+                </g>`
+                : `
+                <g>
+                    <circle cx="100" cy="100" r="37" fill="none" stroke="${cfg.ring}" stroke-width="0.7" stroke-opacity="0.55" stroke-dasharray="2.2 2.6"/>
+                    <circle cx="100" cy="100" r="33" fill="${cfg.paper2}" stroke="${cfg.ring}" stroke-width="1.1" stroke-opacity="0.8"/>
+                    <path d="M100 74.5 l1.7 3.6 4 0.5 -2.9 2.8 0.7 4 -3.5 -1.9 -3.5 1.9 0.7 -4 -2.9 -2.8 4 -0.5 z" fill="${cfg.ring}" fill-opacity="0.85"/>
+                    <text x="100" y="107" text-anchor="middle" font-family="${AR}" font-size="23" font-weight="700" fill="${cfg.ink}">${esc(cfg.crest || 'صفوة')}</text>
+                    <text x="100" y="119" text-anchor="middle" font-family="${LAT}" font-size="4.3" font-weight="700" fill="${cfg.ink}" fill-opacity="0.8" letter-spacing="1.5">${esc(cfg.crestSub || 'AL-HUFFAZ')}</text>
+                    <path d="M92 126 h16" stroke="${cfg.ring}" stroke-width="0.7" stroke-opacity="0.7"/>
+                </g>`;
+
+            return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">
+  <defs>
+    <radialGradient id="p" cx="46%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="${cfg.paper1}"/>
+      <stop offset="62%" stop-color="${cfg.paper1}"/>
+      <stop offset="100%" stop-color="${cfg.paper2}"/>
+    </radialGradient>
+    <path id="arcTop" d="M 27,100 A 73,73 0 0 1 173,100"/>
+    <path id="arcBot" d="M 173,100 A 73,73 0 0 1 27,100"/>
+    <path id="arcMicro" d="M 100,31 A 69,69 0 1 1 99.6,31"/>
+  </defs>
+  <g transform="rotate(${cfg.rotate || 0} 100 100)">
+    <circle cx="100" cy="100" r="97" fill="url(#p)"/>
+    <circle cx="100" cy="100" r="96" fill="none" stroke="${cfg.ring}" stroke-width="2.4" stroke-opacity="0.85" stroke-dasharray="1.6 2.2"/>
+    <circle cx="100" cy="100" r="90.5" fill="none" stroke="${cfg.ink}" stroke-width="13.5" stroke-opacity="0.075"/>
+    <circle cx="100" cy="100" r="94.6" fill="none" stroke="${cfg.ring}" stroke-width="1.5" stroke-opacity="0.95"/>
+    <circle cx="100" cy="100" r="82.6" fill="none" stroke="${cfg.ring}" stroke-width="1.1" stroke-opacity="0.9"/>
+    <circle cx="100" cy="100" r="79.6" fill="none" stroke="${cfg.ink}" stroke-width="0.45" stroke-opacity="0.5"/>
+    <text font-family="${fam}" font-size="${topSize.toFixed(1)}" font-weight="700" fill="${cfg.ink}" letter-spacing="0.6">
+      <textPath href="#arcTop" startOffset="50%" text-anchor="middle">${top}</textPath>
+    </text>
+    <text font-family="${fam}" font-size="${botSize.toFixed(1)}" font-weight="700" fill="${cfg.ink}" fill-opacity="0.9" letter-spacing="0.6">
+      <textPath href="#arcBot" startOffset="50%" text-anchor="middle">${bot}</textPath>
+    </text>
+    ${micro ? `<text font-family="${LAT}" font-size="3.4" font-weight="700" fill="${cfg.ink}" fill-opacity="0.45" letter-spacing="1.1">
+      <textPath href="#arcMicro" startOffset="0%">${esc(microRepeat)}</textPath>
+    </text>` : ''}
+    <circle cx="100" cy="100" r="63" fill="none" stroke="${cfg.ink}" stroke-width="0.5" stroke-opacity="0.45"/>
+    <circle cx="100" cy="100" r="60.5" fill="none" stroke="${cfg.ring}" stroke-width="0.55" stroke-opacity="0.6" stroke-dasharray="1.4 2"/>
+    ${centre}
+  </g>
+</svg>`;
+        };
+
+        window.safwatRenderCertificateSeals = function (isEn) {
+            const rawName = isEn
+                ? (currentTeacherObj?.name_en || currentTeacherObj?.name_ar || 'Instructor')
+                : (currentTeacherObj?.name_ar || currentTeacherObj?.name_en || 'فضيلة المعلم');
+
+            const teacherSVG = window.safwatSealSVG({
+                kind: 'teacher',
+                isEn: isEn,
+                ink: '#8A5A0B',
+                ring: '#0B5B43',
+                paper1: '#FFFDF6',
+                paper2: '#F1F7F3',
+                rotate: -7,
+                topText: 'أكاديمية صفوة الحفاظ',
+                botText: 'CERTIFIED INSTRUCTOR',
+                name: rawName,
+                subText: isEn ? 'AUTHORIZED IJAZAH' : 'معتمد ومجاز للإقراء',
+                microText: isEn ? 'SAFWAT AL-HUFFAZ ACADEMY FOR QURAN AND LANGUAGES' : 'أكاديمية صفوة الحفاظ للقرآن الكريم واللغات'
+            });
+
+            const academySVG = window.safwatSealSVG({
+                kind: 'academy',
+                isEn: isEn,
+                ink: '#0B5B43',
+                ring: '#C59B27',
+                paper1: '#FFFDF3',
+                paper2: '#F7E3A8',
+                rotate: 6,
+                topText: 'أكاديمية صفوة الحفاظ للقرآن الكريم',
+                botText: 'OFFICIAL ACADEMY SEAL',
+                crest: 'صفوة',
+                crestSub: 'AL-HUFFAZ',
+                microText: isEn ? 'OFFICIAL SEAL  ·  CERTIFIED  ·  EST. 2020' : 'ختم رسمي معتمد  ·  أكاديمية صفوة الحفاظ  ·  القرآن الكريم'
+            });
+
+            const set = (id, svg) => {
+                const el = document.getElementById(id);
+                if (el) el.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+            };
+            set('prev-seal-teacher', teacherSVG);
+            set('prev-seal-academy', academySVG);
+        };
+
+        /* الاسم القديم محفوظ: أي كود قديم بينادي عليه هيوصّل للراسم الجديد */
+        window.safwatPaintCertificateSeals = function (isEn) {
+            window.safwatRenderCertificateSeals(isEn);
         };
 
         window.updateCertificateLivePreview = function() {
@@ -5575,7 +5701,13 @@ window.submitCourseCertificateFromClassroom = async function(e) {
             document.getElementById('prev-cert-teacher-name').innerText = isEn ? (currentTeacherObj?.name_en || currentTeacherObj?.name_ar || 'Instructor') : (currentTeacherObj?.name_ar || 'فضيلة المعلم');
             document.getElementById('prev-cert-academy-seal-sub').innerText = isEn ? 'OFFICIAL SEAL' : 'ختم الاعتماد الرسمي';
             document.getElementById('prev-cert-date-lbl').innerText = isEn ? 'Issue Date & Verification' : 'تاريخ الإصدار والتوثيق';
-            document.getElementById('prev-cert-date').innerText = new Date().toISOString().split('T')[0];
+            const _nowCert = new Date();
+            const _p2 = (n) => String(n).padStart(2, '0');
+            document.getElementById('prev-cert-date').innerText = isEn
+                ? `${_nowCert.getFullYear()}-${_p2(_nowCert.getMonth() + 1)}-${_p2(_nowCert.getDate())}`
+                : `${_p2(_nowCert.getDate())}/${_p2(_nowCert.getMonth() + 1)}/${_nowCert.getFullYear()}`;
+            const _verifyEl = document.getElementById('prev-cert-verify');
+            if (_verifyEl) _verifyEl.innerText = isEn ? 'VERIFIED • #SH-2026' : 'موثّق • #SH-2026';
             if (typeof window.safwatPaintCertificateSeals === 'function') window.safwatPaintCertificateSeals(isEn);
         };
 
@@ -6358,10 +6490,11 @@ window.syncGlobalTeacherState = function() {
             if (typeof renderBookingGrid === 'function') renderBookingGrid();
 
             switchTab('reports');
-            const formSelect = document.getElementById('form-student-select');
-            if (formSelect) {
-                formSelect.value = studentId;
-                await onStudentChange(studentId);
+            if (typeof window.safwatOpenStudentReport === 'function') {
+                await window.safwatOpenStudentReport(studentId);
+            } else {
+                const formSelect = document.getElementById('form-student-select');
+                if (formSelect) { formSelect.value = studentId; await onStudentChange(studentId); }
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (e) {
@@ -7595,7 +7728,29 @@ window.syncGlobalTeacherState = function() {
     // =========================================================================
     // 7. 🏅 محرك الشهادة الملكية الموحد (html2canvas + إرسال الصورة عبر Green-API)
     // =========================================================================
+    /* [Safwat ExportName] الاسم في التصدير: لون ذهبي صريح بدون gradient ولا background-clip — الـ html2canvas بيرسمه لطخة رمادية */
+    window.safwatPrepCertificateForExport = function (doc) {
+        doc = doc || document;
+        const nameEl = doc.getElementById('prev-cert-student-name');
+        if (!nameEl) return;
+        nameEl.style.backgroundImage = 'none';
+        nameEl.style.background = 'none';
+        nameEl.style.webkitBackgroundClip = 'border-box';
+        nameEl.style.backgroundClip = 'border-box';
+        nameEl.style.color = '#8A5A0B';
+        nameEl.style.webkitTextFillColor = '#8A5A0B';
+        nameEl.style.textShadow = 'none';
+        const band = nameEl.parentElement;
+        if (band) {
+            band.style.backgroundImage = 'none';
+            band.style.backgroundColor = 'transparent';
+            band.style.borderTopColor = '#C59B27';
+            band.style.borderBottomColor = '#C59B27';
+        }
+    };
+
     function sanitizeClonedDocumentForHtml2Canvas(originalRoot, clonedDoc, clonedRoot) {
+        try { window.safwatPrepCertificateForExport(clonedDoc); } catch (e) {}
         clonedDoc.querySelectorAll('style').forEach(styleEl => {
             if (styleEl.textContent) {
                 styleEl.textContent = styleEl.textContent
@@ -9034,14 +9189,8 @@ window.syncGlobalTeacherState = function() {
     };
 
     // =========================================================================
-    // 10. 🎯 منظومة الأسئلة الفورية الموحدة + المؤثرات الصوتية + منصة التتويج (Podium)
+    // 10. 🔊 المؤثرات الصوتية (SafwatSoundFX) — بقي منها محرك الصوت فقط بعد حذف استوديو الأسئلة الفورية
     // =========================================================================
-    let quizQuestionsDraft = [];
-    let liveQuizChannel = null;
-    let activeQuizId = null;
-    let liveResponsesMap = {};
-    window.teacherPodiumEntries = {};
-
     window.SafwatSoundFX = {
         muted: false,
         ctx: null,
@@ -9091,11 +9240,6 @@ window.syncGlobalTeacherState = function() {
             ];
             notes.forEach(n => this.playTone(n.f, 'triangle', n.d, n.t, 0.24));
         }
-    };
-
-    window.toggleSafwatQuizMute = function(btn) {
-        window.SafwatSoundFX.muted = !window.SafwatSoundFX.muted;
-        if (btn) btn.innerHTML = window.SafwatSoundFX.muted ? '🔇 صامت' : '🔊 الصوت نشط';
     };
 
     window.getGuaranteedTeacherStudents = async function() {
@@ -9162,591 +9306,6 @@ window.syncGlobalTeacherState = function() {
                 el.innerHTML = sorted.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
             }
         });
-    };
-
-    window.onMcqTargetModeChange = async function(mode) {
-        await window.populateMcqStudentsLists();
-        document.getElementById('mcq-single-student-box')?.classList.toggle('hidden', mode !== 'single');
-        document.getElementById('mcq-group-students-box')?.classList.toggle('hidden', mode === 'single');
-    };
-
-    function injectLiveMCQAndPodiumStudioUI() {
-        const examSec = document.getElementById('sec-exams');
-        if (examSec && !document.getElementById('live-mcq-arena-card')) {
-            const studioHTML = `
-            <div id="live-mcq-arena-card" class="bg-white rounded-[2.2rem] border-2 border-indigo-500/40 shadow-2xl overflow-hidden mb-8">
-                <div class="bg-gradient-to-r from-[#041d15] via-[#093528] to-indigo-950 p-6 sm:p-8 text-white border-b border-amber-500/30 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
-                    <div>
-                        <span class="bg-amber-500/20 text-amber-700 border border-amber-400/40 text-[11px] font-black px-3.5 py-1 rounded-full">⚡ بث حي وتصحيح فوري تلقائي</span>
-                        <h3 class="text-2xl sm:text-3xl font-black text-amber-700 font-diwani mt-2">استوديو الأسئلة الفورية والمسابقات (اختيار من متعدد)</h3>
-                        <p class="text-xs text-slate-600 mt-1">أرسل سؤالاً واحداً سريعاً أو مسابقة كاملة (جماعي أو فردي)، وشاهد فوراً من أجاب صح ✅ ومن أخطأ ❌ مع منصة التتويج.</p>
-                    </div>
-                    <button type="button" onclick="fillReadyQuranTajweedQuestion()" class="bg-white/10 hover:bg-white/20 text-amber-700 border border-amber-400/40 text-xs font-black px-4 py-3 rounded-2xl cursor-pointer transition flex items-center gap-1.5 shrink-0">
-                        <span>🪄</span> <span>توليد سؤال قرآن/تجويد تلقائي</span>
-                    </button>
-                </div>
-
-                <div class="p-6 sm:p-8 grid grid-cols-1 xl:grid-cols-12 gap-8 bg-slate-50/60">
-                    <div class="xl:col-span-7 space-y-5">
-                        <div class="bg-white p-4 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                            <div>
-                                <label class="font-black text-slate-700 block mb-1">🎯 نظام السؤال:</label>
-                                <select id="mcq-mode-select" onchange="onMcqTargetModeChange(this.value)" class="w-full p-2.5 rounded-xl border-2 border-indigo-300 bg-indigo-50 text-indigo-950 font-black cursor-pointer">
-                                    <option value="group">👥 جماعي (مسابقة للطلاب المحددين)</option>
-                                    <option value="single">👤 فردي (لطالب واحد محدد فقط)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="font-black text-slate-700 block mb-1">⏱️ مؤقت الإجابة:</label>
-                                <select id="mcq-timer-select" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white font-bold cursor-pointer">
-                                    <option value="30">30 ثانية (سريع ⚡)</option>
-                                    <option value="60" selected>60 ثانية (دقيقة واحدة)</option>
-                                    <option value="120">دقيقتان (120 ثانية)</option>
-                                    <option value="0">مفتوح بدون مؤقت</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="font-black text-amber-800 block mb-1">⭐ مكافأة الإجابة الصحيحة:</label>
-                                <select id="mcq-stars-reward" class="w-full p-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 font-black cursor-pointer">
-                                    <option value="2" selected>+2 نجمة تلقائياً ⭐</option>
-                                    <option value="1">+1 نجمة تلقائياً ⭐</option>
-                                    <option value="3">+3 نجوم للمتفوقين 🌟</option>
-                                    <option value="0">بدون نجوم إضافية</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div id="mcq-single-student-box" class="hidden bg-amber-50 p-4 rounded-2xl border-2 border-amber-300 text-xs">
-                            <label class="font-black text-amber-950 block mb-1.5">👤 اختر الطالب المستهدف بالسؤال الفردي:</label>
-                            <select id="mcq-single-student-select" class="w-full p-3 rounded-xl border border-amber-400 bg-white font-black text-slate-900 cursor-pointer"></select>
-                        </div>
-
-                        <div id="mcq-group-students-box" class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2 text-xs">
-                            <div class="flex justify-between items-center">
-                                <span class="font-black text-slate-700">👥 الطلاب المشاركون في المسابقة الجماعية:</span>
-                                <div class="flex gap-1.5">
-                                    <button type="button" onclick="document.querySelectorAll('.mcq-target-stu-cb').forEach(c=>c.checked=true)" class="bg-emerald-100 text-emerald-800 font-black px-2.5 py-1 rounded-lg text-[10px] cursor-pointer">تحديد الكل ✅</button>
-                                    <button type="button" onclick="document.querySelectorAll('.mcq-target-stu-cb').forEach(c=>c.checked=false)" class="bg-rose-100 text-rose-800 font-black px-2.5 py-1 rounded-lg text-[10px] cursor-pointer">إلغاء الكل ❌</button>
-                                </div>
-                            </div>
-                            <div id="mcq-group-checkboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-32 overflow-y-auto custom-scrollbar pt-1"></div>
-                        </div>
-
-                        <div class="bg-white p-5 rounded-3xl border-2 border-emerald-500/40 shadow-sm space-y-4">
-                            <div class="flex justify-between items-center border-b pb-2.5">
-                                <h4 class="text-sm font-black text-emerald-950">❓ اكتب السؤال وحدد الإجابة الصحيحة (✅):</h4>
-                                <span id="mcq-draft-counter-badge" class="bg-indigo-100 text-indigo-800 text-[11px] font-black px-3 py-0.5 rounded-full">سؤال مباشر</span>
-                            </div>
-
-                            <input type="text" id="mcq-question-text" placeholder="اكتب نص السؤال هنا..." class="w-full p-3.5 rounded-2xl border-2 border-slate-300 focus:border-emerald-500 bg-slate-50 font-black text-sm text-slate-900 outline-none">
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <label class="flex items-center gap-2.5 p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50/50 cursor-pointer transition has-[:checked]:bg-emerald-100 has-[:checked]:border-emerald-600">
-                                    <input type="radio" name="mcq-correct-opt" value="0" checked class="w-5 h-5 accent-emerald-600 cursor-pointer">
-                                    <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white font-black text-xs flex items-center justify-center shrink-0">أ</span>
-                                    <input type="text" id="mcq-opt-0" placeholder="الخيار الأول (الصواب افتراضياً)" class="w-full bg-transparent font-black text-xs text-slate-900 outline-none">
-                                </label>
-                                <label class="flex items-center gap-2.5 p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 cursor-pointer transition has-[:checked]:bg-emerald-100 has-[:checked]:border-emerald-600">
-                                    <input type="radio" name="mcq-correct-opt" value="1" class="w-5 h-5 accent-emerald-600 cursor-pointer">
-                                    <span class="w-6 h-6 rounded-lg bg-slate-700 text-white font-black text-xs flex items-center justify-center shrink-0">ب</span>
-                                    <input type="text" id="mcq-opt-1" placeholder="الخيار الثاني" class="w-full bg-transparent font-black text-xs text-slate-900 outline-none">
-                                </label>
-                                <label class="flex items-center gap-2.5 p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 cursor-pointer transition has-[:checked]:bg-emerald-100 has-[:checked]:border-emerald-600">
-                                    <input type="radio" name="mcq-correct-opt" value="2" class="w-5 h-5 accent-emerald-600 cursor-pointer">
-                                    <span class="w-6 h-6 rounded-lg bg-slate-700 text-white font-black text-xs flex items-center justify-center shrink-0">ج</span>
-                                    <input type="text" id="mcq-opt-2" placeholder="الخيار الثالث" class="w-full bg-transparent font-black text-xs text-slate-900 outline-none">
-                                </label>
-                                <label class="flex items-center gap-2.5 p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 cursor-pointer transition has-[:checked]:bg-emerald-100 has-[:checked]:border-emerald-600">
-                                    <input type="radio" name="mcq-correct-opt" value="3" class="w-5 h-5 accent-emerald-600 cursor-pointer">
-                                    <span class="w-6 h-6 rounded-lg bg-slate-700 text-white font-black text-xs flex items-center justify-center shrink-0">د</span>
-                                    <input type="text" id="mcq-opt-3" placeholder="الخيار الرابع" class="w-full bg-transparent font-black text-xs text-slate-900 outline-none">
-                                </label>
-                            </div>
-
-                            <div id="mcq-draft-questions-list" class="hidden space-y-2 pt-2 border-t border-slate-200"></div>
-
-                            <div class="flex flex-wrap gap-2.5 pt-2">
-                                <button type="button" onclick="addQuestionToMcqDraft()" class="bg-slate-800 hover:bg-slate-900 text-amber-300 font-black text-xs px-4 py-3.5 rounded-2xl cursor-pointer transition">➕ إضافة سؤال آخر للمسابقة</button>
-                                <button type="button" onclick="launchLiveMcqQuizNow()" class="flex-1 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm py-3.5 px-6 rounded-2xl cursor-pointer shadow-lg transition">🚀 إرسال وبث السؤال للطلاب الآن!</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="xl:col-span-5 bg-slate-900 text-white rounded-3xl p-5 border-2 border-emerald-500/40 shadow-xl flex flex-col justify-between">
-                        <div class="space-y-4">
-                            <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-2">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
-                                    <div>
-                                        <h4 class="font-black text-sm text-amber-700">📡 لوحة رصد الإجابات الفورية</h4>
-                                        <p id="mcq-active-quiz-title-lbl" class="text-[11px] text-slate-600 font-bold">تظهر هنا إجابات الطلاب لحظة بلحظة</p>
-                                    </div>
-                                </div>
-                                <div class="flex items-center gap-1.5">
-                                    <button type="button" onclick="toggleSafwatQuizMute(this)" class="bg-white/10 hover:bg-white/20 text-amber-200 text-[10px] font-black px-2.5 py-1.5 rounded-xl cursor-pointer">🔊 الصوت نشط</button>
-                                    <button type="button" onclick="openAndBroadcastWinnersPodium()" class="bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 text-[11px] font-black px-3 py-1.5 rounded-xl cursor-pointer shadow-md">🏆 تتويج الأوائل</button>
-                                    <button type="button" onclick="refreshMcqLeaderboardFromDB()" class="bg-white/10 hover:bg-white/20 text-xs font-black px-2.5 py-1.5 rounded-xl cursor-pointer">🔄</button>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-3 gap-2.5 text-center">
-                                <div class="bg-emerald-950/80 border border-emerald-500/40 p-3 rounded-2xl"><span class="text-[10px] text-emerald-300 font-bold block">أجابوا صح ✅</span><strong id="mcq-stat-correct" class="text-2xl font-mono font-black text-emerald-700">0</strong></div>
-                                <div class="bg-rose-950/80 border border-rose-500/40 p-3 rounded-2xl"><span class="text-[10px] text-rose-300 font-bold block">أجابوا خطأ ❌</span><strong id="mcq-stat-wrong" class="text-2xl font-mono font-black text-rose-400">0</strong></div>
-                                <div class="bg-slate-800/90 border border-slate-700 p-3 rounded-2xl"><span class="text-[10px] text-slate-300 font-bold block">قيد الحل ⏳</span><strong id="mcq-stat-pending" class="text-2xl font-mono font-black text-amber-300">0</strong></div>
-                            </div>
-
-                            <div id="mcq-live-responses-list" class="space-y-2.5 max-h-[380px] overflow-y-auto custom-scrollbar pr-1">
-                                <div class="text-center py-14 text-slate-700 font-bold text-xs">أرسل سؤالاً للطلاب لتظهر هنا نتائجهم وإجاباتهم بالتفصيل لحظة بلحظة.</div>
-                            </div>
-                        </div>
-
-                        <div class="pt-3 border-t border-slate-800 mt-4 flex items-center gap-2 text-xs">
-                            <span class="text-slate-600 font-bold shrink-0">📜 مسابقات سابقة:</span>
-                            <select id="mcq-history-picker" onchange="loadPreviousMcqQuizResults(this.value)" class="flex-1 bg-slate-950 border border-slate-700 text-amber-200 p-2 rounded-xl font-bold outline-none cursor-pointer"></select>
-                        </div>
-                    </div>
-                </div>
-            </div>`;
-            examSec.insertAdjacentHTML('afterbegin', studioHTML);
-        }
-
-        if (!document.getElementById('royal-podium-modal')) {
-            const podiumModalHTML = `
-            <div id="royal-podium-modal" class="hidden fixed inset-0 bg-slate-950/92 z-[950] flex items-center justify-center p-4 backdrop-blur-md" dir="rtl">
-                <div class="bg-gradient-to-b from-[#041d15] via-[#07271d] to-slate-950 border-[3px] border-[#D4AF37] w-full max-w-3xl rounded-[2.5rem] shadow-[0_25px_90px_rgba(212,175,55,0.35)] p-6 sm:p-8 text-white relative overflow-hidden">
-                    <div class="relative z-10 flex items-center justify-between border-b border-white/10 pb-4">
-                        <div class="flex items-center gap-3">
-                            <span class="text-3xl">👑</span>
-                            <div>
-                                <h3 class="text-xl sm:text-2xl font-black text-amber-700 font-diwani">منصة تتويج فرسان المسابقة القرآنية</h3>
-                                <p id="podium-quiz-title-sub" class="text-xs text-emerald-700 font-bold">الترتيب حسب أعلى درجة ثم أسرع وقت إجابة ⚡</p>
-                            </div>
-                        </div>
-                        <button type="button" onclick="document.getElementById('royal-podium-modal').classList.add('hidden')" class="w-9 h-9 rounded-full bg-white/10 hover:bg-rose-600 text-white font-black cursor-pointer">✕</button>
-                    </div>
-                    <div id="podium-stage-columns" class="relative z-10 grid grid-cols-3 gap-3 sm:gap-5 items-end pt-14 pb-4 px-2 sm:px-8 min-h-[340px] text-center"></div>
-                    <div id="podium-runners-up-list" class="relative z-10 bg-black/35 border border-white/10 rounded-2xl p-3 max-h-32 overflow-y-auto custom-scrollbar space-y-1.5 text-xs mb-5"></div>
-                    <div class="relative z-10 flex flex-wrap justify-center gap-3 pt-2 border-t border-white/10">
-                        <button type="button" onclick="sharePodiumHonorRollToWhatsApp()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs px-6 py-3.5 rounded-2xl cursor-pointer shadow-lg">📲 إرسال لوحة شرف الفائزين للواتساب</button>
-                        <button type="button" onclick="openAndBroadcastWinnersPodium(true)" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-6 py-3.5 rounded-2xl cursor-pointer shadow-lg">📡 إعادة بث التتويج للطلاب</button>
-                    </div>
-                </div>
-            </div>`;
-            document.body.insertAdjacentHTML('beforeend', podiumModalHTML);
-        }
-
-        window.populateMcqStudentsLists();
-        setupTeacherLiveQuizChannel();
-        loadMcqHistoryDropdown();
-    }
-
-    const readyQuranQuestionsBank = [
-        { q: 'ما حكم النون الساكنة في قوله تعالى: ﴿مَنْ آمَنَ﴾؟', opts: ['إظهار حلقي', 'إدغام بغنة', 'إخفاء حقيقي', 'إقلاب'], correct: 0 },
-        { q: 'ما حكم الميم الساكنة في قوله تعالى: ﴿لَهُم مَّا يَشَاءُونَ﴾؟', opts: ['إدغام مثلين صغير بغنة', 'إخفاء شفوي', 'إظهار شفوي', 'إقلاب'], correct: 0 },
-        { q: 'كم مقدار مد اللين عند الوقف على قوله تعالى: ﴿مِنْ خَوْفٍ﴾؟', opts: ['2 أو 4 أو 6 حركات', 'حركتان فقط وجوباً', '5 حركات فقط', 'لا مد فيها'], correct: 0 },
-        { q: 'ما نوع المد في كلمة ﴿الْحَاقَّةُ﴾ وكم مقداره؟', opts: ['مد لازم كلمي مثقل (6 حركات)', 'مد واجب متصل (4 حركات)', 'مد جائز منفصل', 'مد بدل'], correct: 0 },
-        { q: 'ما هي حروف القلقلة المجموعة في قول ابن الجزري؟', opts: ['قُطْبُ جَدٍّ', 'يَرْمَلُونَ', 'خُصَّ ضَغْطٍ قِظْ', 'حَيٌّ طَهُرَ'], correct: 0 },
-        { q: 'ما حكم التنوين في قوله تعالى: ﴿سَمِيعٌ بَصِيرٌ﴾؟', opts: ['إقلاب (قلب التنوين ميماً مخفاة بغنة)', 'إظهار حلقي', 'إدغام بغير غنة', 'إخفاء حقيقي'], correct: 0 },
-        { q: 'أكمل الآية الكريمة من سورة النبأ: ﴿وَجَعَلْنَا النَّهَارَ ...﴾', opts: ['مَعَاشًا', 'سُبَاتًا', 'لِبَاسًا', 'سِرَاجًا'], correct: 0 }
-    ];
-
-    window.fillReadyQuranTajweedQuestion = function() {
-        const item = readyQuranQuestionsBank[Math.floor(Math.random() * readyQuranQuestionsBank.length)];
-        const correctText = item.opts[item.correct];
-        const shuffled = [...item.opts].sort(() => Math.random() - 0.5);
-        const newCorrectIdx = shuffled.indexOf(correctText);
-
-        document.getElementById('mcq-question-text').value = item.q;
-        shuffled.forEach((optText, idx) => { document.getElementById(`mcq-opt-${idx}`).value = optText; });
-        const radios = document.querySelectorAll('input[name="mcq-correct-opt"]');
-        if (radios[newCorrectIdx]) radios[newCorrectIdx].checked = true;
-        showToast('🪄 تم توليد سؤال تجويد/قرآن وتحديد الإجابة الصحيحة تلقائياً!', 'info');
-    };
-
-    function readCurrentInputQuestion() {
-        const qText = document.getElementById('mcq-question-text')?.value.trim();
-        const opts = [0, 1, 2, 3].map(i => document.getElementById(`mcq-opt-${i}`)?.value.trim());
-        const checkedRadio = document.querySelector('input[name="mcq-correct-opt"]:checked');
-        const correctIdx = checkedRadio ? parseInt(checkedRadio.value, 10) : 0;
-        if (!qText || opts.some(o => !o)) return null;
-        return { q: qText, opts, correct: correctIdx };
-    }
-
-    window.addQuestionToMcqDraft = function() {
-        const qObj = readCurrentInputQuestion();
-        if (!qObj) return showToast('⚠️ يرجى كتابة نص السؤال والـ 4 اختيارات أولاً!', 'warning');
-        quizQuestionsDraft.push(qObj);
-        document.getElementById('mcq-question-text').value = '';
-        [0, 1, 2, 3].forEach(i => { document.getElementById(`mcq-opt-${i}`).value = ''; });
-        renderMcqDraftList();
-        showToast(`✅ تمت إضافة السؤال رقم (${quizQuestionsDraft.length}) للمسابقة!`, 'success');
-    };
-
-    function renderMcqDraftList() {
-        const listEl = document.getElementById('mcq-draft-questions-list');
-        const badge = document.getElementById('mcq-draft-counter-badge');
-        if (!listEl) return;
-
-        if (quizQuestionsDraft.length === 0) {
-            listEl.classList.add('hidden');
-            if (badge) badge.innerText = 'سؤال مباشر';
-            return;
-        }
-        listEl.classList.remove('hidden');
-        if (badge) badge.innerText = `${quizQuestionsDraft.length} أسئلة جاهزة للبث`;
-
-        listEl.innerHTML = quizQuestionsDraft.map((item, idx) => `
-            <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2 rounded-xl border text-xs">
-                <div class="truncate">
-                    <span class="font-black text-indigo-700 ml-1">س${idx + 1}:</span>
-                    <span class="font-bold text-slate-800">${escHtml(item.q)}</span>
-                    <span class="text-[10px] bg-emerald-100 text-emerald-800 font-black px-2 py-0.5 rounded mr-2">✅ الصواب: ${escHtml(item.opts[item.correct])}</span>
-                </div>
-                <button type="button" onclick="removeMcqDraftQuestion(${idx})" class="text-rose-500 font-black px-2 cursor-pointer">✕</button>
-            </div>`).join('');
-    }
-
-    window.removeMcqDraftQuestion = function(idx) {
-        quizQuestionsDraft.splice(idx, 1);
-        renderMcqDraftList();
-    };
-
-    window.launchLiveMcqQuizNow = async function() {
-        await window.populateMcqStudentsLists();
-        const currentTyped = readCurrentInputQuestion();
-        if (currentTyped) quizQuestionsDraft.push(currentTyped);
-
-        if (quizQuestionsDraft.length === 0) {
-            return showToast('⚠️ يرجى كتابة السؤال والـ 4 اختيارات أولاً قبل الإرسال!', 'warning');
-        }
-
-        const mode = document.getElementById('mcq-mode-select')?.value || 'group';
-        let targetNames = [];
-
-        if (mode === 'single') {
-            const singleName = document.getElementById('mcq-single-student-select')?.value;
-            if (singleName) targetNames = [singleName];
-        } else {
-            targetNames = Array.from(document.querySelectorAll('.mcq-target-stu-cb:checked')).map(cb => cb.value);
-        }
-
-        if (targetNames.length === 0) {
-            return showToast('⚠️ يرجى تحديد طالب واحد على الأقل لإرسال السؤال إليه!', 'warning');
-        }
-
-        const timerSecs = parseInt(document.getElementById('mcq-timer-select')?.value || '60', 10);
-        const rewardStars = parseInt(document.getElementById('mcq-stars-reward')?.value || '2', 10);
-        const quizId = 'QZ_' + Date.now();
-        activeQuizId = quizId;
-
-        const firstQPreview = quizQuestionsDraft[0].q.substring(0, 38);
-        const quizTitle = `[${quizId}] ${mode === 'single' ? 'سؤال فردي' : 'مسابقة جماعية'}: ${firstQPreview}...`;
-
-        const payloadObj = {
-            quiz_id: quizId,
-            title: quizTitle,
-            teacher_id: currentTeacherId,
-            teacher_name: currentTeacherObj?.name_ar || 'فضيلة المعلم',
-            mode,
-            timer_secs: timerSecs,
-            reward_stars: rewardStars,
-            target_students: targetNames,
-            questions: [...quizQuestionsDraft],
-            created_at: new Date().toISOString()
-        };
-
-        const encodedUrlPayload = `[LIVE_MCQ_QUIZ]${JSON.stringify(payloadObj)}`;
-
-        try {
-            await supabaseClient.from('exams').insert([{
-                teacher_id: currentTeacherId,
-                title: quizTitle,
-                exam_url: encodedUrlPayload,
-                expiry_date: new Date(Date.now() + 3 * 86400000).toISOString().split('T')[0],
-                target_students: targetNames
-            }]);
-
-            if (liveQuizChannel) {
-                liveQuizChannel.send({ type: 'broadcast', event: 'live_mcq_launched', payload: payloadObj });
-            }
-
-            const notifs = targetNames.map(stuName => ({
-                target: stuName,
-                type: 'warning',
-                title: `🎯 سؤال تفاعلي جديد من معلمك!`,
-                body: `أجب الآن عن السؤال التفاعلي (${firstQPreview}...) واحصل على +${rewardStars} نجوم فورية!`
-            }));
-            await supabaseClient.from('student_notifications').insert(notifs);
-
-            liveResponsesMap = {};
-            window.teacherPodiumEntries = {};
-            targetNames.forEach(name => { liveResponsesMap[name] = { status: 'pending', studentName: name }; });
-
-            document.getElementById('mcq-active-quiz-title-lbl').innerText = `${quizTitle} (${targetNames.length} طلاب)`;
-            renderLiveMcqResponsesBoard();
-            loadMcqHistoryDropdown();
-
-            quizQuestionsDraft = [];
-            document.getElementById('mcq-question-text').value = '';
-            [0, 1, 2, 3].forEach(i => { document.getElementById(`mcq-opt-${i}`).value = ''; });
-            renderMcqDraftList();
-
-            showToast(`🚀 تم بث السؤال بنجاح لـ (${targetNames.length}) طالب!`, 'success');
-        } catch (err) { showToast('❌ ' + err.message, 'error'); }
-    };
-
-    function setupTeacherLiveQuizChannel() {
-        if (liveQuizChannel) supabaseClient.removeChannel(liveQuizChannel);
-
-        liveQuizChannel = supabaseClient.channel('safwat_live_quiz_arena', { config: { broadcast: { self: false } } });
-
-        liveQuizChannel.on('broadcast', { event: 'live_mcq_student_answered' }, (msg) => {
-            const p = msg.payload;
-            if (!p || !p.student_name) return;
-
-            if (p.all_correct) window.SafwatSoundFX.correct();
-            else window.SafwatSoundFX.wrong();
-
-            liveResponsesMap[p.student_name] = {
-                status: p.all_correct ? 'correct' : (p.score > 0 ? 'partial' : 'wrong'),
-                studentName: p.student_name,
-                score: p.score,
-                max: p.max_score,
-                percentage: p.percentage,
-                summaryText: p.answers_summary || '',
-                answeredAt: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-            };
-
-            window.teacherPodiumEntries[p.student_name] = {
-                studentId: p.student_id,
-                studentName: p.student_name,
-                score: Number(p.score) || 0,
-                maxScore: Number(p.max_score) || 1,
-                elapsedSecs: Number(p.elapsed_secs) || 15,
-                allCorrect: Boolean(p.all_correct)
-            };
-
-            renderLiveMcqResponsesBoard();
-            showToast(
-                p.all_correct
-                    ? `🎉 أجاب الطالب (${p.student_name}) إجابة صحيحة 100%! ✅`
-                    : `📩 وصلت إجابة الطالب (${p.student_name}) — الدرجة: ${p.score}/${p.max_score}`,
-                p.all_correct ? 'success' : 'warning'
-            );
-        }).subscribe();
-
-        if (!window.mcqGradesDbSub) {
-            window.mcqGradesDbSub = supabaseClient.channel('mcq_grades_db_listener')
-                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'exam_grades' }, () => {
-                    window.refreshMcqLeaderboardFromDB();
-                }).subscribe();
-        }
-    }
-
-    function renderLiveMcqResponsesBoard() {
-        const listEl = document.getElementById('mcq-live-responses-list');
-        if (!listEl) return;
-
-        const entries = Object.values(liveResponsesMap);
-        if (entries.length === 0) return;
-
-        let correctCount = 0, wrongCount = 0, pendingCount = 0;
-        entries.forEach(e => {
-            if (e.status === 'correct') correctCount++;
-            else if (e.status === 'wrong' || e.status === 'partial') wrongCount++;
-            else pendingCount++;
-        });
-
-        if (document.getElementById('mcq-stat-correct')) document.getElementById('mcq-stat-correct').innerText = correctCount;
-        if (document.getElementById('mcq-stat-wrong')) document.getElementById('mcq-stat-wrong').innerText = wrongCount;
-        if (document.getElementById('mcq-stat-pending')) document.getElementById('mcq-stat-pending').innerText = pendingCount;
-
-        const orderWeight = { correct: 1, partial: 2, wrong: 3, pending: 4 };
-        entries.sort((a, b) => (orderWeight[a.status] || 4) - (orderWeight[b.status] || 4));
-
-        listEl.innerHTML = entries.map(item => {
-            if (item.status === 'pending') {
-                return `
-                    <div class="bg-slate-800/60 border border-slate-700 p-3.5 rounded-2xl flex items-center justify-between text-xs">
-                        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span><strong class="font-black text-slate-700">👤 ${item.studentName}</strong></div>
-                        <span class="bg-slate-700 text-amber-700 text-[10px] font-black px-2.5 py-1 rounded-full">⏳ جاري الحل...</span>
-                    </div>`;
-            }
-            const isFullRight = item.status === 'correct';
-            return `
-                <div class="p-3.5 rounded-2xl border-2 ${isFullRight ? 'bg-slate-950/75 border-emerald-500/60' : 'bg-rose-950/70 border-rose-500/60'} space-y-1.5 text-xs transition">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2"><span class="text-base">${isFullRight ? '✅' : '❌'}</span><strong class="font-black text-white text-sm">${item.studentName}</strong></div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-[10px] font-mono text-slate-600">${item.answeredAt || ''}</span>
-                            <span class="px-2.5 py-0.5 rounded-full font-mono font-black text-xs ${isFullRight ? 'bg-emerald-500 text-slate-950' : 'bg-rose-500 text-white'}">${item.score} / ${item.max}</span>
-                        </div>
-                    </div>
-                    <p class="text-[11px] font-bold ${isFullRight ? 'text-emerald-200' : 'text-rose-200'} bg-black/30 p-2 rounded-xl leading-relaxed">${item.summaryText || (isFullRight ? 'أجاب إجابة صحيحة متقنة 🌟' : 'إجابة خاطئة')}</p>
-                </div>`;
-        }).join('');
-    }
-
-    window.refreshMcqLeaderboardFromDB = async function() {
-        const pickerVal = document.getElementById('mcq-history-picker')?.value;
-        const targetTitle = pickerVal || document.getElementById('mcq-active-quiz-title-lbl')?.innerText?.split(' (')[0];
-        if (targetTitle) await window.loadPreviousMcqQuizResults(targetTitle);
-    };
-
-    async function loadMcqHistoryDropdown() {
-        const picker = document.getElementById('mcq-history-picker');
-        if (!picker || !currentTeacherId) return;
-        try {
-            const { data: exams } = await supabaseClient.from('exams').select('*').eq('teacher_id', currentTeacherId).order('created_at', { ascending: false }).limit(20);
-            const mcqExams = (exams || []).filter(ex => String(ex.exam_url || '').startsWith('[LIVE_MCQ_QUIZ]'));
-            picker.innerHTML = `<option value="">-- اختر مسابقة لعرض إجابات الطلاب --</option>` + mcqExams.map(ex => `<option value="${ex.title}">${ex.title}</option>`).join('');
-        } catch (e) {}
-    }
-
-    window.loadPreviousMcqQuizResults = async function(examTitle) {
-        if (!examTitle) return;
-        try {
-            const [examRes, gradesRes] = await Promise.all([
-                supabaseClient.from('exams').select('*').eq('title', examTitle).maybeSingle(),
-                supabaseClient.from('exam_grades').select('*').eq('exam_title', examTitle)
-            ]);
-
-            liveResponsesMap = {};
-            const targets = examRes.data?.target_students || (dbStudents || []).map(s => s.name);
-            targets.forEach(stuName => { liveResponsesMap[stuName] = { status: 'pending', studentName: stuName }; });
-
-            (gradesRes.data || []).forEach(g => {
-                const std = (dbStudents || []).find(s => String(s.id) === String(g.student_id));
-                const stuName = std ? std.name : ('طالب #' + g.student_id);
-                const isFull = Number(g.score) >= Number(g.max_score);
-                liveResponsesMap[stuName] = {
-                    status: isFull ? 'correct' : 'wrong',
-                    studentName: stuName,
-                    score: g.score,
-                    max: g.max_score,
-                    percentage: g.percentage,
-                    summaryText: g.teacher_notes || '',
-                    answeredAt: g.created_at ? new Date(g.created_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : ''
-                };
-            });
-
-            document.getElementById('mcq-active-quiz-title-lbl').innerText = examTitle;
-            renderLiveMcqResponsesBoard();
-        } catch (e) {}
-    };
-
-    window.openAndBroadcastWinnersPodium = async function(onlyBroadcast = false) {
-        const quizTitle = document.getElementById('mcq-active-quiz-title-lbl')?.innerText?.split(' (')[0] || 'مسابقة القرآن والتجويد التفاعلية';
-
-        try {
-            const { data: dbGrades } = await supabaseClient.from('exam_grades').select('*').eq('exam_title', quizTitle).order('created_at', { ascending: true });
-            (dbGrades || []).forEach((g, idx) => {
-                const std = (dbStudents || []).find(s => String(s.id) === String(g.student_id));
-                const sName = std ? std.name : ('طالب #' + g.student_id);
-                if (!window.teacherPodiumEntries[sName]) {
-                    const timeMatch = String(g.teacher_notes || '').match(/⏱️\s*([\d.]+)s/);
-                    window.teacherPodiumEntries[sName] = {
-                        studentId: g.student_id,
-                        studentName: sName,
-                        score: Number(g.score) || 0,
-                        maxScore: Number(g.max_score) || 1,
-                        elapsedSecs: timeMatch ? parseFloat(timeMatch[1]) : (10 + idx * 2)
-                    };
-                }
-            });
-        } catch (e) {}
-
-        const participants = Object.values(window.teacherPodiumEntries);
-        if (participants.length === 0) return showToast('⚠️ لم يقم أي طالب بالإجابة بعد لعرض منصة التتويج!', 'warning');
-
-        participants.sort((a, b) => b.score !== a.score ? b.score - a.score : (a.elapsedSecs || 999) - (b.elapsedSecs || 999));
-
-        window.renderPodiumColumnsDOM('podium-stage-columns', 'podium-runners-up-list', participants, quizTitle);
-        document.getElementById('royal-podium-modal')?.classList.remove('hidden');
-
-        window.SafwatSoundFX.fanfare();
-        window.launchRoyalConfettiCelebration();
-
-        if (liveQuizChannel) {
-            liveQuizChannel.send({ type: 'broadcast', event: 'live_mcq_podium_reveal', payload: { quiz_title: quizTitle, rankings: participants } });
-        }
-        if (onlyBroadcast) showToast('📡 تم بث شاشة تتويج الأوائل لجميع الطلاب الآن!', 'success');
-    };
-
-    window.renderPodiumColumnsDOM = function(stageId, runnersId, sortedList, titleText) {
-        const stageEl = document.getElementById(stageId);
-        const runnersEl = document.getElementById(runnersId);
-        const subEl = document.getElementById('podium-quiz-title-sub');
-        if (subEl && titleText) subEl.innerText = titleText;
-        if (!stageEl) return;
-
-        const getAvatar = (name) => {
-            const st = (dbStudents || []).find(s => s.name === name);
-            return st?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(name || 'S')}&background=047857&color=fff`;
-        };
-
-        const buildCol = (item, rank) => {
-            if (!item) return `<div class="opacity-20 text-xs pb-8">---</div>`;
-            const isFirst = rank === 1;
-            const medal = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : '🥉');
-            const barClass = rank === 1
-                ? 'podium-bar-1 bg-gradient-to-t from-amber-600 via-amber-500 to-yellow-300 text-slate-950 border-2 border-yellow-200 shadow-[0_0_35px_rgba(251,191,36,0.5)]'
-                : (rank === 2
-                    ? 'podium-bar-2 bg-gradient-to-t from-slate-500 via-slate-300 to-white text-slate-900 border-2 border-slate-200'
-                    : 'podium-bar-3 bg-gradient-to-t from-amber-900 via-amber-700 to-amber-500 text-white border-2 border-amber-400');
-
-            return `
-            <div class="flex flex-col items-center justify-end">
-                <div class="relative mb-2 flex flex-col items-center">
-                    ${isFirst ? `<span class="text-3xl animate-crown -mb-2 z-10">👑</span>` : `<span class="text-xl mb-1">${medal}</span>`}
-                    <img src="${safeUrl(getAvatar(item.studentName), '#', true)}" class="${isFirst ? 'w-20 h-20 ring-4 ring-amber-400' : 'w-14 h-14 ring-2 ring-white/60'} rounded-2xl object-cover shadow-xl">
-                    <h4 class="font-black ${isFirst ? 'text-sm sm:text-base text-amber-300' : 'text-xs sm:text-sm text-white'} mt-2 truncate max-w-[120px]">${item.studentName}</h4>
-                    <span class="text-[10px] font-mono text-emerald-300 font-bold">⚡ ${item.elapsedSecs || 12}s</span>
-                </div>
-                <div class="w-full rounded-t-3xl ${barClass} flex flex-col items-center justify-between p-3">
-                    <span class="text-2xl sm:text-3xl font-black font-mono">#${rank}</span>
-                    <span class="text-xs font-mono font-black bg-black/20 px-2.5 py-1 rounded-xl">${item.score}/${item.maxScore}</span>
-                </div>
-            </div>`;
-        };
-
-        stageEl.innerHTML = buildCol(sortedList[1] || null, 2) + buildCol(sortedList[0] || null, 1) + buildCol(sortedList[2] || null, 3);
-
-        if (runnersEl) {
-            const rest = sortedList.slice(3);
-            runnersEl.classList.toggle('hidden', rest.length === 0);
-            runnersEl.innerHTML = rest.map((r, i) => `
-                <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-white/5">
-                    <span class="font-bold">#${i + 4} — 👤 ${r.studentName}</span>
-                    <span class="font-mono font-black text-amber-700">${r.score}/${r.maxScore} (⚡ ${r.elapsedSecs}s)</span>
-                </div>`).join('');
-        }
-    };
-
-    window.launchRoyalConfettiCelebration = function() {
-        if (typeof confetti !== 'function') return;
-        confetti({ particleCount: 90, spread: 80, origin: { y: 0.6 } });
-        setTimeout(() => confetti({ particleCount: 60, angle: 60, spread: 55, origin: { x: 0 } }), 300);
-        setTimeout(() => confetti({ particleCount: 60, angle: 120, spread: 55, origin: { x: 1 } }), 500);
-    };
-
-    window.sharePodiumHonorRollToWhatsApp = function() {
-        const list = Object.values(window.teacherPodiumEntries).sort((a, b) => b.score - a.score || a.elapsedSecs - b.elapsedSecs);
-        if (list.length === 0) return;
-
-        const quizTitle = document.getElementById('mcq-active-quiz-title-lbl')?.innerText?.split(' (')[0] || 'المسابقة القرآنية التفاعلية';
-        const medals = ['🥇 المركز الأول:', '🥈 المركز الثاني:', '🥉 المركز الثالث:'];
-        let lines = [`🕌 *أكاديمية صفوة الحفاظ للقرآن الكريم*`, `🏆 *لوحة شرف الفائزين في: ${quizTitle}*`, `━━━━━━━━━━━━━━━━━━`];
-
-        list.slice(0, 3).forEach((item, idx) => {
-            lines.push(`${medals[idx]} *${item.studentName}* — (${item.score}/${item.maxScore}) ⚡ زمن الإجابة: ${item.elapsedSecs} ثانية`);
-        });
-        if (list.length > 3) {
-            lines.push(`━━━━━━━━━━━━━━━━━━`, `🌟 *بقية الأبطال المشاركين:*`);
-            list.slice(3).forEach((item, idx) => lines.push(`${idx + 4}. ${item.studentName} (${item.score}/${item.maxScore})`));
-        }
-        lines.push(`━━━━━━━━━━━━━━━━━━`, `✨ *مبارك لفرسان القرآن الكريم، وزادكم الله علماً وإتقاناً!*`);
-        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
     };
 
     // =========================================================================
@@ -9955,7 +9514,6 @@ window.syncGlobalTeacherState = function() {
         if (typeof window.syncGlobalTeacherState === 'function') window.syncGlobalTeacherState();
         injectDynamicControlsAndLinks();
         buildHeaderToolsAndWhiteboardDOM();
-        injectLiveMCQAndPodiumStudioUI();
         window.initTeacherBranchBranding();
         window.syncScheduleWithStudentWinterTime(false);
         if (typeof fetchTeacherNotifications === 'function') fetchTeacherNotifications();
@@ -10990,37 +10548,6 @@ window.syncGlobalTeacherState = function() {
         document.getElementById('exam-grading-card-section')?.scrollIntoView({ behavior: 'smooth' });
     };
 
-    // 6. ضبط اتجاه وترجمة استوديو الأسئلة التفاعلية + إضافة عداد ثوانٍ حي أمام المعلم
-    const arenaCard = document.getElementById('live-mcq-arena-card');
-    if (arenaCard) {
-        arenaCard.setAttribute('dir', 'rtl');
-    }
-
-    const _origLaunchMcq = window.launchLiveMcqQuizNow;
-    window.launchLiveMcqQuizNow = async function() {
-        const timerSecs = parseInt(document.getElementById('mcq-timer-select')?.value || '60', 10);
-        if (typeof _origLaunchMcq === 'function') {
-            await _origLaunchMcq();
-        }
-        // تشغيل عداد ثوانٍ مرئي أمام المعلم لمتابعة الوقت المتبقي للطلاب
-        if (timerSecs > 0) {
-            clearInterval(teacherQuizTimerInterval);
-            let rem = timerSecs;
-            const titleLbl = document.getElementById('mcq-active-quiz-title-lbl');
-            const baseText = titleLbl ? titleLbl.innerText : '';
-            teacherQuizTimerInterval = setInterval(() => {
-                rem--;
-                if (titleLbl) {
-                    if (rem > 0) {
-                        titleLbl.innerHTML = `<span class="text-amber-300 font-mono font-black">⏱️ باقي ${rem} ثانية</span> — ${baseText}`;
-                    } else {
-                        titleLbl.innerHTML = `<span class="text-emerald-400 font-black">✔️ انتهى وقت السؤال</span> — ${baseText}`;
-                        clearInterval(teacherQuizTimerInterval);
-                    }
-                }
-            }, 1000);
-        }
-    };
 
     setTimeout(() => {
         const stuId = document.getElementById('exam-student-select')?.value;
@@ -11086,10 +10613,11 @@ document.getElementById('exam-student-select')?.addEventListener('change', funct
             if (typeof renderBookingGrid === 'function') renderBookingGrid();
 
             switchTab('reports');
-            const formSelect = document.getElementById('form-student-select');
-            if (formSelect) {
-                formSelect.value = studentId;
-                await onStudentChange(studentId);
+            if (typeof window.safwatOpenStudentReport === 'function') {
+                await window.safwatOpenStudentReport(studentId);
+            } else {
+                const formSelect = document.getElementById('form-student-select');
+                if (formSelect) { formSelect.value = studentId; await onStudentChange(studentId); }
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (e) {
@@ -11977,7 +11505,10 @@ const smTimer = setInterval(() => {
                 MT.loaded = true;
                 if (st) st.innerText = T('عدد مواضع التشابه: ', 'Similarity spots: ') + digits(MT.entries.length);
             } catch (e) {
-                if (st) st.innerText = T('تعذر تحميل بيانات المتشابهات — تأكد من الإنترنت', 'Could not load mutashabihat data — check connection');
+                console.error('[Mutashabihat] corpus fetch failed:', e);
+                if (st) st.innerText = T(
+                    'تعذر تحميل بيانات المتشابهات من GitHub — لو الموقع فيه Content-Security-Policy لازم يسمح بـ raw.githubusercontent.com و quran-json.risanb.com في connect-src. البطاقات والمهام بتشتغل عادي بدونها.',
+                    'Could not load the mutashabihat corpus from GitHub — if the site sets a Content-Security-Policy, connect-src must allow raw.githubusercontent.com and quran-json.risanb.com. Cards and assignments work without it.');
             }
             MT.loading = false;
         }
@@ -12022,10 +11553,17 @@ const smTimer = setInterval(() => {
         }
 
         function mtFillSurahSelect() {
-            const sel = document.getElementById('mt-surah'); if (!sel || sel.dataset.filled) return;
-            const list = (typeof quranSurahs !== 'undefined' && quranSurahs) || [];
-            sel.innerHTML = '<option value="0">' + T('📚 كل السور', '📚 All surahs') + '</option>' +
-                list.map(s => '<option value="' + s.id + '">' + s.id + '. ' + (isAr() ? s.ar : (s.en || s.ar)) + '</option>').join('');
+            const sel = document.getElementById('mt-surah'); if (!sel) return;
+            /* [Safwat MT Resilience] القايمة دي محلية (quranSurahs) — مش بتيجي من نت ولازم تتحط في كل الأحوال */
+            const list = (typeof quranSurahs !== 'undefined' && Array.isArray(quranSurahs)) ? quranSurahs : [];
+            if (sel.dataset.filled === '1' && sel.options.length > 1) return;
+            let html = '<option value="0">' + T('📚 كل السور', '📚 All surahs') + '</option>';
+            if (list.length) {
+                html += list.map(s => '<option value="' + s.id + '">' + s.id + '. ' + (isAr() ? s.ar : (s.en || s.ar)) + '</option>').join('');
+            } else {
+                html = '<option value="0">' + T('⚠️ قائمة السور غير محمّلة — أعد تحميل الصفحة', '⚠️ Surah list not loaded — reload the page') + '</option>';
+            }
+            sel.innerHTML = html;
             sel.dataset.filled = '1';
         }
 
@@ -12189,7 +11727,13 @@ const smTimer = setInterval(() => {
             } catch (e) { toast(T('حصل خطأ — تأكد من تنفيذ SQL V6', 'Error — make sure SQL V6 ran'), 'error'); }
         };
         async function mtLoadAssignments() {
-            const box = document.getElementById('mt-assignments-list'); if (!box || !window.currentTeacherId) return;
+            const box = document.getElementById('mt-assignments-list'); if (!box) return;
+            /* [Safwat MT Resilience] لو الجلسة لسه ما جهزتش، ما نسيبهاش على «جاري التحميل» للأبد */
+            if (!window.currentTeacherId) {
+                box.innerHTML = '<p class="text-center text-slate-600 text-xs font-bold py-4">' + T('لسه الجلسة ما اكتملتش — سجّل الدخول من جديد أو أعد تحميل الصفحة.', 'Session not ready yet — sign in again or reload the page.') + '</p>';
+                setTimeout(() => { if (window.currentTeacherId) mtLoadAssignments(); }, 2500);
+                return;
+            }
             try {
                 const { data, error } = await supabaseClient.from('mutashabihat_assignments')
                     .select('id,student_id,surah,ayah,card_id,note,created_at,students(name),mutashabihat_cards(title_ar,title_en,image_url)')
@@ -12391,17 +11935,28 @@ const smTimer = setInterval(() => {
             var sig = document.createElement('div');
             sig.className = 'flex flex-wrap items-end justify-between gap-4 mt-5 px-2';
             sig.innerHTML =
-                '<div class="lux-sig"><div class="lux-sig-name" id="lux-teacher-sig">فضيلة المعلم</div><div class="lux-sig-line"></div><div class="lux-sig-lbl" data-ar="توقيع المعلم المشرف" data-en="Instructor Signature">توقيع المعلم المشرف</div></div>'
-                + '<div class="lux-sig"><div class="lux-sig-name">أكاديمية صفوة الحفاظ</div><div class="lux-sig-line"></div><div class="lux-sig-lbl" data-ar="توقيع الإدارة" data-en="Academy Management">توقيع الإدارة</div></div>';
+                '<div class="lux-sig"><div class="lux-sig-name" id="lux-teacher-sig">فضيلة المعلم</div><div class="lux-sig-line"></div><div class="lux-sig-lbl" id="lux-teacher-sig-lbl">توقيع المعلم المشرف</div></div>'
+                + '<div class="lux-sig"><div class="lux-sig-name" id="lux-academy-sig">أكاديمية صفوة الحفاظ</div><div class="lux-sig-line"></div><div class="lux-sig-lbl" id="lux-academy-sig-lbl">توقيع الإدارة</div></div>';
             sealsGrid.parentNode.insertBefore(sig, sealsGrid.nextSibling);
         }
 
         var _origUCP = window.updateCertificateLivePreview;
         window.updateCertificateLivePreview = function () {
             if (_origUCP) _origUCP.apply(this, arguments);
-            var s = document.getElementById('lux-teacher-sig');
+            /* [Safwat CertLang] لغة الشهادة هي اللي تحكم على كل سطر — مش لغة البوابة */
+            var certLangEl = document.getElementById('cert-lang-select');
+            var isCertEn = (certLangEl && certLangEl.value) ? (certLangEl.value === 'en') : false;
             var t = document.getElementById('prev-cert-teacher-name');
-            if (s && t) s.textContent = t.textContent;
+            var s = document.getElementById('lux-teacher-sig');
+            if (s) s.textContent = isCertEn
+                ? (currentTeacherObj?.name_en || currentTeacherObj?.name_ar || 'Instructor')
+                : (currentTeacherObj?.name_ar || currentTeacherObj?.name_en || (t ? t.textContent : 'فضيلة المعلم'));
+            var a = document.getElementById('lux-academy-sig');
+            if (a) a.textContent = isCertEn ? 'Safwat Al-Huffaz Academy' : 'أكاديمية صفوة الحفاظ';
+            var tl = document.getElementById('lux-teacher-sig-lbl');
+            if (tl) tl.textContent = isCertEn ? 'Instructor Signature' : 'توقيع المعلم المشرف';
+            var al = document.getElementById('lux-academy-sig-lbl');
+            if (al) al.textContent = isCertEn ? 'Academy Management' : 'توقيع الإدارة';
         };
         if (window.updateCertificateLivePreview) { try { window.updateCertificateLivePreview(); } catch (e) {} }
     }
@@ -13995,9 +13550,184 @@ const smTimer = setInterval(() => {
     };
 
     // اربط لوحة البطاقات بتبويب المتشابهات بدون لمس منطق الآيات
+    /* [Safwat MT Resilience] كل تحميل لوحده: فشل واحد ما يوقفش الباقي، ومفيش «جاري التحميل» بتفضل للأبد */
+    function mtRescueBox(boxId, msgAr, msgEn) {
+        var box = document.getElementById(boxId);
+        if (!box) return;
+        if (!/جاري التحميل|Loading/.test(box.textContent || '')) return;
+        box.innerHTML = '<p class="text-center text-slate-600 text-xs font-bold py-4">' + T(msgAr, msgEn) + '</p>';
+    }
+    window.safwatMtRenderAll = function () {
+        var sel = document.getElementById('mt-surah');
+        try {
+            if (sel && (sel.options.length <= 1 || sel.dataset.filled !== '1') && typeof window.mtOnSurah === 'function') {
+                /* القايمة المحلية — بتتحط من غير أي اعتماد على الشبكة */
+                var local = (typeof quranSurahs !== 'undefined' && Array.isArray(quranSurahs)) ? quranSurahs : [];
+                if (local.length) {
+                    sel.innerHTML = '<option value="0">' + T('📚 كل السور', '📚 All surahs') + '</option>' +
+                        local.map(function (s) { return '<option value="' + s.id + '">' + s.id + '. ' + (isEn() ? (s.en || s.ar) : s.ar) + '</option>'; }).join('');
+                    sel.dataset.filled = '1';
+                }
+            }
+        } catch (e) { console.error('[Mutashabihat] surah select:', e); }
+
+        try { if (typeof window.mtcRender === 'function') window.mtcRender(); } catch (e) { console.error('[Mutashabihat] cards:', e); }
+        try { if (typeof window.mtRefreshAssignments === 'function') window.mtRefreshAssignments(); } catch (e) { console.error('[Mutashabihat] assignments:', e); }
+
+        setTimeout(function () {
+            mtRescueBox('mt-assignments-list',
+                'تعذر تحميل المهام — تأكد من تنفيذ SAFWAT_MUTASHABIHAT_CARDS_V7.sql ومن تسجيل الدخول.',
+                'Could not load assignments — make sure SAFWAT_MUTASHABIHAT_CARDS_V7.sql ran and you are signed in.');
+            mtRescueBox('mtc-list',
+                'تعذر تحميل البطاقات — تأكد من تنفيذ SAFWAT_MUTASHABIHAT_CARDS_V7.sql.',
+                'Could not load cards — make sure SAFWAT_MUTASHABIHAT_CARDS_V7.sql ran.');
+            var st = document.getElementById('mt-status');
+            if (st && !String(st.textContent || '').trim()) st.innerText = T('لم يتم تحميل بيانات الآيات بعد.', 'Verse corpus not loaded yet.');
+        }, 6000);
+    };
+
     var _origRenderMut = window.renderMutashabihat;
     window.renderMutashabihat = function () {
-        try { if (typeof _origRenderMut === 'function') _origRenderMut.apply(null, arguments); } catch (e) {}
-        try { window.mtcRender(); } catch (e) {}
+        if (typeof _origRenderMut !== 'function') {
+            /* [Safwat MT Resilience] لو النسخة المنشورة من tch-app.js قديمة ومفيهاش الرندر، نقولها بوضوح بدل شاشة فاضية */
+            var box = document.getElementById('mt-assignments-list');
+            if (box) box.innerHTML = '<p class="text-center text-rose-500 text-xs font-bold py-4">' + T('كود الصفحة مش متحدث — ارفع نسخة tch-app.js الجديدة.', 'Page code is out of date — deploy the new tch-app.js.') + '</p>';
+            var sel0 = document.getElementById('mt-surah');
+            if (sel0 && sel0.options.length === 0) sel0.innerHTML = '<option value="0">' + T('⚠️ ارفع نسخة tch-app.js الجديدة', '⚠️ Deploy the new tch-app.js') + '</option>';
+            return;
+        }
+        try { _origRenderMut.apply(null, arguments); } catch (e) { console.error('[Mutashabihat] render:', e); }
+        try { window.safwatMtRenderAll(); } catch (e) { console.error('[Mutashabihat] panel:', e); }
     };
+})();
+
+/* ===== [Safwat Avatar] رفع صورة المعلم وحفظها في teachers.avatar_url ===== */
+(function () {
+    'use strict';
+    function say(msg, kind) { try { if (typeof window.showToast === 'function') window.showToast(msg, kind || 'info'); } catch (e) {} }
+    function isEn() { return (typeof currentLang !== 'undefined' ? currentLang : 'ar') === 'en'; }
+    function T(a, e) { return isEn() ? e : a; }
+
+    window.safwatUploadTeacherAvatar = async function (input) {
+        var file = input && input.files && input.files[0];
+        if (!file) return;
+        if (!/^image\//i.test(file.type || '')) {
+            say(T('اختر ملف صورة (JPG أو PNG).', 'Pick an image file (JPG or PNG).'), 'warning');
+            if (input) input.value = '';
+            return;
+        }
+        if (file.size > 4 * 1024 * 1024) {
+            say(T('الصورة كبيرة — الحد ٤ ميجا.', 'Image too large — 4 MB max.'), 'warning');
+            if (input) input.value = '';
+            return;
+        }
+        var me = window.currentTeacherId ? String(window.currentTeacherId) : '';
+        if (!me) { say(T('سجّل الدخول أولًا.', 'Please sign in first.'), 'error'); return; }
+
+        var wrap = document.getElementById('teacher-avatar-wrap');
+        if (wrap) wrap.classList.add('is-busy');
+        try {
+            var ext = (String(file.name || '').split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+            var path = 'teachers/' + me + '/avatar-' + Date.now() + '.' + ext;
+            var up = await supabaseClient.storage.from('documents').upload(path, file, { contentType: file.type || 'image/jpeg', upsert: true });
+            if (up && up.error) throw up.error;
+            var url = supabaseClient.storage.from('documents').getPublicUrl(path).data.publicUrl;
+
+            var res = await supabaseClient.from('teachers').update({ avatar_url: url }).eq('id', me);
+            if (res && res.error) throw res.error;
+
+            var img = document.getElementById('teacher-avatar');
+            if (img) img.src = url;
+            if (window.currentTeacherObj) window.currentTeacherObj.avatar_url = url;
+            say(T('✅ تم حفظ صورة المعلم.', '✅ Teacher photo saved.'), 'success');
+        } catch (e) {
+            say(T('تعذر حفظ الصورة — راجع صلاحيات التحديث على جدول teachers.', 'Could not save the photo — check the update policy on the teachers table.'), 'error');
+        } finally {
+            if (wrap) wrap.classList.remove('is-busy');
+            if (input) input.value = '';
+        }
+    };
+})();
+
+/* ===== [Safwat Track Split] فصل طلاب المسار العادي عن طلاب السند في تقارير الحصة ===== */
+(function () {
+    'use strict';
+    /* العلامة الموجودة فعلًا في المخطط: students.subject نصّي، وطلاب السند مكتوب فيه (سند / sanad) */
+    window.safwatIsSanadStudent = function (std) {
+        if (!std) return false;
+        var sub = String(std.subject || '').toLowerCase();
+        return sub.indexOf('سند') !== -1 || sub.indexOf('sanad') !== -1;
+    };
+
+    /* فتح تقرير الطالب في المسار الصحيح: السند في تقرير السند، وغيره في تقرير الحصة العادي */
+    window.safwatOpenStudentReport = async function (studentId) {
+        var std = (window.dbStudents || []).filter(function (s) { return String(s.id) === String(studentId); })[0];
+        if (std && window.safwatIsSanadStudent(std)) {
+            var ss = document.getElementById('sanad-form-student');
+            if (ss) ss.value = String(studentId);
+            if (typeof window.toggleReportMode === 'function') window.toggleReportMode('sanad');
+            if (typeof window.populateSanadKhatmasForReport === 'function') { try { window.populateSanadKhatmasForReport(String(studentId), false); } catch (e) {} }
+            return true;
+        }
+        var fs = document.getElementById('form-student-select');
+        if (fs) fs.value = String(studentId);
+        if (typeof window.onStudentChange === 'function') { try { await window.onStudentChange(String(studentId)); } catch (e) {} }
+        return false;
+    };
+})();
+
+/* ===== [Safwat Field Contrast] شبكة أمان: أي حقل نصّه مش مقروء على خلفيته يتصلّح لوحده ===== */
+(function () {
+    'use strict';
+    function parseRgb(s) {
+        var m = String(s || '').match(/rgba?\(([^)]+)\)/);
+        if (!m) return null;
+        var p = m[1].split(',').map(function (x) { return parseFloat(x); });
+        if (p.length >= 4 && p[3] === 0) return null;
+        return { r: p[0], g: p[1], b: p[2], a: p.length >= 4 ? p[3] : 1 };
+    }
+    function lum(c) { return c ? (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) : null; }
+    function effectiveBg(el) {
+        var p = el.parentElement, guard = 0;
+        while (p && guard++ < 40) {
+            var c = parseRgb(getComputedStyle(p).backgroundColor);
+            if (c && c.a > 0.35) return lum(c);
+            p = p.parentElement;
+        }
+        return 255;
+    }
+    function fixField(el) {
+        if (!el || el.type === 'hidden' || el.type === 'checkbox' || el.type === 'radio' ||
+            el.type === 'submit' || el.type === 'button' || el.disabled) return;
+        var cs = getComputedStyle(el);
+        var fg = lum(parseRgb(cs.color));
+        if (fg === null) return;
+        var ownBg = parseRgb(cs.backgroundColor);
+        var bg = ownBg && ownBg.a > 0.35 ? lum(ownBg) : effectiveBg(el);
+        if (bg === null) bg = 255;
+        var gap = Math.abs(fg - bg);
+        if (gap >= 60) {
+            el.classList.remove('safwat-field-on-dark', 'safwat-field-on-light');
+            return;
+        }
+        var cls = bg < 140 ? 'safwat-field-on-dark' : 'safwat-field-on-light';
+        el.classList.remove(cls === 'safwat-field-on-dark' ? 'safwat-field-on-light' : 'safwat-field-on-dark');
+        el.classList.add(cls);
+    }
+    window.safwatFixFieldContrast = function () {
+        try { document.querySelectorAll('input, select, textarea').forEach(fixField); } catch (e) {}
+    };
+    var run = function () { setTimeout(window.safwatFixFieldContrast, 120); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+    else run();
+    setTimeout(window.safwatFixFieldContrast, 2500);
+    setTimeout(window.safwatFixFieldContrast, 6000);
+    var _origSwitch = window.switchTab;
+    if (typeof _origSwitch === 'function') {
+        window.switchTab = function () {
+            var r = _origSwitch.apply(this, arguments);
+            setTimeout(window.safwatFixFieldContrast, 200);
+            return r;
+        };
+    }
 })();
