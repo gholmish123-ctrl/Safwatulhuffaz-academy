@@ -8521,7 +8521,11 @@ window.simulateStaffPermissions = function() {
                 await _origSubmitCourse.apply(this, arguments);
                 if (!code) return;
                 try {
-                    var r = await client().from('academy_courses').update({ teacher_id: tid || null, schedule_days: sch || null }).eq('access_code', code);
+                    var __cidRes = await client().rpc('get_course_id_by_code', { p_code: code });
+                    var __cid = (__cidRes && !__cidRes.error) ? __cidRes.data : null;
+                    var r = __cid
+                        ? await client().from('academy_courses').update({ teacher_id: tid || null, schedule_days: sch || null }).eq('id', __cid)
+                        : { error: { message: 'course_not_found' } };
                     if (r && r.error && String(r.error.message || '').indexOf('schedule_days') !== -1) {
                         toast('⚠️ اتسّجّلت الدورة بدون الجدول — شغّل سكريبت safwat-courses-v2.sql الأول', 'warning');
                     }
@@ -10351,6 +10355,90 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 })();
 </script>
 
+<script>
+/* ============================================================================
+   [Safwat CourseCode] قراءة كود الدورة عبر الدالة الآمنة بدل العمود المحجوب
+   ----------------------------------------------------------------------------
+   بعد تشغيل ملف 06 يصبح عمود access_code غير مقروء للمستخدم المسجّل (حمايةً للكود)،
+   وهذه الإضافة تعيد الكود إلى صفحات المعلم والأدمن عن طريق الدالة
+   get_course_access_code دون أي تغيير في بقية الكود.
+   بلوك مستقل تماماً: لو حُذف، تعود الصفحات للسلوك القديم ولا شيء ينكسر.
+   ============================================================================ */
+(function () {
+    if (window.__safwatCourseCodeShim) return;
+    window.__safwatCourseCodeShim = true;
+
+    var cache = {};
+    var pending = {};
+
+    // العميل مُعرَّف بـ const في سكربت الصفحة، لذلك نقرأه كمعرّف مباشر أولاً
+    function client() {
+        try { if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient; } catch (e) {}
+        return window.supabaseClient || null;
+    }
+
+    function getCode(id) {
+        if (cache[id] !== undefined) return Promise.resolve(cache[id]);
+        if (pending[id]) return pending[id];
+        var c = client();
+        if (!c || typeof c.rpc !== 'function') return Promise.resolve('');
+        pending[id] = c.rpc('get_course_access_code', { p_course_id: String(id) })
+            .then(function (r) {
+                var v = (r && !r.error && r.data != null) ? String(r.data) : '';
+                cache[id] = v;
+                delete pending[id];
+                return v;
+            })
+            .catch(function () { cache[id] = ''; delete pending[id]; return ''; });
+        return pending[id];
+    }
+
+    function enrich(res) {
+        var rows = res && res.data;
+        if (!rows || !rows.length || typeof rows[0] !== 'object') return Promise.resolve(res);
+        var need = rows.filter(function (r) { return r && r.id != null && r.access_code == null; });
+        if (!need.length) return Promise.resolve(res);
+        return Promise.all(need.map(function (r) {
+            return getCode(r.id).then(function (code) { r.access_code = code || ''; });
+        })).then(function () { return res; });
+    }
+
+    function patch() {
+        var c = client();
+        if (!c || typeof c.from !== 'function') return false;
+        if (c.__safwatCodeShim) return true;
+        var origFrom = c.from.bind(c);
+        c.from = function (t) {
+            var b = origFrom(t);
+            if (String(t) !== 'academy_courses' || !b || typeof b.select !== 'function') return b;
+            var origSelect = b.select.bind(b);
+            b.select = function () {
+                var q = origSelect.apply(null, arguments);
+                if (q && typeof q.then === 'function') {
+                    var origThen = q.then.bind(q);
+                    q.then = function (ok, fail) {
+                        return origThen(function (res) {
+                            return enrich(res).then(function () { return res; });
+                        }, fail).then(ok, fail);
+                    };
+                }
+                return q;
+            };
+            return b;
+        };
+        c.__safwatCodeShim = true;
+        return true;
+    }
+
+    var tries = 0;
+    var timer = setInterval(function () {
+        tries++;
+        if (patch() || tries > 120) clearInterval(timer);
+    }, 500);
+    patch();
+})();
+
+</script>
 </body>
 
 <!-- Round 6: Bilingual Monthly Report Preview Modal -->

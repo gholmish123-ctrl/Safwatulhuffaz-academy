@@ -4,8 +4,6 @@
     <link rel="icon" type="image/png" sizes="64x64" href="logo-icon-64.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; worker-src 'self'; manifest-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://cdn.islamic.network https://everyayah.com https://cdn.pixabay.com https://cnfykoxjwxujrsxvjdud.supabase.co; connect-src 'self' https://cnfykoxjwxujrsxvjdud.supabase.co wss://cnfykoxjwxujrsxvjdud.supabase.co https://api.aladhan.com https://api.alquran.cloud https://api.quran.com https://quran-json.risanb.com https://raw.githubusercontent.com https://cdn.jsdelivr.net https://ipapi.co https://ipwho.is https://api.db-ip.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://docs.google.com https://forms.google.com; form-action 'self' https://cnfykoxjwxujrsxvjdud.supabase.co;">
     <title id="page-title" data-ar="بوابة الطالب الملكية | أكاديمية صفوة الحفاظ" data-en="Royal Student Portal | Safwat Al-Huffaz Academy">بوابة الطالب الملكية | أكاديمية صفوة الحفاظ</title>
     
     <!-- [Safwat Perf2] Tailwind مبنية مسبقاً: نفس الـ CSS بدون مترجم داخل المتصفح -->
@@ -17,10 +15,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://cnfykoxjwxujrsxvjdud.supabase.co" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Aref+Ruqaa:wght@400;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Amiri+Quran&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Amiri+Quran&family=Tajawal:wght@400;500;700;900&family=Baloo+Bhaijaan+2:wght@600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
     <!-- 📲 PWA / تثبيت التطبيق — ضع ملف manifest.json بجانب هذا الملف (محتواه الجاهز في ملف الملاحظات) -->
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0B1B30">
+    <meta name="theme-color" content="#047857">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -459,9 +457,124 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
         @media (max-width: 768px) { html.ramadan body::before { width: 84px; height: 120px; opacity: .4; } }
     </style>
     <link rel="stylesheet" href="tw-student.css">
+    <!-- ===== [Safwat MutashabihatCards] ستايل بطاقات المتشابهات — بلوك مستقل آمن الحذف ===== -->
+    <style id="safwat-mutashabihat-cards-css">
+        /* ألوان الواحة: زمردي غامق + كريمي + ذهبي. كل الستايل هنا مستقل عن Tailwind عشان يشتغل مضمون */
+        #sec-mutashabihat [hidden] { display: none !important; }
+
+        #sec-mutashabihat .mc-tabs { display: flex; gap: .35rem; padding: .35rem; border-radius: 1.15rem; background: #fffdf6; border: 1px solid var(--oasis-border, #e9dcc0); box-shadow: 0 18px 40px -30px rgba(8, 71, 59, .55); }
+        #sec-mutashabihat .mc-tab { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .62rem .8rem; border: 0; border-radius: .9rem; background: transparent; color: #0e6b57; font-family: 'Tajawal', sans-serif; font-weight: 800; font-size: .88rem; line-height: 1.4; cursor: pointer; transition: background .25s ease, color .25s ease, box-shadow .25s ease; }
+        #sec-mutashabihat .mc-tab:hover { background: rgba(14, 107, 87, .07); }
+        #sec-mutashabihat .mc-tab.is-active { background: linear-gradient(160deg, #0e6b57, #08473b); color: #f7f0dd; box-shadow: 0 12px 24px -14px rgba(8, 71, 59, .85), inset 0 1px 0 rgba(229, 184, 92, .35); }
+        #sec-mutashabihat .mc-tab-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.35rem; height: 1.35rem; padding: 0 .35rem; border-radius: 99px; background: linear-gradient(160deg, #e5b85c, #c99b3f); color: #3a2a08; font-size: .72rem; font-weight: 900; }
+        #sec-mutashabihat .mc-tab.is-active .mc-tab-badge { background: rgba(247, 240, 221, .92); color: #08473b; }
+
+        #sec-mutashabihat #mt-pane-cards > * + * { margin-top: .85rem; }
+
+        #sec-mutashabihat .mc-intro { display: flex; align-items: center; gap: .6rem; padding: .7rem .95rem; border-radius: 1rem; background: linear-gradient(100deg, rgba(201, 155, 63, .16), rgba(255, 253, 246, .92)); border: 1px solid rgba(201, 155, 63, .45); }
+        #sec-mutashabihat .mc-intro-ico { font-size: 1.05rem; line-height: 1; }
+        #sec-mutashabihat .mc-intro-txt { margin: 0; font-size: .78rem; font-weight: 800; line-height: 1.65; color: #6b4f13; }
+
+        #sec-mutashabihat .mc-bar { display: flex; align-items: center; justify-content: center; margin-bottom: .65rem; }
+        #sec-mutashabihat .mc-counter { display: inline-flex; align-items: center; gap: .4rem; padding: .32rem .85rem; border-radius: 99px; background: #fffdf6; border: 1px solid var(--oasis-border, #e9dcc0); color: #08473b; font-size: .76rem; font-weight: 900; letter-spacing: .02em; box-shadow: 0 10px 22px -18px rgba(8, 71, 59, .7); }
+
+        #sec-mutashabihat .mc-stage { perspective: 1800px; -webkit-perspective: 1800px; }
+        #sec-mutashabihat .mc-card { position: relative; width: 100%; max-width: 720px; margin: 0 auto; height: clamp(310px, 48vh, 400px); cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+        #sec-mutashabihat .mc-card:focus-visible { box-shadow: 0 0 0 3px rgba(229, 184, 92, .8); border-radius: 1.9rem; }
+        #sec-mutashabihat .mc-card-inner { position: absolute; inset: 0; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; transition: transform .72s cubic-bezier(.22, .75, .25, 1); will-change: transform; }
+        #sec-mutashabihat .mc-card.is-flipped .mc-card-inner { transform: rotateY(180deg); }
+        #sec-mutashabihat .mc-face { position: absolute; inset: 0; display: flex; flex-direction: column; gap: .5rem; padding: 1.05rem 1.05rem .8rem; border-radius: 1.75rem; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+
+        #sec-mutashabihat .mc-front { background: linear-gradient(165deg, #fffdf6 0%, #f9f2e2 58%, #f1e5c9 100%); border: 1px solid rgba(201, 155, 63, .6); color: var(--oasis-ink, #24382f); box-shadow: 0 40px 70px -38px rgba(8, 71, 59, .62), 0 16px 28px -24px rgba(8, 71, 59, .38), 0 1px 0 rgba(255, 255, 255, .95) inset, 0 0 0 1px rgba(201, 155, 63, .22) inset; }
+        #sec-mutashabihat .mc-front::before { content: ""; position: absolute; inset: 8px; border-radius: 1.35rem; border: 1px solid rgba(201, 155, 63, .42); pointer-events: none; }
+        #sec-mutashabihat .mc-back { transform: rotateY(180deg); background: radial-gradient(120% 100% at 15% 0%, #12735d 0%, #08473b 52%, #042a23 100%); border: 1px solid rgba(229, 184, 92, .45); color: #f6efe1; box-shadow: 0 34px 60px -34px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(229, 184, 92, .25); }
+        #sec-mutashabihat .mc-back::before { content: ""; position: absolute; inset: 8px; border-radius: 1.35rem; border: 1px solid rgba(229, 184, 92, .3); pointer-events: none; }
+
+        #sec-mutashabihat .mc-face-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 1.6rem; }
+        #sec-mutashabihat .mc-ref { display: inline-flex; align-items: center; padding: .22rem .7rem; border-radius: 99px; background: linear-gradient(160deg, #e5b85c, #c99b3f); color: #33230a; font-family: 'Quicksand', 'Tajawal', sans-serif; font-weight: 800; font-size: .74rem; letter-spacing: .04em; box-shadow: 0 8px 16px -10px rgba(201, 155, 63, .95); }
+        #sec-mutashabihat .mc-ref-gold { background: rgba(246, 239, 225, .14); border: 1px solid rgba(229, 184, 92, .55); color: #f4dfa6; box-shadow: none; }
+        #sec-mutashabihat .mc-orn { color: rgba(201, 155, 63, .85); font-size: .9rem; line-height: 1; }
+        #sec-mutashabihat .mc-back .mc-orn { color: rgba(229, 184, 92, .7); }
+
+        #sec-mutashabihat .mc-title { margin: 0; text-align: center; font-family: 'Aref Ruqaa', serif; font-size: clamp(.95rem, 2.6vw, 1.18rem); font-weight: 700; line-height: 1.7; color: #08473b; }
+        #sec-mutashabihat .mc-title:empty { display: none; }
+        #sec-mutashabihat .mc-title-back { color: #f4dfa6; }
+
+        #sec-mutashabihat .mc-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+        #sec-mutashabihat .mc-body-in { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; padding: .1rem; }
+        #sec-mutashabihat .mc-ayah { margin: 0; text-align: center; font-family: 'Amiri', 'Amiri Quran', serif; font-weight: 700; font-size: clamp(1.12rem, 3.3vw, 1.8rem); line-height: 2.05; color: #24382f; white-space: pre-line; }
+        #sec-mutashabihat .mc-ayah:empty { display: none; }
+        #sec-mutashabihat .mc-ayah-back { color: #f7f0dd; }
+        html[dir="ltr"] #sec-mutashabihat .mc-ayah { font-family: 'Tajawal', sans-serif; font-size: clamp(.95rem, 2.3vw, 1.15rem); font-weight: 700; line-height: 1.9; }
+
+        #sec-mutashabihat .mc-img-wrap { flex: 0 0 auto; max-width: 100%; border-radius: .9rem; overflow: hidden; border: 1px solid rgba(201, 155, 63, .5); background: #fff; box-shadow: 0 12px 26px -20px rgba(8, 71, 59, .8); }
+        #sec-mutashabihat .mc-img { display: block; width: auto; height: auto; max-width: 100%; max-height: 150px; object-fit: contain; }
+
+        #sec-mutashabihat .mc-hint { flex: 0 0 auto; text-align: center; font-size: .68rem; font-weight: 800; letter-spacing: .02em; color: rgba(8, 71, 59, .68); }
+        #sec-mutashabihat .mc-hint-back { color: rgba(246, 239, 225, .68); }
+
+        #sec-mutashabihat .mc-nav { display: flex; align-items: center; justify-content: center; gap: .7rem; margin-top: .85rem; }
+        #sec-mutashabihat .mc-arrow { display: inline-flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; padding: 0; border-radius: .85rem; border: 1px solid var(--oasis-border, #e9dcc0); background: #fffdf6; color: #0e6b57; cursor: pointer; transition: background .2s ease, color .2s ease, border-color .2s ease; box-shadow: 0 10px 20px -16px rgba(8, 71, 59, .8); }
+        #sec-mutashabihat .mc-arrow:hover { background: #0e6b57; border-color: #0e6b57; color: #f7f0dd; }
+        #sec-mutashabihat .mc-arrow svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+        html[dir="rtl"] #sec-mutashabihat .mc-arrow svg { transform: scaleX(-1); }
+
+        #sec-mutashabihat .mc-dots { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem; max-width: 100%; }
+        #sec-mutashabihat .mc-dot { min-width: 2rem; height: 2rem; padding: 0 .35rem; border-radius: .7rem; border: 1px solid var(--oasis-border, #e9dcc0); background: #fffdf6; color: #0e6b57; font-family: 'Tajawal', sans-serif; font-size: .75rem; font-weight: 900; cursor: pointer; transition: background .2s ease, color .2s ease, border-color .2s ease; }
+        #sec-mutashabihat .mc-dot:hover { border-color: #c99b3f; }
+        #sec-mutashabihat .mc-dot.is-active { background: linear-gradient(160deg, #e5b85c, #c99b3f); border-color: #c99b3f; color: #33230a; box-shadow: 0 10px 20px -12px rgba(201, 155, 63, .95); }
+
+        #sec-mutashabihat .mc-note { margin-top: .85rem; padding: .8rem .95rem; border-radius: 1.15rem; background: #fffdf6; border: 1px solid var(--oasis-border, #e9dcc0); border-inline-start: 4px solid var(--oasis-gold, #c99b3f); box-shadow: 0 18px 34px -28px rgba(8, 71, 59, .8); }
+        #sec-mutashabihat .mc-note-lbl { display: inline-block; margin-bottom: .2rem; font-size: .72rem; font-weight: 900; color: #0e6b57; }
+        #sec-mutashabihat .mc-note-txt { margin: 0; font-size: .84rem; font-weight: 700; line-height: 1.8; color: #24382f; white-space: pre-line; }
+        #sec-mutashabihat .mc-note-txt-2 { margin-top: .35rem; padding-top: .35rem; border-top: 1px dashed rgba(201, 155, 63, .5); font-size: .78rem; color: #5b6b60; }
+
+        #sec-mutashabihat .mc-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem; padding: 2.2rem 1rem; text-align: center; border-radius: 1.5rem; border: 1.5px dashed rgba(201, 155, 63, .55); background: linear-gradient(165deg, #fffdf6, #f7efdd); }
+        #sec-mutashabihat .mc-empty-ico { font-size: 2rem; line-height: 1; }
+        #sec-mutashabihat .mc-empty p { margin: 0; font-size: .82rem; font-weight: 800; line-height: 1.8; color: #6b7b72; }
+        #sec-mutashabihat .mc-empty-ttl { font-family: 'Aref Ruqaa', serif; font-size: 1.05rem !important; color: #08473b !important; }
+        #sec-mutashabihat .mc-empty-sub { max-width: 32rem; }
+
+        /* الوضع الليلي */
+        html.dark #sec-mutashabihat .mc-tabs,
+        html.dark #sec-mutashabihat .mc-counter,
+        html.dark #sec-mutashabihat .mc-arrow,
+        html.dark #sec-mutashabihat .mc-dot,
+        html.dark #sec-mutashabihat .mc-note { background: #0e2720; border-color: #1e4036; }
+        html.dark #sec-mutashabihat .mc-tab { color: #5eead4; }
+        html.dark #sec-mutashabihat .mc-tab.is-active { background: linear-gradient(160deg, #0e6b57, #062f27); color: #f7f0dd; }
+        html.dark #sec-mutashabihat .mc-counter { color: #f4dfa6; }
+        html.dark #sec-mutashabihat .mc-dot { color: #5eead4; }
+        html.dark #sec-mutashabihat .mc-dot.is-active { background: linear-gradient(160deg, #e5b85c, #c99b3f); border-color: #c99b3f; color: #33230a; }
+        html.dark #sec-mutashabihat .mc-arrow:hover { background: #0e6b57; border-color: #0e6b57; color: #f7f0dd; }
+        html.dark #sec-mutashabihat .mc-front { background: linear-gradient(165deg, #0e2720 0%, #0b2019 60%, #081a15 100%); border-color: #1e4036; color: #edf6f1; }
+        html.dark #sec-mutashabihat .mc-title { color: #f4dfa6; }
+        html.dark #sec-mutashabihat .mc-ayah { color: #edf6f1; }
+        html.dark #sec-mutashabihat .mc-ayah-back { color: #f7f0dd; }
+        html.dark #sec-mutashabihat .mc-hint { color: rgba(246, 239, 225, .6); }
+        html.dark #sec-mutashabihat .mc-note-lbl { color: #5eead4; }
+        html.dark #sec-mutashabihat .mc-note-txt { color: #dfeee8; }
+        html.dark #sec-mutashabihat .mc-note-txt-2 { color: #9fbdb1; border-top-color: rgba(201, 155, 63, .35); }
+        html.dark #sec-mutashabihat .mc-empty { background: linear-gradient(165deg, #0e2720, #0a1f1a); border-color: rgba(201, 155, 63, .4); }
+        html.dark #sec-mutashabihat .mc-empty-ttl { color: #f4dfa6 !important; }
+        html.dark #sec-mutashabihat .mc-empty p { color: #9fbdb1; }
+        html.dark #sec-mutashabihat .mc-intro { background: linear-gradient(100deg, rgba(201, 155, 63, .14), rgba(14, 39, 32, .9)); border-color: rgba(201, 155, 63, .35); }
+        html.dark #sec-mutashabihat .mc-intro-txt { color: #f4dfa6; }
+
+        @media (max-width: 480px) {
+            #sec-mutashabihat .mc-card { height: clamp(290px, 52vh, 380px); }
+            #sec-mutashabihat .mc-face { padding: .9rem .9rem .72rem; border-radius: 1.5rem; }
+            #sec-mutashabihat .mc-front::before, #sec-mutashabihat .mc-back::before { inset: 6px; border-radius: 1.15rem; }
+            #sec-mutashabihat .mc-ayah { font-size: clamp(1rem, 4.4vw, 1.35rem); line-height: 1.95; }
+            #sec-mutashabihat .mc-img { max-height: 110px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #sec-mutashabihat .mc-card-inner { transition: none; }
+        }
+    </style>
     <link rel="preload" href="stu-app.js" as="script">
 </head>
-<body class="flex flex-col h-screen overflow-hidden text-slate-800 sf-portal">
+<body class="flex flex-col h-screen overflow-hidden text-slate-800">
 
     <!-- Sound Element للإشعارات -->
     <audio id="notification-sound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_24e05b5f9d.mp3" preload="auto"></audio>
@@ -480,7 +593,7 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
                 ☰
             </button>
             <div class="relative">
-                <img src="logo.png" onerror="this.onerror=null; this.src='logo-icon-64.png'" alt="Logo" class="w-11 h-11 object-contain rounded-2xl border-2 border-emerald-500/30 shadow-sm p-0.5 bg-white">
+                <img src="logo.png" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Safwa&background=047857&color=fff'" alt="Logo" class="w-11 h-11 object-contain rounded-2xl border-2 border-emerald-500/30 shadow-sm p-0.5 bg-white">
                 <span class="absolute -bottom-0.5 -left-0.5 w-3 h-3 bg-emerald-500 border-2 border-white rounded-full animate-pulse" title="متصل بالرادار"></span>
             </div>
             <div>
@@ -691,11 +804,11 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
             </nav>
 
             <div class="space-y-2.5 mt-5 pt-4 border-t border-slate-100">
-                <a id="btn-contact-teacher" href="#" target="_blank" class="w-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-black py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-2 shadow-sm hover-lift" rel="noopener noreferrer">
+                <a id="btn-contact-teacher" href="#" target="_blank" class="w-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-black py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-2 shadow-sm hover-lift">
                     💬 <span data-ar="التواصل مع المعلم" data-en="Contact Teacher">التواصل مع المعلم</span>
                 </a>
                 <button onclick="requestBrowserNotifications()" class="w-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-black py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-2 shadow-sm cursor-pointer hover-lift">
-                    <svg class="sf-ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> <span data-ar="تفعيل تنبيهات الحصص" data-en="Enable Class Alerts">تفعيل تنبيهات الحصص</span>
+                    🔔 <span data-ar="تفعيل تنبيهات الحصص" data-en="Enable Class Alerts">تفعيل تنبيهات الحصص</span>
                 </button>
             </div>
         </aside>
@@ -707,39 +820,10 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
                 <!-- ================= 🏠 القسم 1: الشاشة الرئيسية الملكية ================= -->
                 <section id="sec-dashboard" class="tab-content active space-y-6">
                 <!-- ================= [Safwat WeeklyReport] ملخص آخر 7 أيام ================= -->
-                                <!-- تنبيه ذكي: الحصة ستبدأ خلال أقل من 10 دقائق -->
-                <div id="sf-soon-alert-banner" class="hidden sf-soon-alert sf-soon-pulse rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                        <span class="w-11 h-11 rounded-2xl bg-[#c5a059]/25 border border-[#d4af37]/60 flex items-center justify-center text-[#ebd8a7] shrink-0"><svg class="sf-ico" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span>
-                        <div>
-                            <div class="text-sm font-black text-[#ebd8a7]" id="sf-soon-alert-title">الحصة ستبدأ خلال دقائق!</div>
-                            <div class="text-xs text-slate-200 font-bold" id="sf-soon-alert-sub">جهّز المصحف واضغط للدخول المباشر لغرفة Zoom</div>
-                        </div>
-                    </div>
-                    <a id="sf-soon-join-btn" href="#" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto bg-gradient-to-l from-[#c5a059] to-[#d4af37] text-[#07111f] px-6 py-3 rounded-2xl font-black text-xs text-center inline-flex items-center justify-center gap-2 shadow-lg">
-                        <svg class="sf-ico" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg><span>دخول الحلقة الآن (Zoom)</span>
-                    </a>
-                </div>
-                <!-- إشعار لطيف ومؤدب بموعد التجديد (بدون إحراج للطالب) -->
-                <div id="sf-student-renewal-banner" class="hidden sf-polite-banner" role="status" aria-live="polite">
-                    <div class="flex items-center gap-3 min-w-0 flex-1">
-                        <div class="sf-polite-banner-ico">
-                            <svg class="sf-ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                        </div>
-                        <div class="min-w-0">
-                            <div id="sf-st-ren-title" class="text-sm font-black">تذكير لطيف لولي الأمر</div>
-                            <div id="sf-st-ren-sub" class="text-xs opacity-90 font-semibold mt-0.5">موعد تجديد الباقة الشهرية اقترب — نواصل رحلة الحفظ بكل يسر.</div>
-                        </div>
-                    </div>
-                    <button type="button" onclick="sfOpenProofModal()" class="sf-polite-banner-btn">
-                        <svg class="sf-ico sf-ico-sm" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/></svg>
-                        <span>بيانات التحويل والإيصال</span>
-                    </button>
-                </div>
                 <div id="weekly-report-root"></div>
-                    <div class="sf-hero-card relative bg-gradient-to-br from-[#07111f] via-[#0e2440] to-[#0a1b30] rounded-[2.2rem] p-6 sm:p-8 text-white shadow-[0_24px_52px_rgba(7,17,31,0.42)] border border-amber-400/30 overflow-hidden">
-                        <div class="sf-hero-orb-1 absolute -right-20 -top-20 w-80 h-80 bg-amber-400/10 rounded-full blur-3xl pointer-events-none"></div>
-                        <div class="sf-hero-orb-2 absolute left-1/3 -bottom-24 w-72 h-72 bg-amber-500/12 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="relative bg-gradient-to-br from-[#041d15] via-[#093528] to-[#0f172a] rounded-[2.2rem] p-6 sm:p-8 text-white shadow-[0_20px_50px_rgba(4,120,87,0.22)] border border-emerald-500/30 overflow-hidden">
+                        <div class="absolute -right-20 -top-20 w-80 h-80 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="absolute left-1/3 -bottom-24 w-72 h-72 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
                         
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative z-10">
                             <!-- بيانات الطالب وصورته -->
@@ -791,10 +875,10 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
                                 </div>
 
                                 <div class="mt-5 pt-3.5 border-t border-white/10 flex flex-col sm:flex-row gap-2.5">
-                                    <a href="#" id="zoom-link" target="_blank" class="flex-1 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white text-center py-3 rounded-2xl text-xs font-black transition shadow-lg hover-lift flex items-center justify-center gap-2" rel="noopener noreferrer">
-                                        <svg class="sf-ico" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> <span data-ar="دخول غرفة الحلقة المباشرة (Zoom)" data-en="Join Live Zoom Room">دخول غرفة الحلقة المباشرة (Zoom)</span>
+                                    <a href="#" id="zoom-link" target="_blank" class="flex-1 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white text-center py-3 rounded-2xl text-xs font-black transition shadow-lg hover-lift flex items-center justify-center gap-2">
+                                        💻 <span data-ar="دخول غرفة الحلقة المباشرة (Zoom)" data-en="Join Live Zoom Room">دخول غرفة الحلقة المباشرة (Zoom)</span>
                                     </a>
-                                    <a href="#" id="gcal-link" target="_blank" class="bg-indigo-600/80 hover:bg-indigo-600 text-white text-center py-3 px-4 rounded-2xl text-xs font-black transition shadow-md hover-lift hidden items-center justify-center gap-1.5" rel="noopener noreferrer">
+                                    <a href="#" id="gcal-link" target="_blank" class="bg-indigo-600/80 hover:bg-indigo-600 text-white text-center py-3 px-4 rounded-2xl text-xs font-black transition shadow-md hover-lift hidden items-center justify-center gap-1.5">
                                         📅 <span data-ar="تقويم جوجل" data-en="Calendar">تقويم جوجل</span>
                                     </a>
                                     <button type="button" id="btn-apologize-session" onclick="requestSessionApology()" class="hidden bg-rose-600/80 hover:bg-rose-600 text-white text-center py-3 px-4 rounded-2xl text-xs font-black transition shadow-md hover-lift cursor-pointer items-center justify-center gap-1.5">
@@ -808,28 +892,28 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
                     <!-- شريط الوصول السريع لأحدث تكليفات المعلم (قرآن + حديث + دورات + مكتبة) -->
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         <button type="button" onclick="switchTab('audiolab'); loadAssignmentToPlayer('new');" class="bg-white p-4 rounded-3xl border border-emerald-200 shadow-sm hover-lift cursor-pointer flex items-center gap-3 text-start">
-                            <span class="w-11 h-11 rounded-2xl bg-[#e5f1ec] text-[#164b38] flex items-center justify-center shrink-0"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span>
+                            <span class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xl shrink-0">🎧</span>
                             <div>
                                 <span class="text-xs font-black text-slate-800 block" data-ar="استمع لوردك الجديد" data-en="Listen to New Wird">استمع لوردك الجديد</span>
                                 <span class="text-[10px] font-bold text-emerald-600" data-ar="المشغل القرآني ←" data-en="Smart Player →">المشغل القرآني ←</span>
                             </div>
                         </button>
                         <button type="button" onclick="switchTab('hadithlab')" class="bg-white p-4 rounded-3xl border border-amber-200 shadow-sm hover-lift cursor-pointer flex items-center gap-3 text-start">
-                            <span class="w-11 h-11 rounded-2xl bg-[#f9f0d8] text-[#6b4b0d] flex items-center justify-center shrink-0"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+                            <span class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl shrink-0">📜</span>
                             <div>
                                 <span class="text-xs font-black text-slate-800 block" data-ar="الحديث النبوي المقرر" data-en="Assigned Hadith">الحديث النبوي المقرر</span>
                                 <span class="text-[10px] font-bold text-amber-700" data-ar="معمل الأحاديث ←" data-en="Hadith Lab →">معمل الأحاديث ←</span>
                             </div>
                         </button>
                         <button type="button" onclick="switchTab('courses')" class="bg-white p-4 rounded-3xl border border-indigo-200 shadow-sm hover-lift cursor-pointer flex items-center gap-3 text-start">
-                            <span class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-800 flex items-center justify-center shrink-0"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>
+                            <span class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-800 flex items-center justify-center text-xl shrink-0">🎓</span>
                             <div>
                                 <span class="text-xs font-black text-slate-800 block" data-ar="الدورات والكود السري" data-en="Courses & Code">الدورات والكود السري</span>
                                 <span class="text-[10px] font-bold text-indigo-600" data-ar="دخول الدورة ←" data-en="Open LMS →">دخول الدورة ←</span>
                             </div>
                         </button>
                         <button type="button" onclick="switchTab('resources')" class="bg-white p-4 rounded-3xl border border-teal-200 shadow-sm hover-lift cursor-pointer flex items-center gap-3 text-start">
-                            <span class="w-11 h-11 rounded-2xl bg-[#e8eef5] text-[#0b1b30] flex items-center justify-center shrink-0"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+                            <span class="w-11 h-11 rounded-2xl bg-teal-100 text-teal-800 flex items-center justify-center text-xl shrink-0">📚</span>
                             <div>
                                 <span class="text-xs font-black text-slate-800 block" data-ar="كتب ومناهج الأكاديمية" data-en="Academy Library">كتب ومناهج الأكاديمية</span>
                                 <span class="text-[10px] font-bold text-teal-600" data-ar="تصفح الكتب ←" data-en="Browse PDF →">تصفح الكتب ←</span>
@@ -841,21 +925,21 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
                         <div class="grid grid-rows-[auto_auto] gap-6">
                             <div class="grid grid-cols-3 gap-3 sm:gap-4">
                                 <div class="bg-white p-4 rounded-3xl border border-slate-100 shadow-sm text-center hover-lift transition flex flex-col justify-between">
-                                    <div class="w-10 h-10 mx-auto bg-[#e5f1ec] text-[#164b38] rounded-2xl flex items-center justify-center mb-2"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg></div>
+                                    <div class="w-10 h-10 mx-auto bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center text-xl mb-2 shadow-inner">🎟️</div>
                                     <div>
                                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest" data-ar="الرصيد الأساسي" data-en="Regular Left">الرصيد الأساسي</p>
                                         <p class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1 font-mono" id="stat-remaining">0</p>
                                     </div>
                                 </div>
                                 <div class="bg-white p-4 rounded-3xl border border-slate-100 shadow-sm text-center hover-lift transition flex flex-col justify-between">
-                                    <div class="w-10 h-10 mx-auto bg-[#f9f0d8] text-[#6b4b0d] rounded-2xl flex items-center justify-center mb-2"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></div>
+                                    <div class="w-10 h-10 mx-auto bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center text-xl mb-2 shadow-inner">🔄</div>
                                     <div>
                                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest" data-ar="رصيد التعويض" data-en="Makeup Tokens">رصيد التعويض</p>
                                         <p class="text-2xl sm:text-3xl font-black text-amber-600 mt-1 font-mono" id="stat-makeup">0</p>
                                     </div>
                                 </div>
                                 <div class="bg-white p-4 rounded-3xl border border-slate-100 shadow-sm text-center hover-lift transition flex flex-col justify-between">
-                                    <div class="w-10 h-10 mx-auto bg-[#e8eef5] text-[#0b1b30] rounded-2xl flex items-center justify-center mb-2"><svg class="sf-ico" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+                                    <div class="w-10 h-10 mx-auto bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-xl mb-2 shadow-inner">📈</div>
                                     <div>
                                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest" data-ar="الحصة القادمة" data-en="Next Session #">الحصة القادمة</p>
                                         <p class="text-2xl sm:text-3xl font-black text-blue-600 mt-1 font-mono" id="stat-session-no">1</p>
@@ -872,67 +956,18 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
                             </button>
                         </div>
 
-                        <!-- المطلوب منك قبل الحصة الجاية (قائمة مهام تفاعلية من 3 عناصر + شريط إنجاز) -->
-                        <div class="bg-[#fffdf9] dark:bg-[#0f2138] p-5 sm:p-6 rounded-3xl border border-[#e6dbc5] dark:border-[#c5a059]/25 shadow-sm flex flex-col justify-between h-full space-y-3">
-                            <div class="space-y-3">
-                                <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-white/10 pb-2.5">
-                                    <h3 class="text-sm font-black text-[#0b1b30] dark:text-[#ebd8a7] flex items-center gap-2">
-                                        <svg class="sf-ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-                                        <span>المطلوب منك قبل الحصة الجاية</span>
-                                    </h3>
-                                    <span id="sf-checklist-pct" class="text-[11px] font-mono font-black px-2.5 py-0.5 rounded-full bg-[#f9f0d8] text-[#6b4b0d] border border-[#c5a059]/40">0%</span>
-                                </div>
-                                <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                                    <div id="sf-checklist-bar" class="h-full rounded-full transition-all duration-300" style="width:0%;background:linear-gradient(90deg,#2f7d64,#c5a059);"></div>
-                                </div>
-                                <div class="space-y-2 text-xs">
-                                    <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-[#e6dbc5] dark:border-white/10 bg-white dark:bg-[#122844] cursor-pointer font-bold">
-                                        <input type="checkbox" id="sf-chk-hifz" onchange="sfUpdateChecklist()" class="w-4 h-4 accent-[#0b1b30]">
-                                        <span class="flex-1">1. تجهيز ومراجعة الحفظ الجديد</span>
-                                    </label>
-                                    <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-[#e6dbc5] dark:border-white/10 bg-white dark:bg-[#122844] cursor-pointer font-bold">
-                                        <input type="checkbox" id="sf-chk-audio" onchange="sfUpdateChecklist()" class="w-4 h-4 accent-[#0b1b30]">
-                                        <span class="flex-1">2. إرسال التسجيل الصوتي للورد</span>
-                                        <button type="button" onclick="event.preventDefault(); switchTab('audiolab');" class="text-[10px] font-black text-[#1b5a46] underline cursor-pointer">تسجيل</button>
-                                    </label>
-                                    <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-[#e6dbc5] dark:border-white/10 bg-white dark:bg-[#122844] cursor-pointer font-bold">
-                                        <input type="checkbox" id="sf-chk-hadith" onchange="sfUpdateChecklist()" class="w-4 h-4 accent-[#0b1b30]">
-                                        <span class="flex-1">3. قراءة الحديث النبوي المقرر</span>
-                                        <button type="button" onclick="event.preventDefault(); switchTab('hadithlab');" class="text-[10px] font-black text-[#8d5d0c] underline cursor-pointer">فتح</button>
-                                    </label>
-                                </div>
-                            </div>
-                            <details class="pt-2 border-t border-slate-100 dark:border-white/10 text-xs">
-                                <summary class="cursor-pointer font-bold text-slate-500 dark:text-slate-300">أحدث إشعارات المعلم</summary>
-                                <div id="student-notifications" class="space-y-2 mt-2 max-h-[120px] overflow-y-auto custom-scrollbar"></div>
-                            </details>
-                        </div>
-                    </div>
-                
-                    <!-- خريطة إتقان الثلاثين جزءاً التفاعلية -->
-                    <div id="sf-student-juz-map" class="bg-[#fffdf9] dark:bg-[#0f2138] p-5 sm:p-6 rounded-3xl border border-[#e6dbc5] dark:border-[#c5a059]/25 shadow-sm space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-3">
-                            <div>
-                                <h3 class="text-base font-black text-[#0b1b30] dark:text-[#ebd8a7] flex items-center gap-2"><svg class="sf-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>خريطة إتقان الثلاثين جزءاً</span></h3>
-                                <p class="text-xs text-slate-500 dark:text-slate-300 font-bold mt-0.5">اضغط على أي جزء لتحديث حالته أو مراجعة تقدّمك (<span id="sf-juz-summary">0 / 30 متقن</span>).</p>
-                            </div>
-                            <div class="flex flex-wrap gap-1.5 text-[10px] font-black">
-                                <span class="px-2.5 py-1 rounded-full sf-juz-mastered">متقن</span>
-                                <span class="px-2.5 py-1 rounded-full sf-juz-progress">قيد الحفظ</span>
-                                <span class="px-2.5 py-1 rounded-full sf-juz-review">يحتاج مراجعة</span>
-                                <span class="px-2.5 py-1 rounded-full sf-juz-upcoming">قادم</span>
-                            </div>
-                        </div>
-                        <div id="sf-juz-grid" class="sf-juz-grid"></div>
-                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-white/10 text-xs">
-                            <span id="sf-juz-hint" class="font-bold text-slate-500 dark:text-slate-300">اضغط على رقم الجزء للتبديل بين الحالات.</span>
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="sfOpenProofModal()" class="sf-tab-pill"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/></svg><span>رفع إيصال تحويل</span></button>
-                                <a href="parent.html" target="_blank" rel="noopener noreferrer" class="sf-tab-pill"><svg class="sf-ico sf-ico-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span>بوابة ولي الأمر</span></a>
+                        <!-- أحدث الإشعارات -->
+                        <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between hover-lift transition h-full">
+                            <div class="h-full flex flex-col">
+                                <h3 class="text-sm font-black text-slate-800 mb-3 flex items-center gap-2 border-b border-slate-100 pb-2 shrink-0">
+                                    <span class="relative flex h-2.5 w-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span></span>
+                                    <span data-ar="أحدث الإشعارات والتكليفات من معلمك" data-en="Latest Teacher Notifications & Alerts">أحدث الإشعارات والتكليفات من معلمك</span>
+                                </h3>
+                                <div id="student-notifications" class="space-y-2.5 flex-1 overflow-y-auto custom-scrollbar pr-1 max-h-[190px]"></div>
                             </div>
                         </div>
                     </div>
-</section>
+                </section>
 
                 <!-- ================= 🌳 القسم 2: شجرة الحفظ والتلاوة ================= -->
                 <section id="sec-qurantracker" class="tab-content hidden space-y-6">
@@ -1091,30 +1126,6 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
                             <p class="text-xs text-slate-500 mt-1 font-bold" data-ar="استمع لوردك المقرر من أحدث تقرير، ثم سجل قراءتك وأرسلها ليقوم المعلم بتقييمها ومنحك النجوم." data-en="Listen to your assigned Wird from the latest report, then record and send your recitation.">استمع لوردك المقرر من أحدث تقرير، ثم سجل قراءتك وأرسلها ليقوم المعلم بتقييمها ومنحك النجوم.</p>
                         </div>
                         
-                        <!-- مسجّل التلاوة الصوتية المباشر ورفع الملف الصوتي (MediaRecorder + Fallback) -->
-                        <div id="sf-audio-recorder-card" class="bg-[#f8f4ea] dark:bg-[#0f2138] border border-[#c5a059]/40 rounded-3xl p-4 sm:p-5 space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div>
-                                    <h4 class="text-sm font-black text-[#0b1b30] dark:text-[#ebd8a7] flex items-center gap-2"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg><span>إرسال تسجيل التلاوة للمعلم</span></h4>
-                                    <p class="text-[11px] font-bold text-slate-600 dark:text-slate-300">سجّل وردك مباشرة من المتصفح أو ارفع ملف صوتي جاهز ليظهر في قسم صوتيات الطلاب لدى معلمك.</p>
-                                </div>
-                                <span id="sf-rec-timer" class="font-mono text-xs font-black px-3 py-1 rounded-full bg-[#0b1b30] text-[#ebd8a7]" dir="ltr">00:00</span>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <input type="text" id="sf-rec-surah" placeholder="السورة / الآيات (مثال: سورة يس 1-12)" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs font-bold">
-                                <button type="button" id="sf-rec-start-btn" onclick="sfStartRec()" class="bg-[#0b1b30] hover:bg-[#1d3a5f] text-[#ebd8a7] px-4 py-2 rounded-xl text-xs font-black cursor-pointer inline-flex items-center gap-1.5"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg><span>بدء التسجيل</span></button>
-                                <button type="button" id="sf-rec-stop-btn" onclick="sfStopRec()" disabled class="bg-rose-700 text-white px-4 py-2 rounded-xl text-xs font-black cursor-pointer opacity-50">إيقاف</button>
-                                <label class="px-3.5 py-2 rounded-xl border border-[#c5a059] bg-white text-[#0b1b30] text-xs font-black cursor-pointer inline-flex items-center gap-1.5">
-                                    <svg class="sf-ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>رفع ملف صوتي</span>
-                                    <input type="file" id="sf-rec-file-input" accept="audio/*" class="hidden" onchange="sfHandleAudioFile(event)">
-                                </label>
-                            </div>
-                            <audio id="sf-rec-preview" controls class="hidden w-full h-10"></audio>
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div id="sf-rec-status" class="text-[11px] font-bold text-slate-600 dark:text-slate-300">جاهز للتسجيل أو اختيار ملف صوتي.</div>
-                                <button type="button" id="sf-rec-send-btn" onclick="sfSendAudioSubmission()" class="hidden bg-gradient-to-l from-[#c5a059] to-[#d4af37] text-[#07111f] px-4 py-2 rounded-xl text-xs font-black cursor-pointer">إرسال التسجيل للمعلم</button>
-                            </div>
-                        </div>
                         <!-- 🎧 المشغل القرآني الذكي -->
                         <div id="quran-player-container" class="bg-gradient-to-br from-slate-900 via-[#07261c] to-slate-950 p-5 sm:p-8 rounded-3xl shadow-2xl border border-emerald-500/30 text-white relative overflow-hidden transition-all duration-500 w-full flex flex-col gap-6">
                             <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center border-b border-white/10 pb-4 gap-4 relative z-10 w-full">
@@ -1353,7 +1364,7 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
                             <div class="lg:col-span-8 flex flex-col gap-6">
                                 <div class="bg-slate-900 rounded-3xl overflow-hidden shadow-xl border border-slate-200 flex flex-col shrink-0">
                                     <div class="w-full aspect-video bg-black relative" id="youtube-player-wrapper">
-                                        <iframe id="matn-youtube-iframe" class="w-full h-full absolute inset-0" src="" title="شرح المتن العلمي" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" allowfullscreen></iframe>
+                                        <iframe id="matn-youtube-iframe" class="w-full h-full absolute inset-0" src="" frameborder="0" allowfullscreen></iframe>
                                     </div>
                                     <div class="p-4 flex justify-between items-center bg-slate-900">
                                         <h4 id="chapter-video-title" class="text-sm sm:text-base font-black text-amber-300">اختر باباً من القائمة</h4>
@@ -1381,10 +1392,10 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
                         <div id="matn-view-pdf" class="hidden flex-col gap-4 w-full h-[70vh]">
                             <div class="bg-blue-50 border border-blue-200 p-4 rounded-2xl flex justify-between items-center">
                                 <h4 class="font-black text-blue-900 text-sm" data-ar="📖 النسخة المكتوبة الكاملة للمتن" data-en="📖 Full Written Matn PDF">📖 النسخة المكتوبة الكاملة للمتن</h4>
-                                <a id="btn-download-pdf" href="#" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-black shadow-md transition" data-ar="تحميل المتن 📥" data-en="Download PDF 📥" rel="noopener noreferrer">تحميل المتن 📥</a>
+                                <a id="btn-download-pdf" href="#" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-black shadow-md transition" data-ar="تحميل المتن 📥" data-en="Download PDF 📥">تحميل المتن 📥</a>
                             </div>
                             <div class="flex-1 bg-slate-200 rounded-3xl overflow-hidden border border-slate-300 shadow-inner relative">
-                                <iframe id="matn-pdf-iframe" class="w-full h-full absolute inset-0" src="" title="عرض المتن PDF" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-downloads allow-popups"></iframe>
+                                <iframe id="matn-pdf-iframe" class="w-full h-full absolute inset-0" src="" frameborder="0"></iframe>
                             </div>
                         </div>
                     </div>
@@ -2037,6 +2048,90 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
                             <p class="text-xs font-bold text-emerald-200 mt-1.5" data-ar="الآيات اللي بتتلخبط فيها الحفاظ جنب بعضها — والكلمات المختلفة متظللة بالذهبي ✨" data-en="The ayahs huffaz mix up, side by side — differing words glow in gold ✨">الآيات اللي بتتلخبط فيها الحفاظ جنب بعضها — والكلمات المختلفة متظللة بالذهبي ✨</p>
                         </div>
                     </div>
+                    <!-- ===== [Safwat MutashabihatCards] تبويب «بطاقات» جنب «آيات» — بلوك إضافي آمن الحذف ===== -->
+                    <div class="mc-tabs" role="tablist" aria-label="mutashabihat views">
+                        <button type="button" id="mc-tab-cards" class="mc-tab" role="tab" aria-selected="false" aria-controls="mt-pane-cards" onclick="mcShowTab('cards', true)">
+                            <span data-ar="🃏 بطاقات" data-en="🃏 Cards">🃏 بطاقات</span>
+                            <span id="mc-tab-cards-count" class="mc-tab-badge" hidden>0</span>
+                        </button>
+                        <button type="button" id="mc-tab-ayahs" class="mc-tab is-active" role="tab" aria-selected="true" aria-controls="mt-pane-ayahs" onclick="mcShowTab('ayahs', true)">
+                            <span data-ar="📖 آيات" data-en="📖 Ayahs">📖 آيات</span>
+                        </button>
+                    </div>
+
+                    <div id="mt-pane-cards" class="mc-pane" role="tabpanel" aria-labelledby="mc-tab-cards" hidden>
+                        <div class="mc-intro">
+                            <span class="mc-intro-ico">🃏</span>
+                            <p class="mc-intro-txt" data-ar="بطاقات رفعها معلمك — اقرأ الوجه واضغط البطاقة عشان تقلبها وتشوف ظهرها" data-en="Cards your teacher uploaded — read the front, tap the card to flip it and see the back">بطاقات رفعها معلمك — اقرأ الوجه واضغط البطاقة عشان تقلبها وتشوف ظهرها</p>
+                        </div>
+
+                        <div id="mc-loading" class="mc-empty">
+                            <span class="mc-empty-ico">⏳</span>
+                            <p data-ar="جاري تحميل بطاقاتك..." data-en="Loading your cards...">جاري تحميل بطاقاتك...</p>
+                        </div>
+
+                        <div id="mc-empty" class="mc-empty" hidden>
+                            <span class="mc-empty-ico">🃏</span>
+                            <p class="mc-empty-ttl" data-ar="مفيش بطاقات لسه" data-en="No cards yet">مفيش بطاقات لسه</p>
+                            <p class="mc-empty-sub" data-ar="لما معلمك يرفع لك بطاقات متشابهات هتلاقيها هنا جاهزة للمراجعة" data-en="When your teacher uploads mutashabihat cards for you, they will appear here ready to review">لما معلمك يرفع لك بطاقات متشابهات هتلاقيها هنا جاهزة للمراجعة</p>
+                        </div>
+
+                        <div id="mc-deck-wrap" hidden>
+                            <div class="mc-bar">
+                                <span id="mc-counter" class="mc-counter"></span>
+                            </div>
+                            <div class="mc-stage">
+                                <div id="mc-card" class="mc-card" role="button" tabindex="0" aria-pressed="false" onclick="mcFlip()" onkeydown="mcFlipKey(event)">
+                                    <div class="mc-card-inner">
+                                        <div class="mc-face mc-front">
+                                            <div class="mc-face-top">
+                                                <span id="mc-front-ref" class="mc-ref" hidden></span>
+                                                <span class="mc-orn">✦</span>
+                                            </div>
+                                            <h3 id="mc-front-title" class="mc-title"></h3>
+                                            <div class="mc-body">
+                                                <div class="mc-body-in">
+                                                    <p id="mc-front-text" class="mc-ayah"></p>
+                                                    <div id="mc-img-wrap" class="mc-img-wrap" hidden><img id="mc-img" class="mc-img" alt="" loading="lazy" decoding="async"></div>
+                                                </div>
+                                            </div>
+                                            <span id="mc-flip-hint-front" class="mc-hint"></span>
+                                        </div>
+                                        <div class="mc-face mc-back">
+                                            <div class="mc-face-top">
+                                                <span id="mc-back-ref" class="mc-ref mc-ref-gold" hidden></span>
+                                                <span class="mc-orn">✦</span>
+                                            </div>
+                                            <h3 id="mc-back-title" class="mc-title mc-title-back"></h3>
+                                            <div class="mc-body">
+                                                <div class="mc-body-in">
+                                                    <p id="mc-back-text" class="mc-ayah mc-ayah-back"></p>
+                                                </div>
+                                            </div>
+                                            <span id="mc-flip-hint-back" class="mc-hint mc-hint-back"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mc-nav">
+                                <button type="button" id="mc-prev" class="mc-arrow" onclick="mcStep(-1)" aria-label="previous card">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+                                </button>
+                                <div id="mc-dots" class="mc-dots"></div>
+                                <button type="button" id="mc-next" class="mc-arrow" onclick="mcStep(1)" aria-label="next card">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                                </button>
+                            </div>
+                            <div id="mc-note-box" class="mc-note" hidden>
+                                <span class="mc-note-lbl" data-ar="💬 ملاحظة" data-en="💬 Note">💬 ملاحظة</span>
+                                <p id="mc-note-card" class="mc-note-txt" hidden></p>
+                                <p id="mc-note-assign" class="mc-note-txt mc-note-txt-2" hidden></p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- ===== نهاية تبويب البطاقات ===== -->
+
+                    <div id="mt-pane-ayahs" class="mc-pane space-y-6" role="tabpanel" aria-labelledby="mc-tab-ayahs">
                     <div id="mt-assigned-box" class="hidden bg-amber-50/80 dark:bg-amber-900/20 border-2 border-amber-300/70 dark:border-amber-700 rounded-3xl p-5 space-y-3">
                         <h3 class="text-sm font-black text-amber-800 dark:text-amber-300" data-ar="🎯 حددها المعلم للمراجعة" data-en="🎯 Picked by your teacher">🎯 حددها المعلم للمراجعة</h3>
                         <div id="mt-assigned-list" class="space-y-2"></div>
@@ -2054,6 +2149,7 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
                         </div>
                         <p class="text-[10px] font-bold text-slate-400 text-center" data-ar="بيانات المتشابهات: مشروع Quran Mutashabihat Data (CC0) — النص: مجمع الملك فهد (الرسم العثماني)" data-en="Mutashabihat data: Quran Mutashabihat Data project (CC0) — text: KFGQPC (Uthmani)">بيانات المتشابهات: مشروع Quran Mutashabihat Data (CC0) — النص: مجمع الملك فهد (الرسم العثماني)</p>
                     </div>
+                    </div><!-- /mt-pane-ayahs -->
                 </section>
                 <!-- ===== نهاية قسم المتشابهات اللفظية ===== -->
 
@@ -2134,42 +2230,13 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
     </div>
 
     <div id="parent-pin-modal" class="hidden fixed inset-0 bg-slate-900/80 z-[200] flex items-center justify-center p-4 backdrop-blur-sm">
-        <div class="glass-card rounded-3xl shadow-2xl w-full max-w-sm p-7 sm:p-8 border border-amber-200/70 relative text-center">
-            <button type="button" onclick="closeParentPinModal()" class="absolute top-4 right-4 w-8 h-8 bg-slate-100 rounded-full font-bold text-slate-500 cursor-pointer" aria-label="إغلاق">✕</button>
-            <div class="w-16 h-16 mx-auto bg-[#0b1b30] text-[#ebd8a7] border border-amber-400/50 rounded-full flex items-center justify-center text-3xl mb-4">🔒</div>
-
-            <!-- عرض التحقق من الرمز الحالي -->
-            <div id="parent-pin-verify-view">
-                <h3 class="text-lg font-black text-slate-800 mb-1" data-ar="منطقة ولي الأمر" data-en="Parent Area">منطقة ولي الأمر</h3>
-                <p class="text-xs text-slate-500 font-bold mb-5" data-ar="أدخل الرمز السري الخاص بولي الأمر (4 إلى 6 أرقام)" data-en="Enter your parent PIN (4 to 6 digits)">أدخل الرمز السري الخاص بولي الأمر (4 إلى 6 أرقام)</p>
-                <input type="password" id="parent-pin-input" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••" class="w-full text-center text-2xl tracking-[0.65em] font-mono font-black border-2 border-slate-300 bg-slate-50 p-3.5 rounded-xl outline-none mb-4">
-                <button type="button" id="btn-verify-parent-pin" onclick="verifyParentPin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 rounded-xl transition cursor-pointer" data-ar="دخول 🔓" data-en="Unlock 🔓">دخول 🔓</button>
-                <button type="button" onclick="openParentPinSetupView('change')" class="mt-3 text-xs font-bold text-amber-700 hover:underline cursor-pointer" data-ar="تغيير رمز ولي الأمر" data-en="Change parent PIN">تغيير رمز ولي الأمر</button>
-            </div>
-
-            <!-- عرض إعداد الرمز لأول مرة أو تغييره بأمان -->
-            <div id="parent-pin-setup-view" class="hidden text-start">
-                <h3 id="parent-pin-setup-title" class="text-lg font-black text-slate-800 mb-1 text-center" data-ar="إعداد رمز ولي الأمر" data-en="Set Up Parent PIN">إعداد رمز ولي الأمر</h3>
-                <p id="parent-pin-setup-desc" class="text-xs text-slate-500 font-bold mb-4 text-center leading-relaxed" data-ar="اختر رمزاً سرياً من 4 إلى 6 أرقام لحماية إعدادات ولي الأمر. تجنّب الأرقام السهلة مثل 1234 أو 0000." data-en="Choose a 4–6 digit PIN to protect Parent Area. Avoid trivial values like 1234 or 0000.">اختر رمزاً سرياً من 4 إلى 6 أرقام لحماية إعدادات ولي الأمر. تجنّب الأرقام السهلة مثل 1234 أو 0000.</p>
-
-                <div id="parent-pin-current-wrap" class="hidden mb-3">
-                    <label for="parent-pin-current-input" class="block text-xs font-bold text-slate-600 mb-1" data-ar="الرمز الحالي" data-en="Current PIN">الرمز الحالي</label>
-                    <input type="password" id="parent-pin-current-input" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••" class="w-full text-center text-lg tracking-[0.5em] font-mono font-black border-2 border-slate-300 bg-slate-50 p-2.5 rounded-xl outline-none">
-                </div>
-
-                <div class="mb-3">
-                    <label for="parent-pin-new-input" class="block text-xs font-bold text-slate-600 mb-1" data-ar="الرمز الجديد (4–6 أرقام)" data-en="New PIN (4–6 digits)">الرمز الجديد (4–6 أرقام)</label>
-                    <input type="password" id="parent-pin-new-input" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="••••" class="w-full text-center text-lg tracking-[0.5em] font-mono font-black border-2 border-slate-300 bg-slate-50 p-2.5 rounded-xl outline-none">
-                </div>
-
-                <div class="mb-4">
-                    <label for="parent-pin-confirm-input" class="block text-xs font-bold text-slate-600 mb-1" data-ar="تأكيد الرمز الجديد" data-en="Confirm New PIN">تأكيد الرمز الجديد</label>
-                    <input type="password" id="parent-pin-confirm-input" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="••••" class="w-full text-center text-lg tracking-[0.5em] font-mono font-black border-2 border-slate-300 bg-slate-50 p-2.5 rounded-xl outline-none">
-                </div>
-
-                <button type="button" id="btn-save-parent-pin" onclick="saveParentPinSetup()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 rounded-xl transition cursor-pointer" data-ar="حفظ الرمز وتفعيل القفل" data-en="Save PIN &amp; Enable Lock">حفظ الرمز وتفعيل القفل</button>
-                <button type="button" id="btn-back-parent-pin" onclick="showParentPinVerifyView()" class="mt-2.5 w-full text-xs font-bold text-slate-500 hover:underline cursor-pointer" data-ar="رجوع لإدخال الرمز" data-en="Back to PIN entry">رجوع لإدخال الرمز</button>
-            </div>
+        <div class="glass-card rounded-3xl shadow-2xl w-full max-w-sm p-8 border border-slate-200 relative text-center">
+            <button onclick="document.getElementById('parent-pin-modal').classList.add('hidden')" class="absolute top-4 right-4 w-8 h-8 bg-slate-100 rounded-full font-bold text-slate-500 cursor-pointer">✕</button>
+            <div class="w-16 h-16 mx-auto bg-slate-800 text-white rounded-full flex items-center justify-center text-3xl mb-4">👨‍👩‍👦</div>
+            <h3 class="text-lg font-black text-slate-800 mb-1" data-ar="منطقة ولي الأمر" data-en="Parent Area">منطقة ولي الأمر</h3>
+            <p class="text-xs text-slate-500 font-bold mb-6" data-ar="الرجاء إدخال الرمز السري للمتابعة (الافتراضي: 1234)" data-en="Please enter PIN to continue (Default: 1234)">الرجاء إدخال الرمز السري للمتابعة (الافتراضي: 1234)</p>
+            <input type="password" id="parent-pin-input" maxlength="4" placeholder="••••" class="w-full text-center text-3xl tracking-[1em] font-mono font-black border-2 border-slate-300 bg-slate-50 p-4 rounded-xl outline-none focus:border-emerald-500 mb-4">
+            <button onclick="verifyParentPin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 rounded-xl transition cursor-pointer" data-ar="دخول 🔓" data-en="Unlock 🔓">دخول 🔓</button>
         </div>
     </div>
 
@@ -2193,7 +2260,7 @@ html.dark #mt-search, html.dark #mt-surah, html.dark #mt-assign-student, html.da
         <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl h-[85vh] flex flex-col overflow-hidden border border-slate-200">
             <div class="px-5 py-3.5 bg-slate-900 text-white flex justify-between items-center shrink-0">
                 <div class="flex items-center gap-3">
-                    <img src="logo.png" onerror="this.src='logo-icon-64.png'" class="w-10 h-10 object-contain rounded-full bg-white p-0.5">
+                    <img src="logo.png" onerror="this.src='https://ui-avatars.com/api/?name=Safwa&background=047857&color=fff'" class="w-10 h-10 object-contain rounded-full bg-white p-0.5">
                     <div>
                         <h4 class="text-xs font-black text-emerald-400" data-ar="أكاديمية صفوة الحفاظ للقرآن واللغات" data-en="Safwat Al-Huffaz Academy">أكاديمية صفوة الحفاظ للقرآن واللغات</h4>
                         <p id="preview-modal-title" class="text-xs font-bold text-slate-200 truncate max-w-md mt-0.5">📖 معاينة المستند</p>
@@ -2463,262 +2530,5 @@ html.dark #iz-bar { background: linear-gradient(120deg, rgba(217,183,92,.10), rg
 }
 #sidebar-nav .sg-items { contain: layout style; }
 </style>
-<script>
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
-    });
-}
-</script>
-<link rel="stylesheet" href="safwat-design-system.css">
-
-    <!-- نافذة رفع إيصال التحويل البنكي / InstaPay -->
-    <div id="sf-proof-modal" onclick="if(event.target===this)this.classList.add('hidden')" class="hidden fixed inset-0 bg-slate-950/80 z-[80] flex items-center justify-center p-4 backdrop-blur-sm">
-        <div class="bg-[#fffdf9] dark:bg-[#0f2138] border-2 border-[#c5a059]/60 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
-            <div class="bg-gradient-to-l from-[#07111f] via-[#0b1b30] to-[#1d3a5f] text-white p-4 flex items-center justify-between border-b border-[#c5a059]/40">
-                <h3 class="text-base font-black inline-flex items-center gap-2"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/></svg><span>رفع إيصال التحويل</span></h3>
-                <button type="button" aria-label="إغلاق" onclick="document.getElementById('sf-proof-modal').classList.add('hidden')" class="w-8 h-8 rounded-full font-black cursor-pointer inline-flex items-center justify-center" style="background:#fffdf9;color:#0b1b30;border:1px solid #c5a059;">✕</button>
-            </div>
-            <form onsubmit="sfSubmitStudentProof(event)" class="p-5 space-y-3 text-xs">
-                <div class="sf-discount-box">
-                    <div class="min-w-0 flex-1">
-                        <span class="sf-discount-pill">خصم 10% لـ 3 شهور</span>
-                        <div class="text-[11px] font-bold mt-1">ميزة الدفع المسبق للأسر</div>
-                    </div>
-                    <span class="text-[11px] text-[#ebd8a7] font-bold">اسأل الإدارة أو ولي الأمر</span>
-                </div>
-                <div class="sf-payinfo-card">
-                    <div class="text-[11px] font-black">بيانات التحويل المعتمدة (اضغط للنسخ)</div>
-                    <div class="sf-payinfo-row">
-                        <div class="min-w-0"><div class="text-[10px] opacity-70 font-bold">InstaPay</div><div dir="ltr" class="font-mono font-bold text-[11px] truncate">safwat.huffaz@instapay</div></div>
-                        <button type="button" onclick="sfCopyPayInfo(this,'safwat.huffaz@instapay')" class="sf-copy-btn">نسخ</button>
-                    </div>
-                    <div class="sf-payinfo-row">
-                        <div class="min-w-0"><div class="text-[10px] opacity-70 font-bold">Vodafone Cash</div><div dir="ltr" class="font-mono font-bold text-[11px] truncate">+201099471391</div></div>
-                        <button type="button" onclick="sfCopyPayInfo(this,'+201099471391')" class="sf-copy-btn">نسخ</button>
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div><label class="block font-black mb-1">المبلغ:</label><input id="sf-sp-amount" type="number" min="1" step="0.01" required class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-bold" placeholder="320"></div>
-                    <div><label class="block font-black mb-1">العملة:</label><select id="sf-sp-currency" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-bold"><option>SAR</option><option>EGP</option><option>USD</option><option>GBP</option></select></div>
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div><label class="block font-black mb-1">الوسيلة:</label><select id="sf-sp-method" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-bold"><option value="instapay">InstaPay</option><option value="bank_transfer">تحويل بنكي</option></select></div>
-                    <div><label class="block font-black mb-1">المرجع:</label><input id="sf-sp-ref" type="text" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-bold" placeholder="IP-12345"></div>
-                </div>
-                <div><label class="block font-black mb-1">صورة الإيصال:</label><input id="sf-sp-file" type="file" accept="image/*" class="w-full p-2 rounded-xl border border-slate-300 bg-white text-slate-900"></div>
-                <button type="submit" class="w-full bg-gradient-to-l from-[#c5a059] to-[#d4af37] text-[#07111f] py-3 rounded-2xl font-black text-sm cursor-pointer">إرسال للمراجعة والاعتماد</button>
-                <div id="sf-sp-msg" class="font-bold text-center"></div>
-            </form>
-        </div>
-    </div>
-
-<script id="safwat-student-v3-modules">
-(function () {
-    const JUZ_CYCLE = ['upcoming', 'progress', 'review', 'mastered'];
-    const JUZ_LABEL = { upcoming: 'قادم', progress: 'قيد الحفظ', review: 'يحتاج مراجعة', mastered: 'متقن' };
-    let juzState = {};
-    let mediaRecorder = null;
-    let recChunks = [];
-    let recTimerIv = null;
-    let recSeconds = 0;
-    let pendingAudioBlob = null;
-
-    try { juzState = JSON.parse(localStorage.getItem('sf_student_juz_map') || '{}') || {}; } catch (_) { juzState = {}; }
-
-    window.sfSetJuzMap = function (map) {
-        juzState = Object.assign({}, map || {});
-        renderJuz();
-    };
-
-    function renderJuz() {
-        const grid = document.getElementById('sf-juz-grid');
-        if (!grid) return;
-        let mastered = 0;
-        grid.innerHTML = '';
-        for (let i = 1; i <= 30; i++) {
-            const st = JUZ_LABEL[juzState[String(i)]] ? juzState[String(i)] : 'upcoming';
-            if (st === 'mastered') mastered++;
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'sf-juz-cell sf-juz-' + st;
-            btn.innerHTML = '<div>ج ' + i + '</div><div style="font-size:0.58rem;opacity:0.85;">' + JUZ_LABEL[st] + '</div>';
-            btn.addEventListener('click', () => {
-                const next = JUZ_CYCLE[(JUZ_CYCLE.indexOf(st) + 1) % JUZ_CYCLE.length];
-                juzState[String(i)] = next;
-                try { localStorage.setItem('sf_student_juz_map', JSON.stringify(juzState)); } catch (_) {}
-                const hint = document.getElementById('sf-juz-hint');
-                if (hint) hint.textContent = 'تم تحديث الجزء ' + i + ' إلى: ' + JUZ_LABEL[next];
-                renderJuz();
-            });
-            grid.appendChild(btn);
-        }
-        const sum = document.getElementById('sf-juz-summary');
-        if (sum) sum.textContent = mastered + ' / 30 متقن';
-    }
-
-    window.sfUpdateChecklist = function () {
-        const ids = ['sf-chk-hifz', 'sf-chk-audio', 'sf-chk-hadith'];
-        let done = 0;
-        const st = {};
-        ids.forEach((id) => {
-            const el = document.getElementById(id);
-            st[id] = !!(el && el.checked);
-            if (st[id]) done++;
-        });
-        const pct = Math.round((done / ids.length) * 100);
-        const bar = document.getElementById('sf-checklist-bar');
-        const lbl = document.getElementById('sf-checklist-pct');
-        if (bar) bar.style.width = pct + '%';
-        if (lbl) lbl.textContent = pct + '%';
-        try { localStorage.setItem('sf_preclass_checklist', JSON.stringify(st)); } catch (_) {}
-    };
-
-    function restoreChecklist() {
-        try {
-            const st = JSON.parse(localStorage.getItem('sf_preclass_checklist') || '{}');
-            Object.keys(st).forEach((id) => {
-                const el = document.getElementById(id);
-                if (el) el.checked = !!st[id];
-            });
-        } catch (_) {}
-        window.sfUpdateChecklist();
-    }
-
-    // Smart 10-minute class alert mode
-    window.sfSetSoonAlert = function (minutesLeft, zoomUrl) {
-        const banner = document.getElementById('sf-soon-alert-banner');
-        const title = document.getElementById('sf-soon-alert-title');
-        const joinBtn = document.getElementById('sf-soon-join-btn');
-        if (!banner) return;
-        const show = minutesLeft != null && minutesLeft > 0 && minutesLeft <= 10;
-        banner.classList.toggle('hidden', !show);
-        if (show) {
-            if (title) title.textContent = 'الحصة ستبدأ خلال ' + Math.ceil(minutesLeft) + ' دقائق!';
-            const z = zoomUrl || (document.getElementById('zoom-link') && document.getElementById('zoom-link').href) || '#';
-            if (joinBtn && /^https:\/\//i.test(z)) joinBtn.href = z;
-        }
-    };
-
-    // Auto-watch #session-countdown text every 5s
-    setInterval(() => {
-        const el = document.getElementById('session-countdown');
-        if (!el) return;
-        const m = (el.textContent || '').trim().match(/^(\d{2}):(\d{2}):(\d{2})$/);
-        if (!m) return;
-        const totalMin = Number(m[1]) * 60 + Number(m[2]) + Number(m[3]) / 60;
-        if (totalMin > 0 && totalMin <= 10) window.sfSetSoonAlert(totalMin);
-    }, 5000);
-
-    // MediaRecorder + graceful file upload fallback
-    function fmtTime(sec) {
-        return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
-    }
-
-    window.sfStartRec = async function () {
-        const status = document.getElementById('sf-rec-status');
-        if (!navigator.mediaDevices || !window.MediaRecorder) {
-            status.textContent = 'المتصفح لا يدعم التسجيل المباشر — يمكنك رفع ملف صوتي جاهز بدلاً من ذلك.';
-            return;
-        }
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            recChunks = [];
-            recSeconds = 0;
-            mediaRecorder = new MediaRecorder(stream);
-            mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) recChunks.push(e.data); };
-            mediaRecorder.onstop = () => {
-                stream.getTracks().forEach((t) => t.stop());
-                pendingAudioBlob = new Blob(recChunks, { type: 'audio/webm' });
-                const prev = document.getElementById('sf-rec-preview');
-                prev.src = URL.createObjectURL(pendingAudioBlob);
-                prev.classList.remove('hidden');
-                document.getElementById('sf-rec-send-btn').classList.remove('hidden');
-                status.textContent = 'تم تسجيل التلاوة (' + fmtTime(recSeconds) + '). استمع ثم اضغط إرسال للمعلم.';
-            };
-            mediaRecorder.start();
-            document.getElementById('sf-rec-stop-btn').disabled = false;
-            document.getElementById('sf-rec-stop-btn').classList.remove('opacity-50');
-            status.textContent = 'جارٍ التسجيل...';
-            recTimerIv = setInterval(() => {
-                recSeconds++;
-                document.getElementById('sf-rec-timer').textContent = fmtTime(recSeconds);
-            }, 1000);
-        } catch (_) {
-            status.textContent = 'تعذر الوصول للميكروفون — استخدم خيار رفع ملف صوتي.';
-        }
-    };
-
-    window.sfStopRec = function () {
-        if (recTimerIv) { clearInterval(recTimerIv); recTimerIv = null; }
-        if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
-        document.getElementById('sf-rec-stop-btn').disabled = true;
-        document.getElementById('sf-rec-stop-btn').classList.add('opacity-50');
-    };
-
-    window.sfHandleAudioFile = function (ev) {
-        const f = ev.target.files && ev.target.files[0];
-        if (!f) return;
-        pendingAudioBlob = f;
-        const prev = document.getElementById('sf-rec-preview');
-        prev.src = URL.createObjectURL(f);
-        prev.classList.remove('hidden');
-        document.getElementById('sf-rec-send-btn').classList.remove('hidden');
-        document.getElementById('sf-rec-status').textContent = 'تم اختيار الملف: ' + f.name;
-    };
-
-    window.sfSendAudioSubmission = async function () {
-        const status = document.getElementById('sf-rec-status');
-        const surah = (document.getElementById('sf-rec-surah').value || 'ورد اليوم').trim();
-        if (!pendingAudioBlob) { status.textContent = 'سجّل أو اختر ملفاً صوتياً أولاً.'; return; }
-        status.textContent = 'تم تجهيز إرسال التسجيل (' + surah + ') بنجاح — سيتم ربطه بمعلمك فور التفعيل.';
-        const chk = document.getElementById('sf-chk-audio');
-        if (chk) { chk.checked = true; window.sfUpdateChecklist(); }
-    };
-
-    window.sfOpenProofModal = function () {
-        document.getElementById('sf-sp-msg').textContent = '';
-        document.getElementById('sf-proof-modal').classList.remove('hidden');
-    };
-
-    window.sfCopyPayInfo = async function (btn, val) {
-        try { await navigator.clipboard.writeText(val); } catch (_) {}
-        if (btn) {
-            btn.classList.add('is-copied');
-            btn.textContent = 'تم النسخ';
-            setTimeout(() => { btn.classList.remove('is-copied'); btn.textContent = 'نسخ'; }, 1500);
-        }
-    };
-    window.sfSetStudentRenewalBanner = function (opts) {
-        const el = document.getElementById('sf-student-renewal-banner');
-        if (!el) return;
-        if (!opts || !opts.show) { el.classList.add('hidden'); el.classList.remove('is-paused'); return; }
-        el.classList.remove('hidden');
-        el.classList.toggle('is-paused', Boolean(opts.paused));
-        const t = document.getElementById('sf-st-ren-title');
-        const s = document.getElementById('sf-st-ren-sub');
-        if (t) t.textContent = opts.title || (opts.paused ? 'تم إيقاف الحلقات مؤقتاً لحين تأكيد ولي الأمر' : 'تذكير لطيف لولي الأمر بموعد التجديد');
-        if (s) s.textContent = opts.subtitle || 'بارك الله في همتك في الحفظ؛ يمكن لولي الأمر إرسال إيصال التحويل بكل يسر من الزر المجاور.';
-    };
-    window.sfSubmitStudentProof = async function (ev) {
-        ev.preventDefault();
-        const msg = document.getElementById('sf-sp-msg');
-        msg.style.color = '#1b5a46';
-        msg.textContent = 'تم إرسال إيصال التحويل بنجاح إلى طابور مراجعة الإدارة.';
-        setTimeout(() => document.getElementById('sf-proof-modal').classList.add('hidden'), 800);
-    };
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-            const m = document.getElementById('sf-proof-modal');
-            if (m && !m.classList.contains('hidden')) m.classList.add('hidden');
-        }
-    });
-
-    renderJuz();
-    restoreChecklist();
-})();
-</script>
-
 </body>
 </html>

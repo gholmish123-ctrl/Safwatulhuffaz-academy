@@ -20,58 +20,6 @@ function getLocalDateString(dateObj = new Date()) {
         function escHtml(s) {
             return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
-        // 🛡️ [Safwat SecHardening] أدوات تعقيم الروابط ومرشحات PostgREST ومعرفات يوتيوب
-        function safeUrl(raw, fallback = '#', allowDataImage = false) {
-            if (raw === null || raw === undefined) return fallback;
-            const u = String(raw).trim();
-            if (!u || u === '#') return fallback;
-            // منع محارف التحكم أو الـ JS/VBScript تماماً
-            if (/[\u0000-\u001F\u007F]/.test(u)) return fallback;
-            const lower = u.toLowerCase().replace(/\s+/g, '');
-            if (lower.startsWith('javascript:') || lower.startsWith('vbscript:') || lower.startsWith('file:')) return fallback;
-            if (lower.startsWith('data:')) {
-                if (allowDataImage && /^data:image\/(png|jpeg|jpg|gif|webp);base64,/i.test(u)) return escHtml(u);
-                return fallback;
-            }
-            if (lower.startsWith('https:') || lower.startsWith('http:') || lower.startsWith('blob:') || lower.startsWith('mailto:') || lower.startsWith('tel:')) {
-                return escHtml(u);
-            }
-            // مسار نسبي آمن (لا يحتوي بروتوكول قبل أول '/')
-            if (/^(\/|\.\/|\.\.\/|[^:?#\\]+(?:\/|$|\?|#))/.test(u) && !lower.startsWith('//')) {
-                return escHtml(u);
-            }
-            return fallback;
-        }
-        function safeUrlRaw(raw, fallback = '') {
-            if (raw === null || raw === undefined) return fallback;
-            const u = String(raw).trim();
-            if (!u || u === '#') return fallback;
-            if (/[\u0000-\u001F\u007F]/.test(u)) return fallback;
-            const lower = u.toLowerCase().replace(/\s+/g, '');
-            if (lower.startsWith('javascript:') || lower.startsWith('vbscript:') || lower.startsWith('data:') || lower.startsWith('file:') || lower.startsWith('//')) return fallback;
-            if (lower.startsWith('https:') || lower.startsWith('http:') || /^(\/|\.\/|\.\.\/|[^:?#\\]+)/.test(u)) return u;
-            return fallback;
-        }
-        function safePostgrestVal(v) {
-            // تنظيف القيمة من فواصل وأقواس ورموز التحكم في فلاتر PostgREST .or(...)
-            return String(v ?? '').replace(/[,()"'\\\r\n]/g, ' ').replace(/\s+/g, ' ').trim();
-        }
-        function safePostgrestId(v) {
-            return String(v ?? '').replace(/[^a-zA-Z0-9_-]/g, '');
-        }
-        function safeYoutubeId(id) {
-            const clean = String(id ?? '').trim();
-            return /^[a-zA-Z0-9_-]{6,20}$/.test(clean) ? clean : '';
-        }
-        function escJsAttr(s) {
-            return String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\r/g, '\\r').replace(/\n/g, '\\n');
-        }
-        window.safeUrl = safeUrl;
-        window.safeUrlRaw = safeUrlRaw;
-        window.safePostgrestVal = safePostgrestVal;
-        window.safePostgrestId = safePostgrestId;
-        window.safeYoutubeId = safeYoutubeId;
-        window.escJsAttr = escJsAttr;
         function safeJsonParse(raw, fallback) {
             try { const v = JSON.parse(raw); return (v === null || v === undefined) ? fallback : v; } catch (e) { return fallback; }
         }
@@ -100,7 +48,7 @@ function getLocalDateString(dateObj = new Date()) {
 
         let isParentMode = false;
         let pendingSecureTab = null;
-        const DEFAULT_PARENT_PIN = null; // [Safwat Sec] تم تعطيل الرمز الافتراضي 1234
+        const DEFAULT_PARENT_PIN = "1234";
 
         // مصفوفة سور القرآن الكريم (114 سورة)
         const quranSurahs = [
@@ -320,196 +268,46 @@ function getLocalDateString(dateObj = new Date()) {
             }
         };
 
-        const WEAK_PARENT_PINS = new Set(['0000','1111','2222','3333','4444','5555','6666','7777','8888','9999','1234','4321','123456','654321']);
-        let __parentPinHasServer = null;
-        let __parentPinSetupMode = 'setup';
-
-        function clearParentPinInputs() {
-            ['parent-pin-input', 'parent-pin-current-input', 'parent-pin-new-input', 'parent-pin-confirm-input'].forEach((id) => {
-                const el = document.getElementById(id);
-                if (el) el.value = '';
-            });
-        }
-        window.closeParentPinModal = function() {
-            clearParentPinInputs();
-            document.getElementById('parent-pin-modal')?.classList.add('hidden');
-        };
-        window.showParentPinVerifyView = function() {
-            clearParentPinInputs();
-            document.getElementById('parent-pin-setup-view')?.classList.add('hidden');
-            document.getElementById('parent-pin-verify-view')?.classList.remove('hidden');
-            setTimeout(() => document.getElementById('parent-pin-input')?.focus(), 50);
-        };
-        window.openParentPinSetupView = function(mode = 'setup') {
-            __parentPinSetupMode = (mode === 'change') ? 'change' : 'setup';
-            clearParentPinInputs();
-            document.getElementById('parent-pin-verify-view')?.classList.add('hidden');
-            document.getElementById('parent-pin-setup-view')?.classList.remove('hidden');
-            const curWrap = document.getElementById('parent-pin-current-wrap');
-            const backBtn = document.getElementById('btn-back-parent-pin');
-            const titleEl = document.getElementById('parent-pin-setup-title');
-            const descEl = document.getElementById('parent-pin-setup-desc');
-            const ar = currentLang === 'ar';
-            if (__parentPinSetupMode === 'change') {
-                curWrap?.classList.remove('hidden');
-                backBtn?.classList.remove('hidden');
-                if (titleEl) titleEl.textContent = ar ? 'تغيير رمز ولي الأمر' : 'Change Parent PIN';
-                if (descEl) descEl.textContent = ar ? 'أدخل الرمز الحالي ثم اختر رمزاً جديداً من 4 إلى 6 أرقام.' : 'Enter your current PIN, then choose a new 4–6 digit PIN.';
-                setTimeout(() => document.getElementById('parent-pin-current-input')?.focus(), 50);
-            } else {
-                curWrap?.classList.add('hidden');
-                backBtn?.classList.add('hidden');
-                if (titleEl) titleEl.textContent = ar ? 'إعداد رمز ولي الأمر لأول مرة' : 'Set Up Parent PIN';
-                if (descEl) descEl.textContent = ar ? 'لا يوجد رمز مضبوط لهذا الحساب بعد. اختر رمزاً خاصاً من 4 إلى 6 أرقام (تجنّب 1234 أو 0000).' : 'No parent PIN is configured yet. Choose a private 4–6 digit PIN (avoid 1234 or 0000).';
-                setTimeout(() => document.getElementById('parent-pin-new-input')?.focus(), 50);
-            }
-        };
-        async function detectHasParentPin() {
-            try {
-                const { data, error } = await supabaseClient.rpc('has_parent_pin');
-                if (!error && typeof data === 'boolean') {
-                    __parentPinHasServer = data;
-                    return data;
-                }
-            } catch (_) {}
-            return !!(studentData?.parent_pin && String(studentData.parent_pin).trim());
-        }
-        async function openParentPinModalFlow(targetTab = null) {
-            pendingSecureTab = targetTab;
-            clearParentPinInputs();
-            const hasPin = await detectHasParentPin();
-            document.getElementById('parent-pin-modal')?.classList.remove('hidden');
-            if (hasPin) window.showParentPinVerifyView();
-            else window.openParentPinSetupView('setup');
-        }
-
         window.toggleParentModeLock = function() {
-            if (isParentMode) {
+            if(isParentMode) {
                 isParentMode = false;
-                const lockEl = document.getElementById('lock-icon');
-                if (lockEl) lockEl.innerText = "🔒";
-                showToast(currentLang === 'ar' ? 'تم إغلاق وضع ولي الأمر' : 'Parent mode locked', 'info');
+                document.getElementById('lock-icon').innerText = "🔒";
+                showToast(currentLang==='ar'?'تم إغلاق وضع ولي الأمر':'Parent mode locked', 'info');
                 switchTab('dashboard');
             } else {
-                openParentPinModalFlow(null);
+                pendingSecureTab = null;
+                document.getElementById('parent-pin-input').value = '';
+                document.getElementById('parent-pin-modal').classList.remove('hidden');
             }
         };
 
         window.handleSecureTabSwitch = function(tabId) {
-            if (isParentMode) {
+            if(isParentMode) {
                 switchTab(tabId);
             } else {
-                openParentPinModalFlow(tabId);
+                pendingSecureTab = tabId;
+                document.getElementById('parent-pin-input').value = '';
+                document.getElementById('parent-pin-modal').classList.remove('hidden');
             }
         };
 
-        window.verifyParentPin = async function() {
-            const inputEl = document.getElementById('parent-pin-input');
-            const input = (inputEl?.value || '').trim();
-            const ar = currentLang === 'ar';
-            if (!/^[0-9]{4,6}$/.test(input)) {
-                showToast(ar ? '⚠️ أدخل رمزاً مكوّناً من 4 إلى 6 أرقام.' : '⚠️ Enter a 4–6 digit PIN.', 'warning');
-                return;
-            }
-            let verified = false;
-            let rpcHandled = false;
-            try {
-                const { data, error } = await supabaseClient.rpc('verify_parent_pin', { p_pin: input });
-                if (!error && data && typeof data === 'object') {
-                    rpcHandled = true;
-                    if (data.error === 'pin_not_set' || data.has_pin === false) {
-                        window.openParentPinSetupView('setup');
-                        return;
-                    }
-                    verified = !!data.ok;
-                }
-            } catch (_) {}
-            if (!rpcHandled) {
-                const actualPin = studentData?.parent_pin ? String(studentData.parent_pin).trim() : '';
-                if (!actualPin) {
-                    window.openParentPinSetupView('setup');
-                    return;
-                }
-                verified = (input === actualPin);
-            }
-            clearParentPinInputs();
-            if (verified) {
-                isParentMode = true;
-                document.getElementById('parent-pin-modal')?.classList.add('hidden');
-                const lockEl = document.getElementById('lock-icon');
-                if (lockEl) lockEl.innerText = "🔓";
-                showToast(ar ? '✅ تم فتح صلاحيات ولي الأمر' : '✅ Parent Mode Unlocked', 'success');
-                if (pendingSecureTab) {
-                    switchTab(pendingSecureTab);
-                    pendingSecureTab = null;
-                }
-            } else {
-                showToast(ar ? '❌ الرمز السري غير صحيح' : '❌ Incorrect PIN', 'error');
-            }
-        };
-
-        window.saveParentPinSetup = async function() {
-            const ar = currentLang === 'ar';
-            const cur = (document.getElementById('parent-pin-current-input')?.value || '').trim();
-            const nextPin = (document.getElementById('parent-pin-new-input')?.value || '').trim();
-            const confirmPin = (document.getElementById('parent-pin-confirm-input')?.value || '').trim();
-
-            if (__parentPinSetupMode === 'change' && !/^[0-9]{4,6}$/.test(cur)) {
-                return showToast(ar ? '⚠️ أدخل الرمز الحالي أولاً.' : '⚠️ Enter your current PIN first.', 'warning');
-            }
-            if (!/^[0-9]{4,6}$/.test(nextPin)) {
-                return showToast(ar ? '⚠️ الرمز الجديد يجب أن يكون من 4 إلى 6 أرقام.' : '⚠️ New PIN must be 4–6 digits.', 'warning');
-            }
-            if (WEAK_PARENT_PINS.has(nextPin)) {
-                return showToast(ar ? '⚠️ اختر رمزاً أقوى وتجنّب الأرقام المتكررة أو 1234.' : '⚠️ Choose a stronger PIN (avoid repeated digits or 1234).', 'warning');
-            }
-            if (nextPin !== confirmPin) {
-                return showToast(ar ? '❌ الرمز الجديد وتأكيده غير متطابقين.' : '❌ PIN confirmation does not match.', 'error');
-            }
-
-            try {
-                const { data, error } = await supabaseClient.rpc('set_parent_pin', {
-                    p_new_pin: nextPin,
-                    p_current_pin: __parentPinSetupMode === 'change' ? cur : null
-                });
-                const rpcMissing = error && (error.code === 'PGRST202' || /could not find the function/i.test(error.message || ''));
-                if (!rpcMissing) {
-                    if (error || !data?.ok) {
-                        clearParentPinInputs();
-                        if (data?.error === 'wrong_current_pin') return showToast(ar ? '❌ الرمز الحالي غير صحيح.' : '❌ Current PIN is incorrect.', 'error');
-                        if (data?.error === 'weak_pin') return showToast(ar ? '⚠️ اختر رمزاً أقوى.' : '⚠️ Choose a stronger PIN.', 'warning');
-                        return showToast(ar ? '❌ تعذّر حفظ الرمز السري.' : '❌ Could not save PIN.', 'error');
-                    }
-                    __parentPinHasServer = true;
-                    if (studentData) studentData.parent_pin = null;
-                } else {
-                    if (!studentData?.id) return showToast(ar ? '❌ تعذّر تحديد الحساب.' : '❌ Account not found.', 'error');
-                    if (__parentPinSetupMode === 'change') {
-                        const existing = studentData.parent_pin ? String(studentData.parent_pin).trim() : '';
-                        if (cur !== existing) {
-                            clearParentPinInputs();
-                            return showToast(ar ? '❌ الرمز الحالي غير صحيح.' : '❌ Current PIN is incorrect.', 'error');
-                        }
-                    }
-                    const { error: upErr } = await supabaseClient.from('students').update({ parent_pin: nextPin }).eq('id', studentData.id);
-                    if (upErr) return showToast(ar ? '❌ تعذّر حفظ الرمز السري.' : '❌ Could not save PIN.', 'error');
-                    studentData.parent_pin = nextPin;
-                }
-                clearParentPinInputs();
-                isParentMode = true;
-                document.getElementById('parent-pin-modal')?.classList.add('hidden');
-                const lockEl = document.getElementById('lock-icon');
-                if (lockEl) lockEl.innerText = "🔓";
-                showToast(ar ? '✅ تم حفظ رمز ولي الأمر وتفعيل القفل بنجاح.' : '✅ Parent PIN saved and enabled.', 'success');
-                if (pendingSecureTab) {
-                    switchTab(pendingSecureTab);
-                    pendingSecureTab = null;
-                }
-            } catch (_) {
-                clearParentPinInputs();
-                showToast(ar ? '❌ حدث خطأ أثناء حفظ الرمز.' : '❌ Error saving PIN.', 'error');
-            }
-        };
+      window.verifyParentPin = function() {
+    const input = document.getElementById('parent-pin-input').value.trim();
+    const actualPin = String(studentData?.parent_pin || DEFAULT_PARENT_PIN);
+    
+    if (input === actualPin) {
+        isParentMode = true;
+        document.getElementById('parent-pin-modal').classList.add('hidden');
+        document.getElementById('lock-icon').innerText = "🔓";
+        showToast(currentLang === 'ar' ? '✅ تم فتح صلاحيات ولي الأمر' : '✅ Parent Mode Unlocked', 'success');
+        if (pendingSecureTab) {
+            switchTab(pendingSecureTab);
+            pendingSecureTab = null;
+        }
+    } else {
+        showToast(currentLang === 'ar' ? '❌ الرمز السري غير صحيح' : '❌ Incorrect PIN', 'error');
+    }
+};
        // 📡 رادار الاتصال الحي المطور للطالب (يدعم تعدد الحسابات من نفس الجهاز بدون حظر IP)
 async function setupStudentLivePresence(studentId) {
     if (!studentId) return;
@@ -674,9 +472,13 @@ if (teacherIds.length) {
     }
 }
             // فتح وضع ولي الأمر والتبويب المطلوب تلقائياً إذا سجل الدخول من تبويب Parent في شاشة الدخول
-// [Safwat Sec] تم إزالة فتح وضع ولي الأمر التلقائي عبر localStorage/PIN افتراضي
-localStorage.removeItem('Safwat_Parent_Auto_Unlock_PIN');
-localStorage.removeItem('Safwat_Parent_Target_Tab');
+if (localStorage.getItem('Safwat_Parent_Auto_Unlock_PIN') === DEFAULT_PARENT_PIN) {
+    isParentMode = true;
+    const targetParentTab = localStorage.getItem('Safwat_Parent_Target_Tab') || 'reports';
+    localStorage.removeItem('Safwat_Parent_Auto_Unlock_PIN');
+    localStorage.removeItem('Safwat_Parent_Target_Tab');
+    setTimeout(() => switchTab(targetParentTab), 600);
+}
 
             // التصفير الشهري الذكي للنجوم
             const currentMonthStr = getLocalMonthStr();
@@ -840,8 +642,8 @@ window.switchFamilyMember = async function(memberId, silent = false) {
                 const studentId = studentData.id;
                 const studentName = String(studentData.name || '').trim();
                 const [res1, res2] = await Promise.all([
-                    supabaseClient.from('notifications').select('*').or(`target_id.eq.${safePostgrestId(studentId)},target_id.eq.all`).order('created_at', { ascending: false }).limit(15),
-                    supabaseClient.from('student_notifications').select('*').or(`student_id.eq.${safePostgrestId(studentId)},target.eq."${safePostgrestVal(studentName)}",target.eq."الكل (جميع الطلاب)"`).order('created_at', { ascending: false }).limit(15)
+                    supabaseClient.from('notifications').select('*').or(`target_id.eq.${studentId},target_id.eq.all`).order('created_at', { ascending: false }).limit(15),
+                    supabaseClient.from('student_notifications').select('*').or(`student_id.eq.${studentId},target.eq.${studentName},target.eq.الكل (جميع الطلاب)`).order('created_at', { ascending: false }).limit(15)
                 ]);
 
                 let allNotifs = [...(res1.data || []), ...(res2.data || [])];
@@ -1219,7 +1021,7 @@ window.switchFamilyMember = async function(memberId, silent = false) {
                             <td class="p-4 text-center"><span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-md text-[10px] font-black">✔️ ${isAr ? 'مؤكد' : 'Confirmed'}</span></td>
                             <td class="p-4 text-center">
                                 <div class="flex items-center justify-center gap-2">
-                                    <a href="${safeUrl(zoomLink, '#')}" target="_blank" class="bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-black px-3.5 py-2 rounded-xl" rel="noopener noreferrer">💻 ${isAr ? 'دخول الزووم' : 'Join Zoom'}</a>
+                                    <a href="${zoomLink}" target="_blank" class="bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-black px-3.5 py-2 rounded-xl">💻 ${isAr ? 'دخول الزووم' : 'Join Zoom'}</a>
                                     <button onclick="switchTab('booking')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3 py-2 rounded-xl text-[10px] font-bold cursor-pointer">🔄 ${isAr ? 'تغيير' : 'Reschedule'}</button>
                                 </div>
                             </td>
@@ -1280,7 +1082,7 @@ window.switchFamilyMember = async function(memberId, silent = false) {
                                                 <p class="text-[10px] text-purple-200">${isAr ? 'اضغط للاستماع لتصويب النطق والتلاوة بصوت المعلم' : 'Listen to your teacher\'s pronunciation guidance'}</p>
                                             </div>
                                         </div>
-                                        <audio controls src="${safeUrl(parsed.teacher_voice_url, '#', true)}" class="h-9 w-full sm:w-64 rounded-full"></audio>
+                                        <audio controls src="${parsed.teacher_voice_url}" class="h-9 w-full sm:w-64 rounded-full"></audio>
                                     </div>`;
                             }
 
@@ -1289,7 +1091,7 @@ window.switchFamilyMember = async function(memberId, silent = false) {
                                 attachmentsHtml = `<div class="mt-3 flex flex-wrap gap-2">${parsed.attachments.map(att => {
                                     const u = typeof att === 'string' ? att : att.url;
                                     const n = typeof att === 'object' && att.name ? att.name : (isAr ? 'عرض المرفق' : 'View Attachment');
-                                    return `<a href="${safeUrl(u, '#')}" target="_blank" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5" rel="noopener noreferrer">📎 ${n}</a>`;
+                                    return `<a href="${u}" target="_blank" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5">📎 ${n}</a>`;
                                 }).join('')}</div>`;
                             }
 
@@ -1748,7 +1550,7 @@ window.switchFamilyMember = async function(memberId, silent = false) {
                             <strong class="text-purple-950">🎙️ ${item.title || (isAr ? 'تلاوة مسجلة' : 'Recorded Audio')}</strong>
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black ${item.status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${item.status === 'pending' ? (isAr ? '⏳ بانتظار استماع المعلم' : '⏳ Pending Review') : (isAr ? '🎧 استمع إليها المعلم' : '🎧 Reviewed')}</span>
                         </div>
-                        <audio controls class="w-full h-9" src="${safeUrl(item.audio_url, '#', true)}"></audio>
+                        <audio controls class="w-full h-9" src="${item.audio_url}"></audio>
                     </div>`).join('');
             } catch (e) {}
         };
@@ -1993,28 +1795,14 @@ window.unlockCourseWithSecretCode = async function() {
     if (!enteredCode) return showToast(isAr ? '⚠️ يرجى كتابة كود التفعيل السري أولاً!' : '⚠️ Please enter the secret access code!', 'warning');
 
     try {
-        // [Safwat Sec] تفعيل الدورة عبر Supabase RPC الآمن (unlock_course) أولاً بدون كشف access_code للمتصفح
-        let matchedCourse = null;
-        const { data: rpcRes, error: rpcErr } = await supabaseClient.rpc('unlock_course', { p_access_code: enteredCode });
-        const rpcMissing = rpcErr && (rpcErr.code === 'PGRST202' || /could not find the function/i.test(rpcErr.message || ''));
-        if (!rpcMissing) {
-            if (rpcErr || !rpcRes?.ok || !rpcRes?.id) {
-                return showToast(isAr ? '❌ كود الدورة غير صحيح!' : '❌ Invalid course code!', 'error');
-            }
-            matchedCourse = { id: rpcRes.id, title: rpcRes.title };
-        } else {
-            const { data: fallbackCourse } = await supabaseClient
-                .from('academy_courses')
-                .select('id, title')
-                .ilike('access_code', enteredCode)
-                .maybeSingle();
-            if (!fallbackCourse) return showToast(isAr ? '❌ كود الدورة غير صحيح!' : '❌ Invalid course code!', 'error');
-            matchedCourse = fallbackCourse;
-            await supabaseClient.from('course_enrollments').upsert(
-                { course_id: matchedCourse.id, student_id: studentData.id, student_name: studentData.name },
-                { onConflict: 'course_id, student_id' }
-            );
-        }
+        const { data: courses } = await supabaseClient.from('academy_courses').select('*');
+        const matchedCourse = (courses || []).find(c => String(c.access_code || '').trim().toUpperCase() === enteredCode);
+        if (!matchedCourse) return showToast(isAr ? '❌ كود الدورة غير صحيح!' : '❌ Invalid course code!', 'error');
+
+        await supabaseClient.from('course_enrollments').upsert(
+            { course_id: matchedCourse.id, student_id: studentData.id, student_name: studentData.name },
+            { onConflict: 'course_id, student_id' }
+        );
 
         let localUnlocked = JSON.parse(localStorage.getItem(`Safwat_Unlocked_Courses_${studentData.id}`) || '[]');
         if (!localUnlocked.includes(matchedCourse.id)) {
@@ -2088,7 +1876,7 @@ window.fetchStudentEnrolledCourses = async function() {
 
     try {
         const [crsRes, matRes, assRes, enrRes] = await Promise.all([
-            supabaseClient.from('academy_courses').select('id, title, description, sessions_count, created_at').order('created_at', { ascending: false }),
+            supabaseClient.from('academy_courses').select('*').order('created_at', { ascending: false }),
             supabaseClient.from('course_materials').select('*').order('created_at', { ascending: true }),
             supabaseClient.from('course_assignments').select('*').order('created_at', { ascending: false }),
             supabaseClient.from('course_enrollments').select('*').eq('student_id', studentData.id)
@@ -2156,8 +1944,8 @@ window.fetchStudentEnrolledCourses = async function() {
                                 <span class="bg-slate-100 text-slate-700 text-[10px] font-black px-3 py-1 rounded-full">🔒 ${isAr ? 'مغلقة بالكود السري' : 'Locked with Code'}</span>
                                 <span class="font-mono font-black text-emerald-700 text-xs">${crs.sessions_count || lectures.length || 8} ${isAr ? 'محاضرات' : 'Lectures'}</span>
                             </div>
-                            <h4 class="text-lg font-black text-slate-900">🎓 ${escHtml(crs.title)}</h4>
-                            <p class="text-xs font-bold text-slate-500 mt-2 leading-relaxed">${escHtml(crs.description || '')}</p>
+                            <h4 class="text-lg font-black text-slate-900">🎓 ${crs.title}</h4>
+                            <p class="text-xs font-bold text-slate-500 mt-2 leading-relaxed">${crs.description || ''}</p>
                         </div>
                         <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
                             <span class="text-[11px] font-bold text-indigo-700">${isAr ? 'تحتاج كود التفعيل لدخول الدورة' : 'Requires access code'}</span>
@@ -2176,7 +1964,7 @@ window.fetchStudentEnrolledCourses = async function() {
                             </span>
                             <span class="text-amber-300 font-mono text-xs font-black">⭐ LMS PRO</span>
                         </div>
-                        <h4 class="text-xl font-black text-amber-300 font-diwani mt-1">🎓 ${escHtml(crs.title)}</h4>
+                        <h4 class="text-xl font-black text-amber-300 font-diwani mt-1">🎓 ${crs.title}</h4>
                         <p class="text-xs text-slate-300 font-bold mt-1 line-clamp-2">${crs.description || (isAr ? 'دورة علمية منهجية متكاملة شاملة المحاضرات والتكليفات والاختبارات.' : 'Comprehensive online academic course.')}</p>
                     </div>
 
@@ -2276,7 +2064,7 @@ window.renderStudentClassroomContent = function(courseId) {
     const liveUrl = course.live_link || teacherData?.zoom_link || '';
     if (liveWrap) {
         liveWrap.innerHTML = liveUrl
-            ? `<a href="${safeUrl(liveUrl, '#')}" target="_blank" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-black px-4 py-2.5 rounded-xl shadow-md flex items-center gap-2" rel="noopener noreferrer">🎥 ${isAr ? 'دخول البث المباشر للدورة' : 'Join Live Lecture'}</a>`
+            ? `<a href="${liveUrl}" target="_blank" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-black px-4 py-2.5 rounded-xl shadow-md flex items-center gap-2">🎥 ${isAr ? 'دخول البث المباشر للدورة' : 'Join Live Lecture'}</a>`
             : '';
     }
 
@@ -2337,7 +2125,7 @@ window.renderStudentClassroomContent = function(courseId) {
                                 <span>📥</span> <span>${isAr ? 'تحميل' : 'Download'}</span>
                             </button>
                         ` : `
-                            <a href="${safeUrl(embeddedLink, '#')}" target="_blank" rel="noopener noreferrer" class="bg-blue-600 hover:bg-blue-700 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-xs flex items-center gap-1.5">
+                            <a href="${embeddedLink}" target="_blank" rel="noopener noreferrer" class="bg-blue-600 hover:bg-blue-700 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-xs flex items-center gap-1.5">
                                 <span>🔗</span> <span>${isAr ? 'فتح رابط التكليف' : 'Open Link'}</span>
                             </a>
                         `
@@ -2366,7 +2154,7 @@ window.renderStudentClassroomContent = function(courseId) {
                             <button type="button" onclick="openDocumentPreview('${ex.fileUrl}', '${ex.cleanTitle.replace(/'/g, "\\'")}')" class="bg-indigo-700 hover:bg-indigo-800 text-white font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer">📖 ${isAr ? 'قراءة ورقة الامتحان' : 'Read Exam PDF'}</button>
                             <button type="button" onclick="forceDownloadCourseFile('${ex.fileUrl}', '${ex.cleanTitle.replace(/'/g, "\\'")}')" class="bg-amber-500 text-slate-950 font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer">📥 ${isAr ? 'تحميل' : 'Download'}</button>
                         ` : `
-                            <a href="${safeUrl(ex.fileUrl, '#')}" target="_blank" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs px-5 py-2.5 rounded-xl shadow-md" rel="noopener noreferrer">🚀 ${isAr ? 'بدء الاختبار الآن' : 'Start Exam'}</a>
+                            <a href="${ex.fileUrl}" target="_blank" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs px-5 py-2.5 rounded-xl shadow-md">🚀 ${isAr ? 'بدء الاختبار الآن' : 'Start Exam'}</a>
                         `}
                     </div>
                 </div>`;
@@ -2480,7 +2268,7 @@ window.forceDownloadCourseFile = async function(url, filename) {
                     </div>
                     <div class="flex gap-2 mt-4 pt-3 border-t border-white/10">
                         <button onclick="openDocumentPreview('${b.file_url}', '${(b.title || '').replace(/'/g, "\\'")}', '')" class="flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-2 rounded-xl text-xs cursor-pointer">📖 ${isAr ? 'تصفح الكتاب' : 'Read Book'}</button>
-                        <a href="${safeUrl(b.file_url, '#')}" target="_blank" download class="px-3 py-2 bg-white/15 hover:bg-white/25 text-white rounded-xl text-xs font-black" rel="noopener noreferrer">📥</a>
+                        <a href="${b.file_url}" target="_blank" download class="px-3 py-2 bg-white/15 hover:bg-white/25 text-white rounded-xl text-xs font-black">📥</a>
                     </div>
                 </div>`).join('');
         };
@@ -2530,8 +2318,8 @@ window.forceDownloadCourseFile = async function(url, filename) {
                             <p class="text-[11px] font-bold text-slate-500">👳‍♂️ ${doc.teacher}</p>
                         </div>
                         <div class="flex gap-2 mt-4 pt-3 border-t border-slate-200/60">
-                            <button onclick="openDocumentPreview('${escJsAttr(safeUrlRaw(doc.url))}', '${escJsAttr(doc.title)}', '')" class="flex-1 bg-slate-900 text-white text-xs font-black py-2.5 rounded-xl cursor-pointer">📖 ${isAr ? 'فتح ومعاينة' : 'Preview'}</button>
-                            <a href="${safeUrl(doc.url, '#')}" target="_blank" download class="px-4 py-2.5 bg-emerald-100 text-emerald-900 rounded-xl text-xs font-black" rel="noopener noreferrer">📥</a>
+                            <button onclick="openDocumentPreview('${doc.url}', '${doc.title.replace(/'/g, "\\'")}', '')" class="flex-1 bg-slate-900 text-white text-xs font-black py-2.5 rounded-xl cursor-pointer">📖 ${isAr ? 'فتح ومعاينة' : 'Preview'}</button>
+                            <a href="${doc.url}" target="_blank" download class="px-4 py-2.5 bg-emerald-100 text-emerald-900 rounded-xl text-xs font-black">📥</a>
                         </div>
                     </div>`).join('') || `<div class="p-8 text-center text-slate-400 font-bold bg-slate-50 rounded-2xl border border-slate-100 col-span-full text-xs">📭 ${isAr ? 'لا توجد أوراق عمل مرفقة في التقارير حتى الآن.' : 'No session worksheets attached yet.'}</div>`;
             } catch (err) {}
@@ -2547,9 +2335,9 @@ window.forceDownloadCourseFile = async function(url, filename) {
             if (url.toLowerCase().includes('.pdf')) {
                 area.innerHTML = `<iframe src="https://docs.google.com/gview?url=${encodeURIComponent(url)}&embedded=true" class="w-full h-full bg-white border-0" frameborder="0"></iframe>`;
             } else if (url.toLowerCase().includes('.webm') || url.toLowerCase().includes('.mp3')) {
-                area.innerHTML = `<div class="p-10 text-center"><audio controls autoplay src="${safeUrl(url, '#', true)}" class="w-80"></audio></div>`;
+                area.innerHTML = `<div class="p-10 text-center"><audio controls autoplay src="${url}" class="w-80"></audio></div>`;
             } else {
-                area.innerHTML = `<img src="${safeUrl(url, '#', true)}" class="max-w-full max-h-full object-contain rounded-2xl shadow-lg">`;
+                area.innerHTML = `<img src="${url}" class="max-w-full max-h-full object-contain rounded-2xl shadow-lg">`;
             }
             modal.classList.remove('hidden');
         };
@@ -2571,7 +2359,7 @@ window.forceDownloadCourseFile = async function(url, filename) {
                 const { data } = await supabaseClient
                     .from('student_notifications')
                     .select('*')
-                    .or(`student_id.eq.${safePostgrestId(studentData.id)},target.eq."${safePostgrestVal(studentData.name)}"`)
+                    .or(`student_id.eq.${studentData.id},target.eq.${studentData.name}`)
                     .order('created_at', { ascending: false });
 
                 const certNotifs = (data || []).filter(n => (n.title || '').includes('شهادة') || (n.title || '').includes('Certificate'));
@@ -2660,7 +2448,7 @@ window.forceDownloadCourseFile = async function(url, filename) {
                                 </div>
                                 ${isExpired
                                     ? `<button disabled class="bg-slate-200 text-slate-500 px-4 py-2.5 rounded-xl text-xs font-black">${isAr ? 'انتهى الوقت 🛑' : 'Expired 🛑'}</button>`
-                                    : `<a href="${safeUrl(examUrl, '#')}" target="_blank" class="bg-violet-600 hover:bg-violet-700 text-white px-5 py-2.5 rounded-xl text-xs font-black shadow-md" rel="noopener noreferrer">🚀 ${isAr ? 'دخول الاختبار الآن' : 'Start Exam Now'}</a>`
+                                    : `<a href="${examUrl}" target="_blank" class="bg-violet-600 hover:bg-violet-700 text-white px-5 py-2.5 rounded-xl text-xs font-black shadow-md">🚀 ${isAr ? 'دخول الاختبار الآن' : 'Start Exam Now'}</a>`
                                 }
                             </div>`;
                     }
@@ -2748,7 +2536,7 @@ const { data: studentsList } = await supabaseClient
                         <div class="${borderClass} text-white p-4 rounded-3xl flex items-center justify-between mb-2.5 shadow-md">
                             <div class="flex items-center gap-3.5 ${blurClass}">
                                 <div class="relative shrink-0">
-                                    <img src="${safeUrl(studentImg, '#', true)}" class="w-12 h-12 rounded-2xl object-cover border-2 border-amber-400/60 shadow-md" alt="${displayName}">
+                                    <img src="${studentImg}" class="w-12 h-12 rounded-2xl object-cover border-2 border-amber-400/60 shadow-md" alt="${displayName}">
                                     <span class="absolute -bottom-1 -left-1 bg-amber-400 text-slate-950 font-black text-[10px] px-1.5 py-0.2 rounded-full font-mono">#${rank}</span>
                                 </div>
                                 <div>
@@ -3117,8 +2905,8 @@ const { data: studentsList } = await supabaseClient
             const matnInfo = MutoonCatalog[currentMatnKey];
             const pdfFrame = document.getElementById('matn-pdf-iframe');
             const dlBtn = document.getElementById('btn-download-pdf');
-            if (pdfFrame) pdfFrame.src = safeUrlRaw(matnInfo.pdfUrl) ? `https://docs.google.com/gview?url=${encodeURIComponent(safeUrlRaw(matnInfo.pdfUrl))}&embedded=true` : '';
-            if (dlBtn) dlBtn.href = safeUrlRaw(matnInfo.pdfUrl, '#');
+            if (pdfFrame) pdfFrame.src = `https://docs.google.com/gview?url=${encodeURIComponent(matnInfo.pdfUrl)}&embedded=true`;
+            if (dlBtn) dlBtn.href = matnInfo.pdfUrl;
 
             const chaptersContainer = document.getElementById('matn-chapters-list');
             if (chaptersContainer) {
@@ -3134,7 +2922,7 @@ const { data: studentsList } = await supabaseClient
         window.loadMatnChapter = function(matnKey, chapterIndex) {
             const chapter = MutoonCatalog[matnKey]?.chapters[chapterIndex];
             if (!chapter) return;
-            const _yt0 = safeYoutubeId(chapter.id); document.getElementById('matn-youtube-iframe').src = _yt0 ? `https://www.youtube-nocookie.com/embed/${_yt0}?rel=0` : '';
+            document.getElementById('matn-youtube-iframe').src = `https://www.youtube.com/embed/${chapter.id}?rel=0`;
             document.getElementById('chapter-video-title').innerText = chapter.title;
             const textContainer = document.getElementById('chapter-text-content');
             if (textContainer) {
@@ -3213,65 +3001,13 @@ const { data: studentsList } = await supabaseClient
     function escHtml(s) {
         return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
-        // 🛡️ [Safwat SecHardening] أدوات تعقيم الروابط ومرشحات PostgREST ومعرفات يوتيوب
-        function safeUrl(raw, fallback = '#', allowDataImage = false) {
-            if (raw === null || raw === undefined) return fallback;
-            const u = String(raw).trim();
-            if (!u || u === '#') return fallback;
-            // منع محارف التحكم أو الـ JS/VBScript تماماً
-            if (/[\u0000-\u001F\u007F]/.test(u)) return fallback;
-            const lower = u.toLowerCase().replace(/\s+/g, '');
-            if (lower.startsWith('javascript:') || lower.startsWith('vbscript:') || lower.startsWith('file:')) return fallback;
-            if (lower.startsWith('data:')) {
-                if (allowDataImage && /^data:image\/(png|jpeg|jpg|gif|webp);base64,/i.test(u)) return escHtml(u);
-                return fallback;
-            }
-            if (lower.startsWith('https:') || lower.startsWith('http:') || lower.startsWith('blob:') || lower.startsWith('mailto:') || lower.startsWith('tel:')) {
-                return escHtml(u);
-            }
-            // مسار نسبي آمن (لا يحتوي بروتوكول قبل أول '/')
-            if (/^(\/|\.\/|\.\.\/|[^:?#\\]+(?:\/|$|\?|#))/.test(u) && !lower.startsWith('//')) {
-                return escHtml(u);
-            }
-            return fallback;
-        }
-        function safeUrlRaw(raw, fallback = '') {
-            if (raw === null || raw === undefined) return fallback;
-            const u = String(raw).trim();
-            if (!u || u === '#') return fallback;
-            if (/[\u0000-\u001F\u007F]/.test(u)) return fallback;
-            const lower = u.toLowerCase().replace(/\s+/g, '');
-            if (lower.startsWith('javascript:') || lower.startsWith('vbscript:') || lower.startsWith('data:') || lower.startsWith('file:') || lower.startsWith('//')) return fallback;
-            if (lower.startsWith('https:') || lower.startsWith('http:') || /^(\/|\.\/|\.\.\/|[^:?#\\]+)/.test(u)) return u;
-            return fallback;
-        }
-        function safePostgrestVal(v) {
-            // تنظيف القيمة من فواصل وأقواس ورموز التحكم في فلاتر PostgREST .or(...)
-            return String(v ?? '').replace(/[,()"'\\\r\n]/g, ' ').replace(/\s+/g, ' ').trim();
-        }
-        function safePostgrestId(v) {
-            return String(v ?? '').replace(/[^a-zA-Z0-9_-]/g, '');
-        }
-        function safeYoutubeId(id) {
-            const clean = String(id ?? '').trim();
-            return /^[a-zA-Z0-9_-]{6,20}$/.test(clean) ? clean : '';
-        }
-        function escJsAttr(s) {
-            return String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\r/g, '\\r').replace(/\n/g, '\\n');
-        }
-        window.safeUrl = safeUrl;
-        window.safeUrlRaw = safeUrlRaw;
-        window.safePostgrestVal = safePostgrestVal;
-        window.safePostgrestId = safePostgrestId;
-        window.safeYoutubeId = safeYoutubeId;
-        window.escJsAttr = escJsAttr;
     function safeJsonParse(raw, fallback) {
         try { const v = JSON.parse(raw); return (v === null || v === undefined) ? fallback : v; } catch (e) { return fallback; }
     }
     // الشهر المحلي للجهاز وليس UTC — ليتطابق تصفير النجوم مع بداية الشهر الفعلية عند الطالب
     function getLocalMonthStr() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
 
-    const DEFAULT_PARENT_PIN = null; // [Safwat Sec] تم تعطيل الرمز الافتراضي 1234
+    const DEFAULT_PARENT_PIN = "1234";
 
     const QURAN_SURAHS = [
         {id: 1, ar: "الفاتحة", en: "Al-Fatihah", ayahs: 7}, {id: 2, ar: "البقرة", en: "Al-Baqarah", ayahs: 286}, {id: 3, ar: "آل عمران", en: "Aal-Imran", ayahs: 200}, {id: 4, ar: "النساء", en: "An-Nisa", ayahs: 176}, {id: 5, ar: "المائدة", en: "Al-Ma'idah", ayahs: 120}, {id: 6, ar: "الأنعام", en: "Al-An'am", ayahs: 165}, {id: 7, ar: "الأعراف", en: "Al-A'raf", ayahs: 206}, {id: 8, ar: "الأنفال", en: "Al-Anfal", ayahs: 75}, {id: 9, ar: "التوبة", en: "At-Tawbah", ayahs: 129}, {id: 10, ar: "يونس", en: "Yunus", ayahs: 109},
@@ -3802,7 +3538,7 @@ const { data: studentsList } = await supabaseClient
         try {
             const { data } = await supabaseClient.from('student_notifications')
                 .select('title, created_at')
-                .or(`student_id.eq.{safePostgrestId(AppState.student.id)},target.eq."{safePostgrestVal(AppState.student.name)}"`)
+                .or(`student_id.eq.${AppState.student.id},target.eq.${AppState.student.name}`)
                 .order('created_at', { ascending: false });
             certs = (data || []).filter(n => (n.title || '').includes('شهادة') || (n.title || '').includes('Certificate'));
         } catch(e) {}
@@ -4020,176 +3756,37 @@ const { data: studentsList } = await supabaseClient
         }
     };
 
-    const WEAK_PARENT_PINS_V2 = new Set(['0000','1111','2222','3333','4444','5555','6666','7777','8888','9999','1234','4321','123456','654321']);
-    let __parentPinSetupModeV2 = 'setup';
-
-    function clearParentPinInputsV2() {
-        ['parent-pin-input', 'parent-pin-current-input', 'parent-pin-new-input', 'parent-pin-confirm-input'].forEach((id) => {
-            const el = document.getElementById(id);
-            if (el) el.value = '';
-        });
-    }
-    window.closeParentPinModal = function() {
-        clearParentPinInputsV2();
-        document.getElementById('parent-pin-modal')?.classList.add('hidden');
-    };
-    window.showParentPinVerifyView = function() {
-        clearParentPinInputsV2();
-        document.getElementById('parent-pin-setup-view')?.classList.add('hidden');
-        document.getElementById('parent-pin-verify-view')?.classList.remove('hidden');
-        setTimeout(() => document.getElementById('parent-pin-input')?.focus(), 50);
-    };
-    window.openParentPinSetupView = function(mode = 'setup') {
-        __parentPinSetupModeV2 = (mode === 'change') ? 'change' : 'setup';
-        clearParentPinInputsV2();
-        document.getElementById('parent-pin-verify-view')?.classList.add('hidden');
-        document.getElementById('parent-pin-setup-view')?.classList.remove('hidden');
-        const curWrap = document.getElementById('parent-pin-current-wrap');
-        const backBtn = document.getElementById('btn-back-parent-pin');
-        const titleEl = document.getElementById('parent-pin-setup-title');
-        const descEl = document.getElementById('parent-pin-setup-desc');
-        if (__parentPinSetupModeV2 === 'change') {
-            curWrap?.classList.remove('hidden');
-            backBtn?.classList.remove('hidden');
-            if (titleEl) titleEl.textContent = isAr() ? 'تغيير رمز ولي الأمر' : 'Change Parent PIN';
-            if (descEl) descEl.textContent = isAr() ? 'أدخل الرمز الحالي ثم اختر رمزاً جديداً من 4 إلى 6 أرقام.' : 'Enter your current PIN, then choose a new 4–6 digit PIN.';
-            setTimeout(() => document.getElementById('parent-pin-current-input')?.focus(), 50);
-        } else {
-            curWrap?.classList.add('hidden');
-            backBtn?.classList.add('hidden');
-            if (titleEl) titleEl.textContent = isAr() ? 'إعداد رمز ولي الأمر لأول مرة' : 'Set Up Parent PIN';
-            if (descEl) descEl.textContent = isAr() ? 'لا يوجد رمز مضبوط لهذا الحساب بعد. اختر رمزاً خاصاً من 4 إلى 6 أرقام (تجنّب 1234 أو 0000).' : 'No parent PIN is configured yet. Choose a private 4–6 digit PIN (avoid 1234 or 0000).';
-            setTimeout(() => document.getElementById('parent-pin-new-input')?.focus(), 50);
-        }
-    };
-    async function detectHasParentPinV2() {
-        try {
-            const { data, error } = await supabaseClient.rpc('has_parent_pin');
-            if (!error && typeof data === 'boolean') return data;
-        } catch (_) {}
-        return !!(AppState.student?.parent_pin && String(AppState.student.parent_pin).trim());
-    }
-    async function openParentPinModalFlowV2(targetTab = null) {
-        AppState.pendingSecureTab = targetTab;
-        clearParentPinInputsV2();
-        const hasPin = await detectHasParentPinV2();
-        document.getElementById('parent-pin-modal')?.classList.remove('hidden');
-        if (hasPin) window.showParentPinVerifyView();
-        else window.openParentPinSetupView('setup');
-    }
-
     window.toggleParentModeLock = function() {
         if (AppState.isParentMode) {
             AppState.isParentMode = false;
-            const lockEl = document.getElementById('lock-icon');
-            if (lockEl) lockEl.innerText = "🔒";
+            document.getElementById('lock-icon').innerText = "🔒";
             showToast(isAr() ? 'تم إغلاق وضع ولي الأمر' : 'Parent mode locked', 'info');
             switchTab('dashboard');
         } else {
-            openParentPinModalFlowV2(null);
+            AppState.pendingSecureTab = null;
+            document.getElementById('parent-pin-input').value = '';
+            document.getElementById('parent-pin-modal').classList.remove('hidden');
         }
     };
 
     window.handleSecureTabSwitch = function(tabId) {
         if (AppState.isParentMode) return switchTab(tabId);
-        openParentPinModalFlowV2(tabId);
+        AppState.pendingSecureTab = tabId;
+        document.getElementById('parent-pin-input').value = '';
+        document.getElementById('parent-pin-modal').classList.remove('hidden');
     };
 
-    window.verifyParentPin = async function() {
-        const input = (document.getElementById('parent-pin-input')?.value || '').trim();
-        if (!/^[0-9]{4,6}$/.test(input)) {
-            showToast(isAr() ? '⚠️ أدخل رمزاً مكوّناً من 4 إلى 6 أرقام.' : '⚠️ Enter a 4–6 digit PIN.', 'warning');
-            return;
-        }
-        let verified = false;
-        let rpcHandled = false;
-        try {
-            const { data, error } = await supabaseClient.rpc('verify_parent_pin', { p_pin: input });
-            if (!error && data && typeof data === 'object') {
-                rpcHandled = true;
-                if (data.error === 'pin_not_set' || data.has_pin === false) {
-                    window.openParentPinSetupView('setup');
-                    return;
-                }
-                verified = !!data.ok;
-            }
-        } catch (_) {}
-        if (!rpcHandled) {
-            const actualPin = AppState.student?.parent_pin ? String(AppState.student.parent_pin).trim() : '';
-            if (!actualPin) {
-                window.openParentPinSetupView('setup');
-                return;
-            }
-            verified = (input === actualPin);
-        }
-        clearParentPinInputsV2();
-        if (verified) {
+    window.verifyParentPin = function() {
+        const input = document.getElementById('parent-pin-input').value.trim();
+        const actualPin = String(AppState.student?.parent_pin || DEFAULT_PARENT_PIN);
+        if (input === actualPin) {
             AppState.isParentMode = true;
-            document.getElementById('parent-pin-modal')?.classList.add('hidden');
-            const lockEl = document.getElementById('lock-icon');
-            if (lockEl) lockEl.innerText = "🔓";
+            document.getElementById('parent-pin-modal').classList.add('hidden');
+            document.getElementById('lock-icon').innerText = "🔓";
             showToast(isAr() ? '✅ تم فتح صلاحيات ولي الأمر' : '✅ Parent Mode Unlocked', 'success');
             if (AppState.pendingSecureTab) { switchTab(AppState.pendingSecureTab); AppState.pendingSecureTab = null; }
         } else {
             showToast(isAr() ? '❌ الرمز السري غير صحيح' : '❌ Incorrect PIN', 'error');
-        }
-    };
-
-    window.saveParentPinSetup = async function() {
-        const cur = (document.getElementById('parent-pin-current-input')?.value || '').trim();
-        const nextPin = (document.getElementById('parent-pin-new-input')?.value || '').trim();
-        const confirmPin = (document.getElementById('parent-pin-confirm-input')?.value || '').trim();
-
-        if (__parentPinSetupModeV2 === 'change' && !/^[0-9]{4,6}$/.test(cur)) {
-            return showToast(isAr() ? '⚠️ أدخل الرمز الحالي أولاً.' : '⚠️ Enter your current PIN first.', 'warning');
-        }
-        if (!/^[0-9]{4,6}$/.test(nextPin)) {
-            return showToast(isAr() ? '⚠️ الرمز الجديد يجب أن يكون من 4 إلى 6 أرقام.' : '⚠️ New PIN must be 4–6 digits.', 'warning');
-        }
-        if (WEAK_PARENT_PINS_V2.has(nextPin)) {
-            return showToast(isAr() ? '⚠️ اختر رمزاً أقوى وتجنّب الأرقام المتكررة أو 1234.' : '⚠️ Choose a stronger PIN (avoid repeated digits or 1234).', 'warning');
-        }
-        if (nextPin !== confirmPin) {
-            return showToast(isAr() ? '❌ الرمز الجديد وتأكيده غير متطابقين.' : '❌ PIN confirmation does not match.', 'error');
-        }
-
-        try {
-            const { data, error } = await supabaseClient.rpc('set_parent_pin', {
-                p_new_pin: nextPin,
-                p_current_pin: __parentPinSetupModeV2 === 'change' ? cur : null
-            });
-            const rpcMissing = error && (error.code === 'PGRST202' || /could not find the function/i.test(error.message || ''));
-            if (!rpcMissing) {
-                if (error || !data?.ok) {
-                    clearParentPinInputsV2();
-                    if (data?.error === 'wrong_current_pin') return showToast(isAr() ? '❌ الرمز الحالي غير صحيح.' : '❌ Current PIN is incorrect.', 'error');
-                    if (data?.error === 'weak_pin') return showToast(isAr() ? '⚠️ اختر رمزاً أقوى.' : '⚠️ Choose a stronger PIN.', 'warning');
-                    return showToast(isAr() ? '❌ تعذّر حفظ الرمز السري.' : '❌ Could not save PIN.', 'error');
-                }
-                if (AppState.student) AppState.student.parent_pin = null;
-            } else {
-                if (!AppState.student?.id) return showToast(isAr() ? '❌ تعذّر تحديد الحساب.' : '❌ Account not found.', 'error');
-                if (__parentPinSetupModeV2 === 'change') {
-                    const existing = AppState.student.parent_pin ? String(AppState.student.parent_pin).trim() : '';
-                    if (cur !== existing) {
-                        clearParentPinInputsV2();
-                        return showToast(isAr() ? '❌ الرمز الحالي غير صحيح.' : '❌ Current PIN is incorrect.', 'error');
-                    }
-                }
-                const { error: upErr } = await supabaseClient.from('students').update({ parent_pin: nextPin }).eq('id', AppState.student.id);
-                if (upErr) return showToast(isAr() ? '❌ تعذّر حفظ الرمز السري.' : '❌ Could not save PIN.', 'error');
-                AppState.student.parent_pin = nextPin;
-            }
-            clearParentPinInputsV2();
-            AppState.isParentMode = true;
-            document.getElementById('parent-pin-modal')?.classList.add('hidden');
-            const lockEl = document.getElementById('lock-icon');
-            if (lockEl) lockEl.innerText = "🔓";
-            showToast(isAr() ? '✅ تم حفظ رمز ولي الأمر وتفعيل القفل بنجاح.' : '✅ Parent PIN saved and enabled.', 'success');
-            if (AppState.pendingSecureTab) { switchTab(AppState.pendingSecureTab); AppState.pendingSecureTab = null; }
-        } catch (_) {
-            clearParentPinInputsV2();
-            showToast(isAr() ? '❌ حدث خطأ أثناء حفظ الرمز.' : '❌ Error saving PIN.', 'error');
         }
     };
 
@@ -4353,9 +3950,9 @@ const { data: studentsList } = await supabaseClient
 
             AppState.branchConfig = {
                 name: manager.branch_name || "أكاديمية صفوة الحفاظ",
-                logo: safeUrlRaw(manager.branch_logo, "logo.png"),
-                // [Safwat Sec] green_id intentionally omitted from browser state
-                // [Safwat Sec] green_token intentionally omitted from browser state
+                logo: manager.branch_logo || "logo.png",
+                greenId: manager.green_id || "",
+                greenToken: manager.green_token || "",
                 ownerEmail
             };
             const b = AppState.branchConfig;
@@ -4591,7 +4188,7 @@ const { data: studentsList } = await supabaseClient
                         <td class="p-4 font-bold text-slate-700">👳‍♂️ ${tName}</td>
                         <td class="p-4 text-center"><span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-md text-[10px] font-black">✔️ ${isAr() ? 'مؤكد' : 'Confirmed'}</span></td>
                         <td class="p-4 text-center"><div class="flex items-center justify-center gap-2">
-                            <a href="${safeUrl(zoomLink, '#')}" target="_blank" class="bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-black px-3.5 py-2 rounded-xl" rel="noopener noreferrer">💻 ${isAr() ? 'دخول الزووم' : 'Join Zoom'}</a>
+                            <a href="${zoomLink}" target="_blank" class="bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-black px-3.5 py-2 rounded-xl">💻 ${isAr() ? 'دخول الزووم' : 'Join Zoom'}</a>
                             <button onclick="switchTab('booking')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3 py-2 rounded-xl text-[10px] font-bold cursor-pointer">🔄 ${isAr() ? 'تغيير' : 'Reschedule'}</button>
                         </div></td>
                     </tr>`;
@@ -4865,13 +4462,13 @@ const { data: studentsList } = await supabaseClient
 
                 if (p.duration) durBadge = `<span class="bg-blue-50 text-blue-800 border border-blue-200 px-3 py-1 rounded-xl text-[11px] font-mono font-black">⏱️ ${p.duration}</span>`;
                 if (p.teacher_voice_url) {
-                    voiceHtml = `<div class="bg-gradient-to-r from-purple-950 via-indigo-950 to-slate-900 text-white p-4 rounded-2xl border border-purple-400/40 flex flex-col sm:flex-row items-center justify-between gap-3"><span class="text-xs font-black text-amber-300">🎙️ ${isAr() ? 'توجيه صوتي مسجل من المعلم' : 'Recorded Teacher Voice Note'}</span><audio controls src="${safeUrl(p.teacher_voice_url, '#', true)}" class="h-9 w-full sm:w-64 rounded-full"></audio></div>`;
+                    voiceHtml = `<div class="bg-gradient-to-r from-purple-950 via-indigo-950 to-slate-900 text-white p-4 rounded-2xl border border-purple-400/40 flex flex-col sm:flex-row items-center justify-between gap-3"><span class="text-xs font-black text-amber-300">🎙️ ${isAr() ? 'توجيه صوتي مسجل من المعلم' : 'Recorded Teacher Voice Note'}</span><audio controls src="${p.teacher_voice_url}" class="h-9 w-full sm:w-64 rounded-full"></audio></div>`;
                 }
                 if (Array.isArray(p.attachments) && p.attachments.length) {
                     attachHtml = `<div class="flex flex-wrap gap-2 pt-1">${p.attachments.map(att => {
                         const u = typeof att === 'string' ? att : att.url;
                         const n = (typeof att === 'object' && att.name) ? att.name : (isAr() ? 'عرض المرفق' : 'View Attachment');
-                        return `<a href="${safeUrl(u, '#')}" target="_blank" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-3.5 py-2 rounded-xl text-xs font-black" rel="noopener noreferrer">📎 ${n}</a>`;
+                        return `<a href="${u}" target="_blank" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-3.5 py-2 rounded-xl text-xs font-black">📎 ${n}</a>`;
                     }).join('')}</div>`;
                 }
 
@@ -4933,7 +4530,7 @@ const { data: studentsList } = await supabaseClient
                             <div class="flex items-center gap-2">${durBadge}<span class="bg-emerald-100 text-emerald-800 font-black text-xs px-4 py-1.5 rounded-xl">${rep.title || (isAr() ? 'حاضر ✔️' : 'Present ✔️')}</span></div>
                         </div>
                         <div class="flex flex-col items-center text-center pt-1 pb-2">
-                            <div class="w-16 h-16 rounded-full border-2 border-slate-200 shadow-md overflow-hidden mb-2.5"><img src="${safeUrl(avatar, '#', true)}" class="w-full h-full object-cover"></div>
+                            <div class="w-16 h-16 rounded-full border-2 border-slate-200 shadow-md overflow-hidden mb-2.5"><img src="${avatar}" class="w-full h-full object-cover"></div>
                             <h4 class="font-black text-slate-900 text-lg">${AppState.student.name}</h4>
                             <span class="mt-1.5 bg-blue-50/90 text-blue-900 border border-blue-100 font-extrabold text-xs px-4 py-1 rounded-full">${formattedDate}</span>
                         </div>
@@ -5252,7 +4849,7 @@ const { data: studentsList } = await supabaseClient
                         <strong class="text-purple-950">🎙️ ${item.title || 'تلاوة مسجلة'}</strong>
                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black ${item.status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${item.status === 'pending' ? (isAr() ? '⏳ بانتظار المراجعة' : '⏳ Pending') : (isAr() ? '🎧 تمت المراجعة' : '🎧 Reviewed')}</span>
                     </div>
-                    <audio controls class="w-full h-9" src="${safeUrl(item.audio_url, '#', true)}"></audio>
+                    <audio controls class="w-full h-9" src="${item.audio_url}"></audio>
                 </div>`).join('');
         } catch {}
     }
@@ -5372,8 +4969,8 @@ const { data: studentsList } = await supabaseClient
         if (!info) return;
         const pdfFrame = document.getElementById('matn-pdf-iframe');
         const dlBtn = document.getElementById('btn-download-pdf');
-        if (pdfFrame) pdfFrame.src = safeUrlRaw(info.pdfUrl) ? `https://docs.google.com/gview?url=${encodeURIComponent(safeUrlRaw(info.pdfUrl))}&embedded=true` : '';
-        if (dlBtn) dlBtn.href = safeUrlRaw(info.pdfUrl, '#');
+        if (pdfFrame) pdfFrame.src = `https://docs.google.com/gview?url=${encodeURIComponent(info.pdfUrl)}&embedded=true`;
+        if (dlBtn) dlBtn.href = info.pdfUrl;
         const list = document.getElementById('matn-chapters-list');
         if (list) {
             list.innerHTML = info.chapters.map((c, idx) => `
@@ -5388,7 +4985,7 @@ const { data: studentsList } = await supabaseClient
     window.loadMatnChapter = function(key, idx) {
         const ch = MUTOON_CATALOG[key]?.chapters[idx];
         if (!ch) return;
-        const _yt1 = safeYoutubeId(ch.id); document.getElementById('matn-youtube-iframe').src = _yt1 ? `https://www.youtube-nocookie.com/embed/${_yt1}?rel=0` : '';
+        document.getElementById('matn-youtube-iframe').src = `https://www.youtube.com/embed/${ch.id}?rel=0`;
         document.getElementById('chapter-video-title').innerText = ch.title;
         document.getElementById('chapter-text-content').innerHTML = ch.text.split('\n').map(l => `<div class="my-3">${l}</div>`).join('');
     };
@@ -5464,25 +5061,11 @@ const { data: studentsList } = await supabaseClient
         const code = (input?.value || '').trim().toUpperCase();
         if (!code) return showToast(isAr() ? '⚠️ يرجى كتابة كود التفعيل السري أولاً!' : '⚠️ Enter secret access code!', 'warning');
         try {
-            // [Safwat Sec] تفعيل الدورة عبر Supabase RPC الآمن (unlock_course) أولاً بدون كشف access_code للمتصفح
-            let matched = null;
-            const { data: rpcRes, error: rpcErr } = await supabaseClient.rpc('unlock_course', { p_access_code: code });
-            const rpcMissing = rpcErr && (rpcErr.code === 'PGRST202' || /could not find the function/i.test(rpcErr.message || ''));
-            if (!rpcMissing) {
-                if (rpcErr || !rpcRes?.ok || !rpcRes?.id) {
-                    return showToast(isAr() ? '❌ كود الدورة غير صحيح!' : '❌ Invalid course code!', 'error');
-                }
-                matched = { id: rpcRes.id, title: rpcRes.title };
-            } else {
-                const { data: fallbackMatched } = await supabaseClient
-                    .from('academy_courses')
-                    .select('id, title')
-                    .ilike('access_code', code)
-                    .maybeSingle();
-                if (!fallbackMatched) return showToast(isAr() ? '❌ كود الدورة غير صحيح!' : '❌ Invalid course code!', 'error');
-                matched = fallbackMatched;
-                await supabaseClient.from('course_enrollments').upsert({ course_id: matched.id, student_id: AppState.student.id, student_name: AppState.student.name }, { onConflict: 'course_id, student_id' });
-            }
+            const { data: courses } = await supabaseClient.from('academy_courses').select('*');
+            const matched = (courses || []).find(c => String(c.access_code || '').trim().toUpperCase() === code);
+            if (!matched) return showToast(isAr() ? '❌ كود الدورة غير صحيح!' : '❌ Invalid course code!', 'error');
+
+            await supabaseClient.from('course_enrollments').upsert({ course_id: matched.id, student_id: AppState.student.id, student_name: AppState.student.name }, { onConflict: 'course_id, student_id' });
             const key = `Safwat_Unlocked_Courses_${AppState.student.id}`;
             const local = JSON.parse(localStorage.getItem(key) || '[]');
             if (!local.includes(matched.id)) { local.push(matched.id); localStorage.setItem(key, JSON.stringify(local)); }
@@ -5499,7 +5082,7 @@ const { data: studentsList } = await supabaseClient
         if (!grid || !AppState.student) return;
         try {
             const [crsRes, matRes, assRes, enrRes] = await Promise.all([
-                supabaseClient.from('academy_courses').select('id, title, description, sessions_count, created_at').order('created_at', { ascending: false }),
+                supabaseClient.from('academy_courses').select('*').order('created_at', { ascending: false }),
                 supabaseClient.from('course_materials').select('*').order('created_at', { ascending: true }),
                 supabaseClient.from('course_assignments').select('*').order('created_at', { ascending: false }),
                 supabaseClient.from('course_enrollments').select('*').eq('student_id', AppState.student.id)
@@ -5510,7 +5093,7 @@ const { data: studentsList } = await supabaseClient
             const enrollments = enrRes.data || [];
 
             const enrolledIds = new Set(enrollments.map(e => String(e.course_id)));
-            // [Safwat Sec] الاعتماد على course_enrollments من قاعدة البيانات فقط بدلاً من localStorage
+            JSON.parse(localStorage.getItem(`Safwat_Unlocked_Courses_${AppState.student.id}`) || '[]').forEach(id => enrolledIds.add(String(id)));
 
             const banner = document.getElementById('course-unlock-banner');
             const compact = document.getElementById('course-unlocked-compact-bar');
@@ -5540,8 +5123,8 @@ const { data: studentsList } = await supabaseClient
                     return `<div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm flex flex-col justify-between hover-lift">
                         <div>
                             <div class="flex justify-between items-center mb-3"><span class="bg-slate-100 text-slate-700 text-[10px] font-black px-3 py-1 rounded-full">🔒 ${isAr() ? 'مغلقة بالكود السري' : 'Locked'}</span><span class="font-mono font-black text-emerald-700 text-xs">${crs.sessions_count || lectures.length || 8} ${isAr() ? 'محاضرات' : 'Lectures'}</span></div>
-                            <h4 class="text-lg font-black text-slate-900">🎓 ${escHtml(crs.title)}</h4>
-                            <p class="text-xs font-bold text-slate-500 mt-2">${escHtml(crs.description || '')}</p>
+                            <h4 class="text-lg font-black text-slate-900">🎓 ${crs.title}</h4>
+                            <p class="text-xs font-bold text-slate-500 mt-2">${crs.description || ''}</p>
                         </div>
                         <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
                             <span class="text-[11px] font-bold text-indigo-700">${isAr() ? 'تحتاج كود التفعيل' : 'Requires code'}</span>
@@ -5552,8 +5135,8 @@ const { data: studentsList } = await supabaseClient
                 return `<div class="bg-white rounded-[2rem] border-2 border-emerald-500/40 shadow-lg overflow-hidden flex flex-col justify-between hover-lift">
                     <div class="bg-gradient-to-r from-[#041d15] via-[#064e3b] to-slate-900 p-6 text-white">
                         <div class="flex justify-between items-center mb-2"><span class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black px-3 py-1 rounded-full">🔓 ${isAr() ? 'دورة مفعّلة' : 'Active'}</span><span class="text-amber-300 font-mono text-xs font-black">⭐ LMS PRO</span></div>
-                        <h4 class="text-xl font-black text-amber-300 font-diwani mt-1">🎓 ${escHtml(crs.title)}</h4>
-                        <p class="text-xs text-slate-300 font-bold mt-1 line-clamp-2">${escHtml(crs.description || '')}</p>
+                        <h4 class="text-xl font-black text-amber-300 font-diwani mt-1">🎓 ${crs.title}</h4>
+                        <p class="text-xs text-slate-300 font-bold mt-1 line-clamp-2">${crs.description || ''}</p>
                     </div>
                     <div class="p-6 space-y-5">
                         <div class="grid grid-cols-4 gap-2 text-center">
@@ -5606,7 +5189,7 @@ const { data: studentsList } = await supabaseClient
         document.getElementById('st-cls-desc').innerText = course.description || '';
         const liveUrl = course.live_link || AppState.teacher?.zoom_link || '';
         document.getElementById('st-cls-live-btn-wrap').innerHTML = liveUrl
-            ? `<a href="${safeUrl(liveUrl, '#')}" target="_blank" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-black px-4 py-2.5 rounded-xl shadow-md flex items-center gap-2" rel="noopener noreferrer">🎥 ${isAr() ? 'دخول البث المباشر للدورة' : 'Join Live Lecture'}</a>` : '';
+            ? `<a href="${liveUrl}" target="_blank" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-black px-4 py-2.5 rounded-xl shadow-md flex items-center gap-2">🎥 ${isAr() ? 'دخول البث المباشر للدورة' : 'Join Live Lecture'}</a>` : '';
 
         const esc = s => String(s || '').replace(/'/g, "\\'");
 
@@ -5636,7 +5219,7 @@ const { data: studentsList } = await supabaseClient
                 <div class="flex flex-wrap items-center gap-2">
                     ${link ? (isPdf
                         ? `<button type="button" onclick="openDocumentPreview('${link}', '${esc(a.cleanTitle)}')" class="bg-slate-900 text-amber-300 font-black text-xs px-3.5 py-2.5 rounded-xl cursor-pointer">📖 PDF</button><button type="button" onclick="forceDownloadCourseFile('${link}', '${esc(a.cleanTitle)}')" class="bg-slate-100 text-slate-800 font-black text-xs px-3.5 py-2.5 rounded-xl cursor-pointer">📥</button>`
-                        : `<a href="${safeUrl(link, '#')}" target="_blank" rel="noopener noreferrer" class="bg-blue-600 text-white font-black text-xs px-4 py-2.5 rounded-xl">🔗 ${isAr() ? 'فتح الرابط' : 'Open Link'}</a>`) : ''}
+                        : `<a href="${link}" target="_blank" rel="noopener noreferrer" class="bg-blue-600 text-white font-black text-xs px-4 py-2.5 rounded-xl">🔗 ${isAr() ? 'فتح الرابط' : 'Open Link'}</a>`) : ''}
                     <button type="button" onclick="openStudentAssignmentSubmitModal('${course.id}', '${a.id || ''}', '${esc(a.cleanTitle)}')" class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer shadow-md">📤 ${isAr() ? 'رفع حل التكليف' : 'Submit Solution'}</button>
                 </div>
             </div>`;
@@ -5648,7 +5231,7 @@ const { data: studentsList } = await supabaseClient
                 <div><span class="bg-indigo-100 text-indigo-900 text-[10px] font-black px-2.5 py-0.5 rounded-lg">⚡ #${idx + 1}</span><h4 class="font-black text-slate-900 text-sm mt-1">${ex.cleanTitle}</h4></div>
                 <div class="flex items-center gap-2">${isPdf
                     ? `<button type="button" onclick="openDocumentPreview('${ex.fileUrl}', '${esc(ex.cleanTitle)}')" class="bg-indigo-700 text-white font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer">📖 PDF</button><button type="button" onclick="forceDownloadCourseFile('${ex.fileUrl}', '${esc(ex.cleanTitle)}')" class="bg-amber-500 text-slate-950 font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer">📥</button>`
-                    : `<a href="${safeUrl(ex.fileUrl, '#')}" target="_blank" class="bg-indigo-600 text-white font-black text-xs px-5 py-2.5 rounded-xl shadow-md" rel="noopener noreferrer">🚀 ${isAr() ? 'بدء الاختبار' : 'Start Exam'}</a>`}</div>
+                    : `<a href="${ex.fileUrl}" target="_blank" class="bg-indigo-600 text-white font-black text-xs px-5 py-2.5 rounded-xl shadow-md">🚀 ${isAr() ? 'بدء الاختبار' : 'Start Exam'}</a>`}</div>
             </div>`;
         }).join('') : `<div class="p-8 text-center text-slate-400 font-bold bg-white rounded-2xl border border-slate-200">${isAr() ? '📭 لا توجد امتحانات.' : '📭 No exams.'}</div>`;
 
@@ -5789,7 +5372,7 @@ const { data: studentsList } = await supabaseClient
                 </div>
                 <div class="flex gap-2 mt-4 pt-3 border-t border-white/10">
                     <button onclick="openDocumentPreview('${b.file_url}', '${String(b.title || '').replace(/'/g, "\\'")}')" class="flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-2 rounded-xl text-xs cursor-pointer">📖 ${isAr() ? 'تصفح الكتاب' : 'Read Book'}</button>
-                    <a href="${safeUrl(b.file_url, '#')}" target="_blank" download class="px-3 py-2 bg-white/15 hover:bg-white/25 text-white rounded-xl text-xs font-black" rel="noopener noreferrer">📥</a>
+                    <a href="${b.file_url}" target="_blank" download class="px-3 py-2 bg-white/15 hover:bg-white/25 text-white rounded-xl text-xs font-black">📥</a>
                 </div>
             </div>`).join('');
     }
@@ -5820,7 +5403,7 @@ const { data: studentsList } = await supabaseClient
                     </div>
                     <div class="flex gap-2 mt-4 pt-3 border-t border-slate-200/60">
                         <button onclick="openDocumentPreview('${d.url}', '${d.title.replace(/'/g, "\\'")}')" class="flex-1 bg-slate-900 text-white text-xs font-black py-2.5 rounded-xl cursor-pointer">📖 ${isAr() ? 'فتح ومعاينة' : 'Preview'}</button>
-                        <a href="${safeUrl(d.url, '#')}" target="_blank" download class="px-4 py-2.5 bg-emerald-100 text-emerald-900 rounded-xl text-xs font-black" rel="noopener noreferrer">📥</a>
+                        <a href="${d.url}" target="_blank" download class="px-4 py-2.5 bg-emerald-100 text-emerald-900 rounded-xl text-xs font-black">📥</a>
                     </div>
                 </div>`).join('') || `<div class="p-8 text-center text-slate-400 font-bold bg-slate-50 rounded-2xl border border-slate-100 col-span-full text-xs">📭 ${isAr() ? 'لا توجد أوراق عمل مرفقة حتى الآن.' : 'No session worksheets yet.'}</div>`;
         } catch {}
@@ -5835,9 +5418,9 @@ const { data: studentsList } = await supabaseClient
         if (/\.pdf/i.test(url)) {
             area.innerHTML = `<iframe src="https://docs.google.com/gview?url=${encodeURIComponent(url)}&embedded=true" class="w-full h-full bg-white border-0" frameborder="0"></iframe>`;
         } else if (/\.(webm|mp3|m4a|wav)$/i.test(url)) {
-            area.innerHTML = `<div class="p-10 text-center"><audio controls autoplay src="${safeUrl(url, '#', true)}" class="w-80"></audio></div>`;
+            area.innerHTML = `<div class="p-10 text-center"><audio controls autoplay src="${url}" class="w-80"></audio></div>`;
         } else {
-            area.innerHTML = `<img src="${safeUrl(url, '#', true)}" class="max-w-full max-h-full object-contain rounded-2xl shadow-lg">`;
+            area.innerHTML = `<img src="${url}" class="max-w-full max-h-full object-contain rounded-2xl shadow-lg">`;
         }
         modal.classList.remove('hidden');
     };
@@ -5965,7 +5548,7 @@ const { data: studentsList } = await supabaseClient
                     activeHtml += `
                         <div class="bg-white border border-slate-200 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xs">
                             <div><h4 class="font-black text-slate-900 text-sm">📝 ${cleanTitle}</h4><span class="text-[11px] text-rose-600 font-mono font-bold">${ex.expiry_date ? '⏰ ' + ex.expiry_date : ''}</span></div>
-                            <a href="${safeUrl(ex.exam_url, '#')}" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-5 py-2.5 rounded-xl" rel="noopener noreferrer">${isAr() ? 'فتح الاختبار ↗' : 'Open Exam ↗'}</a>
+                            <a href="${ex.exam_url}" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-5 py-2.5 rounded-xl">${isAr() ? 'فتح الاختبار ↗' : 'Open Exam ↗'}</a>
                         </div>`;
                 }
             });
@@ -5979,7 +5562,7 @@ const { data: studentsList } = await supabaseClient
                 activeHtml += `
                     <div class="bg-violet-50/70 border border-violet-200 p-5 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                         <div><h5 class="font-black text-sm text-slate-900">📋 ${n.title}</h5>${n.expiry ? `<p class="text-[11px] font-mono text-rose-600 mt-0.5">⏰ ${n.expiry}</p>` : ''}</div>
-                        ${expired ? `<button disabled class="bg-slate-200 text-slate-500 px-4 py-2.5 rounded-xl text-xs font-black">${isAr() ? 'انتهى الوقت 🛑' : 'Expired 🛑'}</button>` : `<a href="${safeUrl(url, '#')}" target="_blank" class="bg-violet-600 hover:bg-violet-700 text-white px-5 py-2.5 rounded-xl text-xs font-black shadow-md" rel="noopener noreferrer">🚀 ${isAr() ? 'دخول الاختبار الآن' : 'Start Exam'}</a>`}
+                        ${expired ? `<button disabled class="bg-slate-200 text-slate-500 px-4 py-2.5 rounded-xl text-xs font-black">${isAr() ? 'انتهى الوقت 🛑' : 'Expired 🛑'}</button>` : `<a href="${url}" target="_blank" class="bg-violet-600 hover:bg-violet-700 text-white px-5 py-2.5 rounded-xl text-xs font-black shadow-md">🚀 ${isAr() ? 'دخول الاختبار الآن' : 'Start Exam'}</a>`}
                     </div>`;
             });
 
@@ -6043,13 +5626,13 @@ const { data: studentsList } = await supabaseClient
                     </div>
                 </div>
                 <div class="w-full bg-white/10 h-2.5 rounded-full overflow-hidden p-0.5"><div id="inline-quiz-sec-bar" class="inline-timer-bar bg-emerald-400 h-full rounded-full" style="width:${w}%"></div></div>
-                <div class="bg-white/10 border border-white/15 p-5 rounded-2xl text-center"><h3 class="text-lg sm:text-2xl font-black text-amber-200 leading-relaxed">${escHtml(qObj.q)}</h3></div>
+                <div class="bg-white/10 border border-white/15 p-5 rounded-2xl text-center"><h3 class="text-lg sm:text-2xl font-black text-amber-200 leading-relaxed">${qObj.q}</h3></div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     ${(qObj.opts || []).map((opt, idx) => {
                         const sel = AppState.inlineChosen[AppState.inlineQIdx] === idx;
                         return `<button type="button" onclick="selectInlineQuizOpt(${idx})" class="inline-quiz-option p-4 rounded-2xl border-2 text-start flex items-center gap-3 cursor-pointer ${sel ? 'bg-amber-400 text-slate-950 border-white font-black shadow-lg' : 'bg-white/5 hover:bg-white/15 text-white border-white/15 font-bold'}">
                             <span class="w-8 h-8 rounded-xl ${sel ? 'bg-slate-950 text-amber-300' : 'bg-emerald-800 text-amber-300'} font-black text-sm flex items-center justify-center shrink-0">${letters[idx] || idx + 1}</span>
-                            <span class="text-sm sm:text-base flex-1">${escHtml(opt)}</span>
+                            <span class="text-sm sm:text-base flex-1">${opt}</span>
                         </button>`;
                     }).join('')}
                 </div>
@@ -6178,7 +5761,7 @@ const { data: studentsList } = await supabaseClient
         document.getElementById('stu-mcq-options-grid').innerHTML = q.opts.map((opt, idx) => `
             <button type="button" id="stu-mcq-opt-btn-${idx}" onclick="onStudentPickMcqOption(${idx})" class="p-4 rounded-2xl bg-white/10 hover:bg-amber-500/20 border-2 border-white/15 hover:border-amber-400 text-start font-black text-sm text-white flex items-center gap-3 cursor-pointer transition">
                 <span class="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0">${letters[idx] || idx + 1}</span>
-                <span class="flex-1">${escHtml(opt)}</span>
+                <span class="flex-1">${opt}</span>
             </button>`).join('');
     }
 
@@ -6426,7 +6009,7 @@ const { data: studentsList } = await supabaseClient
                 if (isMe) border = "border-2 border-cyan-400 bg-indigo-950";
                 return `<div class="${border} text-white p-4 rounded-3xl flex items-center justify-between mb-2.5 shadow-md">
                     <div class="flex items-center gap-3.5 ${blur ? 'filter blur-[6px] opacity-50 select-none' : ''}">
-                        <div class="relative shrink-0"><img src="${safeUrl(img, '#', true)}" class="w-12 h-12 rounded-2xl object-cover border-2 border-amber-400/60"><span class="absolute -bottom-1 -left-1 bg-amber-400 text-slate-950 font-black text-[10px] px-1.5 rounded-full font-mono">#${rank}</span></div>
+                        <div class="relative shrink-0"><img src="${img}" class="w-12 h-12 rounded-2xl object-cover border-2 border-amber-400/60"><span class="absolute -bottom-1 -left-1 bg-amber-400 text-slate-950 font-black text-[10px] px-1.5 rounded-full font-mono">#${rank}</span></div>
                         <div><h4 class="font-black text-sm sm:text-base">${name} ${isMe ? `<span class="bg-cyan-500/20 text-cyan-300 text-[10px] px-2 py-0.5 rounded-full">${isAr() ? 'أنت 👤' : 'YOU 👤'}</span>` : ''}</h4><span class="text-[10px] text-slate-400">${std.subject || (isAr() ? 'القرآن الكريم' : 'Holy Quran')}</span></div>
                     </div>
                     <div class="bg-amber-400 text-slate-950 px-4 py-1.5 rounded-2xl font-mono font-black text-sm shrink-0">⭐ ${std.stars_balance || 0}</div>
@@ -7309,9 +6892,13 @@ if (teacherIds.length) {
         startMasterTicker();
 
         // فتح تبويب ولي الأمر تلقائياً إن طُلب من صفحة الدخول
-        // [Safwat Sec] تم إزالة فتح وضع ولي الأمر التلقائي عبر localStorage/PIN افتراضي
-        localStorage.removeItem('Safwat_Parent_Auto_Unlock_PIN');
-        localStorage.removeItem('Safwat_Parent_Target_Tab');
+        if (localStorage.getItem('Safwat_Parent_Auto_Unlock_PIN') === DEFAULT_PARENT_PIN) {
+            AppState.isParentMode = true;
+            const target = localStorage.getItem('Safwat_Parent_Target_Tab') || 'reports';
+            localStorage.removeItem('Safwat_Parent_Auto_Unlock_PIN');
+            localStorage.removeItem('Safwat_Parent_Target_Tab');
+            switchTab(target);
+        }
 
         // فحص وجود مسابقة فورية معلقة لم تُحل بعد
         try {
@@ -8375,6 +7962,7 @@ if (teacherIds.length) {
         };
 
         window.mtOpenRef = async function (s, a) {
+            if (window.mcShowTab) window.mcShowTab('ayahs', false); // [Safwat MutashabihatCards] القفزة دي بتاعة تبويب الآيات
             await mtEnsure();
             const abs = mtAbs(s, a);
             let idx = -1, mi = 0;
@@ -8393,6 +7981,7 @@ if (teacherIds.length) {
             mtFillSurahSelect();
             if (!MT.loaded && !MT.loading) { MT.shown = 0; mtRenderList(); }
             mtLoadAssigned();
+            mcInit(); // [Safwat MutashabihatCards] تحميل بطاقات المعلم
         };
         
         // ===== [طالب] المهام المثبتة من المعلم =====
@@ -8417,6 +8006,250 @@ if (teacherIds.length) {
                     '</button>').join('');
             } catch (e) { box.classList.add('hidden'); }
         }
+
+        // ===== [Safwat MutashabihatCards] بطاقات المتشابهات اللي المعلم بيرفعها =====
+        // بلوك إضافي بالكامل: بيضيف تبويب «بطاقات» جوه قسم المتشابهات، ومش بيلمس تبويب «آيات».
+        // الجدول: mutashabihat_assignments (card_id) ← mutashabihat_cards. لو الجدول/الأعمدة لسه مش موجودة، بيرجع للحالة الفاضية بهدوء.
+        const MC = { loaded: false, loading: false, failed: false, rows: [], idx: 0 };
+        const MC_TAB_KEY = 'Safwat_mt_cards_tab_v1';
+
+        function mcPick(ar, en) {
+            const a = ar == null ? '' : String(ar).trim();
+            const e = en == null ? '' : String(en).trim();
+            return isAr() ? (a || e) : (e || a);
+        }
+        function mcNum(n) { return isAr() ? digits(n) : String(n); }
+        function mcSetTxt(id, v) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = v == null ? '' : String(v);
+        }
+        function mcTabPref() { try { return localStorage.getItem(MC_TAB_KEY); } catch (e) { return null; } }
+
+        function mcSetState(state) {
+            const ld = document.getElementById('mc-loading');
+            const em = document.getElementById('mc-empty');
+            const dk = document.getElementById('mc-deck-wrap');
+            if (!ld || !em || !dk) return;
+            ld.hidden = state !== 'loading';
+            em.hidden = state !== 'empty';
+            dk.hidden = state !== 'deck';
+        }
+
+        window.mcShowTab = function (which, remember) {
+            const cards = document.getElementById('mt-pane-cards');
+            const ayahs = document.getElementById('mt-pane-ayahs');
+            const bC = document.getElementById('mc-tab-cards');
+            const bA = document.getElementById('mc-tab-ayahs');
+            if (!cards) return;
+            const showCards = which === 'cards';
+            cards.hidden = !showCards;
+            if (ayahs) ayahs.hidden = showCards;
+            if (bC) { bC.classList.toggle('is-active', showCards); bC.setAttribute('aria-selected', showCards ? 'true' : 'false'); }
+            if (bA) { bA.classList.toggle('is-active', !showCards); bA.setAttribute('aria-selected', showCards ? 'false' : 'true'); }
+            if (remember) { try { localStorage.setItem(MC_TAB_KEY, showCards ? 'cards' : 'ayahs'); } catch (e) { } }
+            if (showCards && !MC.loaded && !MC.loading) mcLoad();
+        };
+
+        function mcApplyTab() {
+            const pref = mcTabPref();
+            if (pref === 'cards' || pref === 'ayahs') { window.mcShowTab(pref, false); return; }
+            // أول زيارة: لو عنده بطاقات نفتحها، لو لأ نفضل على الآيات زي الأول
+            window.mcShowTab(MC.rows.length ? 'cards' : 'ayahs', false);
+        }
+
+        function mcLoad(force) {
+            if (MC.loading) return;
+            if (MC.loaded && !MC.failed && !force) return;
+            const sid = (window.AppState && AppState.student && AppState.student.id) || null;
+            if (!sid || !window.supabaseClient) { MC.rows = []; MC.loaded = true; mcRender(); return; }
+            MC.loading = true;
+            mcSetState('loading');
+            (async function () {
+                try {
+                    const { data, error } = await supabaseClient.from('mutashabihat_assignments')
+                        .select('id,note,created_at,card_id,mutashabihat_cards(id,title_ar,title_en,front_ar,front_en,back_ar,back_en,note_ar,note_en,ref_front,ref_back,image_url)')
+                        .eq('student_id', String(sid))
+                        .not('card_id', 'is', null)
+                        .order('created_at', { ascending: false });
+                    if (error) throw error;
+                    const seen = Object.create(null);
+                    MC.rows = (data || []).filter(r => {
+                        const c = r && r.mutashabihat_cards;
+                        if (!c || !c.id) return false;
+                        const k = String(c.id);
+                        if (seen[k]) return false;
+                        seen[k] = 1;
+                        return true;
+                    });
+                    MC.failed = false;
+                } catch (e) {
+                    // الجدول أو الأعمدة لسه ما اتنفذتش (SAFWAT_MUTASHABIHAT_CARDS_V7.sql) أو مفيش صلاحية:
+                    // منكسرش القسم، بنعرض الحالة الفاضية وبنرجع تبويب الآيات زي ما هو.
+                    MC.rows = [];
+                    MC.failed = true;
+                }
+                MC.loaded = true;
+                MC.loading = false;
+                MC.idx = 0;
+                mcRender();
+            })();
+        }
+
+        function mcSetFlipped(on) {
+            const card = document.getElementById('mc-card');
+            if (!card) return;
+            card.classList.toggle('is-flipped', !!on);
+            card.setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+
+        window.mcFlip = function () {
+            const card = document.getElementById('mc-card');
+            if (!card) return;
+            mcSetFlipped(!card.classList.contains('is-flipped'));
+        };
+        window.mcFlipKey = function (e) {
+            if (!e) return;
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+                e.preventDefault();
+                window.mcFlip();
+            }
+        };
+        window.mcStep = function (d) {
+            const n = MC.rows.length;
+            if (!n) return;
+            MC.idx = ((MC.idx + (parseInt(d, 10) || 0)) % n + n) % n;
+            mcRender();
+        };
+        window.mcJump = function (i) {
+            const n = MC.rows.length;
+            if (!n) return;
+            const k = parseInt(i, 10);
+            MC.idx = Math.max(0, Math.min(n - 1, isNaN(k) ? 0 : k));
+            mcRender();
+        };
+
+        function mcPaintBadge() {
+            const b = document.getElementById('mc-tab-cards-count');
+            if (!b) return;
+            const n = MC.rows.length;
+            b.textContent = mcNum(n);
+            b.hidden = !n;
+        }
+
+        function mcPaintDots() {
+            const box = document.getElementById('mc-dots');
+            if (!box) return;
+            const n = MC.rows.length;
+            if (n < 2) { box.innerHTML = ''; box.hidden = true; return; }
+            box.hidden = false;
+            let h = '';
+            for (let i = 0; i < n; i++) {
+                const on = i === MC.idx;
+                h += '<button type="button" class="mc-dot' + (on ? ' is-active' : '') + '" onclick="mcJump(' + i + ')"' +
+                    ' aria-label="' + (isAr() ? 'بطاقة ' + (i + 1) : 'Card ' + (i + 1)) + '"' +
+                    ' aria-current="' + (on ? 'true' : 'false') + '">' + mcNum(i + 1) + '</button>';
+            }
+            box.innerHTML = h;
+        }
+
+        function mcPaintCard() {
+            const row = MC.rows[MC.idx];
+            if (!row) return;
+            const c = row.mutashabihat_cards || {};
+            const total = MC.rows.length;
+            const pos = MC.idx + 1;
+
+            const title = mcPick(c.title_ar, c.title_en);
+            const front = mcPick(c.front_ar, c.front_en);
+            const back = mcPick(c.back_ar, c.back_en);
+            const cnote = mcPick(c.note_ar, c.note_en);
+            const anote = (row.note == null ? '' : String(row.note)).trim();
+            const rf = (c.ref_front == null ? '' : String(c.ref_front)).trim();
+            const rb = (c.ref_back == null ? '' : String(c.ref_back)).trim();
+
+            mcSetTxt('mc-counter', isAr()
+                ? ('بطاقة ' + digits(pos) + ' من ' + digits(total))
+                : ('Card ' + pos + ' of ' + total));
+
+            mcSetTxt('mc-front-title', title);
+            mcSetTxt('mc-back-title', title);
+            mcSetTxt('mc-front-text', front);
+            mcSetTxt('mc-back-text', back);
+
+            const pr = document.getElementById('mc-front-ref');
+            if (pr) { pr.textContent = rf ? (isAr() ? digits(rf) : rf) : ''; pr.hidden = !rf; }
+            const pb = document.getElementById('mc-back-ref');
+            if (pb) { pb.textContent = rb ? (isAr() ? digits(rb) : rb) : ''; pb.hidden = !rb; }
+
+            mcSetTxt('mc-flip-hint-front', isAr() ? '↻ اضغط البطاقة للقلب' : '↻ Tap the card to flip');
+            mcSetTxt('mc-flip-hint-back', isAr() ? '↻ اضغط للرجوع للوجه' : '↻ Tap to flip back');
+
+            // الصورة (اختياري) — صغيرة فوق وش البطاقة، ومش بتاخد أكتر من ١٥٠px
+            const wrap = document.getElementById('mc-img-wrap');
+            const img = document.getElementById('mc-img');
+            const url = (c.image_url == null ? '' : String(c.image_url)).trim();
+            if (wrap && img) {
+                if (/^https?:\/\//i.test(url)) {
+                    img.onerror = function () { wrap.hidden = true; };
+                    if (img.getAttribute('src') !== url) img.src = url;
+                    wrap.hidden = false;
+                } else {
+                    img.removeAttribute('src');
+                    wrap.hidden = true;
+                }
+            }
+
+            // الملاحظة تحت البطاقة: ملاحظة البطاقة نفسها، وتحتها ملاحظة المعلم على التكليف لو موجودة
+            const nbox = document.getElementById('mc-note-box');
+            if (nbox) nbox.hidden = !(cnote || anote);
+            const nc = document.getElementById('mc-note-card');
+            if (nc) { nc.textContent = cnote; nc.hidden = !cnote; }
+            const na = document.getElementById('mc-note-assign');
+            if (na) { na.textContent = anote; na.hidden = !anote; }
+
+            const prev = document.getElementById('mc-prev');
+            const next = document.getElementById('mc-next');
+            if (prev) prev.setAttribute('aria-label', isAr() ? 'البطاقة السابقة' : 'Previous card');
+            if (next) next.setAttribute('aria-label', isAr() ? 'البطاقة اللي بعدها' : 'Next card');
+
+            mcSetFlipped(false);
+        }
+
+        function mcRender() {
+            if (!document.getElementById('mc-deck-wrap')) return;
+            if (!MC.rows.length) {
+                mcSetState('empty');
+                mcPaintBadge();
+                mcApplyTab();
+                return;
+            }
+            if (MC.idx < 0) MC.idx = 0;
+            if (MC.idx > MC.rows.length - 1) MC.idx = MC.rows.length - 1;
+            mcPaintCard();
+            mcPaintDots();
+            mcSetState('deck');
+            mcPaintBadge();
+            mcApplyTab();
+        }
+
+        function mcInit() {
+            if (!document.getElementById('mt-pane-cards')) return;
+            mcPaintBadge();
+            mcApplyTab();
+            if (!MC.loaded && !MC.loading) mcLoad();
+        }
+
+        // لو الطالب غيّر اللغة، نعيد رسم البطاقات بالنص الجديد
+        try {
+            const mcHtmlEl = document.documentElement;
+            let mcLastLang = mcHtmlEl.getAttribute('lang');
+            new MutationObserver(function () {
+                const now = mcHtmlEl.getAttribute('lang');
+                if (now === mcLastLang) return;
+                mcLastLang = now;
+                try { if (MC.loaded && MC.rows.length) mcRender(); } catch (e) { }
+            }).observe(mcHtmlEl, { attributes: true, attributeFilter: ['lang'] });
+        } catch (e) { }
 
     })();
 

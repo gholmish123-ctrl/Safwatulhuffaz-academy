@@ -434,6 +434,7 @@ const SUPABASE_URL = "https://cnfykoxjwxujrsxvjdud.supabase.co";
             if(tabId === 'library' && typeof loadAcademyLibraryBooks === 'function') loadAcademyLibraryBooks();
             if(tabId === 'courses' && typeof renderAcademyCoursesSection === 'function') renderAcademyCoursesSection();
             if(tabId === 'certificates' && typeof initCertificateStudio === 'function') initCertificateStudio();
+            if(tabId === 'mutashabihat' && typeof renderMutashabihat === 'function') renderMutashabihat();
             if(tabId === 'notifications' && typeof initNotificationsCenter === 'function') initNotificationsCenter();
         };
 
@@ -595,6 +596,7 @@ const SUPABASE_URL = "https://cnfykoxjwxujrsxvjdud.supabase.co";
             if(zInput && teacher.zoom_link) zInput.value = teacher.zoom_link;
 
             await fetchMyStudents();
+            if (typeof window.renderMonthlyHoursStat === 'function') { try { window.renderMonthlyHoursStat(); } catch (e) {} }
             await fetchMySchedule();
             fetchTeacherNotifications();
             setInterval(fetchTeacherNotifications, 15000); 
@@ -685,16 +687,16 @@ supabaseClient.channel('teacher_slots_realtime')
                             let color = n.type === 'info' ? 'blue' : (n.type === 'warning' ? 'amber' : 'emerald'); 
                             let dateStr = n.created_at ? new Date(n.created_at).toLocaleDateString(currentLang === 'ar' ? 'ar-EG' : 'en-US') : '';
                             return `<div onclick="markNotifRead('${n.id}', this)" class="cursor-pointer bg-white p-3 rounded-xl border border-${color}-200 shadow-sm border-r-4 border-r-${color}-500 transition hover:bg-slate-50 group relative">
-                                        <span class="absolute top-2 left-2 text-[10px] text-slate-400 opacity-0 group-hover:opacity-100 transition">✖</span>
+                                        <span class="absolute top-2 left-2 text-[10px] text-slate-600 opacity-0 group-hover:opacity-100 transition">✖</span>
                                         <div class="flex justify-between items-center mb-1">
                                             <h4 class="font-bold text-${color}-800 text-sm w-5/6">${escHtml(n.title)}</h4>
-                                            <span class="text-[9px] text-slate-400 font-bold">${dateStr}</span>
+                                            <span class="text-[9px] text-slate-600 font-bold">${dateStr}</span>
                                         </div>
                                         <p class="text-xs text-slate-600 leading-relaxed">${escHtml(n.body)}</p>
                                     </div>`;
                         }).join('');
                     } else { 
-                        listEl.innerHTML = `<p class="text-xs text-slate-400 font-bold bg-white p-3 rounded-lg border border-slate-100">${currentLang === 'ar' ? 'لا توجد إشعارات جديدة مخصصة لك.' : 'No new announcements.'}</p>`; 
+                        listEl.innerHTML = `<p class="text-xs text-slate-600 font-bold bg-white p-3 rounded-lg border border-slate-200">${currentLang === 'ar' ? 'لا توجد إشعارات جديدة مخصصة لك.' : 'No new announcements.'}</p>`; 
                     }
                 }
             } catch (e) {}
@@ -824,7 +826,7 @@ END:VCALENDAR`;
             const dayIndex = (dateObj.getDay() + 1) % 7; 
             dayNameEl.value = currentLang === 'ar' ? daysAr[dayIndex] : daysEn[dayIndex];
             
-            attContainer.innerHTML = `<tr><td colspan="3" class="p-4 text-center text-slate-400 font-bold animate-pulse">${currentLang === 'ar' ? 'جاري جلب طلاب اليوم وترتيبهم زمنياً...' : 'Loading & sorting scheduled students...'}</td></tr>`;
+            attContainer.innerHTML = `<tr><td colspan="3" class="p-4 text-center text-slate-600 font-bold animate-pulse">${currentLang === 'ar' ? 'جاري جلب طلاب اليوم وترتيبهم زمنياً...' : 'Loading & sorting scheduled students...'}</td></tr>`;
 
             try {
                 const { data: slots, error } = await supabaseClient
@@ -860,7 +862,7 @@ END:VCALENDAR`;
                 });
 
                 if (sortedScheduled.length === 0) {
-                    attContainer.innerHTML = `<tr><td colspan="3" class="p-4 text-center text-slate-400 font-bold">${currentLang === 'ar' ? 'لا يوجد طلاب مطابقين.' : 'No students found.'}</td></tr>`;
+                    attContainer.innerHTML = `<tr><td colspan="3" class="p-4 text-center text-slate-600 font-bold">${currentLang === 'ar' ? 'لا يوجد طلاب مطابقين.' : 'No students found.'}</td></tr>`;
                     return;
                 }
 
@@ -868,7 +870,7 @@ END:VCALENDAR`;
                 sortedScheduled.forEach(item => {
                     const std = item.student;
                     html += `
-                        <tr class="hover-lift transition-all border-b border-slate-100">
+                        <tr class="hover-lift transition-all border-b border-slate-200">
                             <td class="p-4 font-bold text-slate-900 flex items-center gap-3">
                                 <img src="${safeUrl(std.avatar_url || 'https://ui-avatars.com/api/?name='+encodeURIComponent(std.name), '#', true)}" class="w-9 h-9 rounded-full border border-slate-200 shadow-sm">
                                 <div>
@@ -876,7 +878,7 @@ END:VCALENDAR`;
                                         <span class="text-sm font-black">${escHtml(std.name)}</span>
                                         <span class="text-[10px] font-mono font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200" dir="ltr">🕒 ${item.timeLabel}</span>
                                     </div>
-                                    <span class="block text-[10px] text-slate-400 font-bold">${escHtml(std.subject || '')}</span>
+                                    <span class="block text-[10px] text-slate-600 font-bold">${escHtml(std.subject || '')}</span>
                                 </div>
                             </td>
                             <td class="p-4 text-center">
@@ -1054,7 +1056,7 @@ END:VCALENDAR`;
             const stuSelect = document.getElementById('sugg-student');
             const sorted = sortStudentsAlphabetically([...dbStudents]);
             stuSelect.innerHTML = `<option value="">${currentLang === 'ar' ? '-- اختر الطالب (أبجدياً) --' : '-- Select Student (A-Z) --'}</option>` + sorted.map(s => `<option value="${s.id}">${escHtml(s.name)} (${(s.country_code || s.local_tz || 'America/New_York').split('/')[1] || s.country_code}) [${s.session_duration || 60}m]</option>`).join('');
-            document.getElementById('suggest-results-container').innerHTML = `<p class="text-xs font-bold text-slate-400 text-center py-6">${currentLang === 'ar' ? 'اختر الطالب لعرض المقترحات...' : 'Select a student to view recommendations...'}</p>`;
+            document.getElementById('suggest-results-container').innerHTML = `<p class="text-xs font-bold text-slate-600 text-center py-6">${currentLang === 'ar' ? 'اختر الطالب لعرض المقترحات...' : 'Select a student to view recommendations...'}</p>`;
             document.getElementById('suggest-modal').classList.remove('hidden');
         };
 
@@ -1568,13 +1570,13 @@ if (lessonNumInput) {
                 container.innerHTML += `
                     <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col lg:flex-row gap-4 items-center schedule-row-item" data-index="${i}">
                         <div class="w-full lg:w-1/4">
-                            <label class="block text-[10px] font-bold text-slate-500 mb-1">${isAr ? 'اختر اليوم' : 'Select Day'}</label>
+                            <label class="block text-[10px] font-bold text-slate-700 mb-1">${isAr ? 'اختر اليوم' : 'Select Day'}</label>
                             <select id="day-select-${i}" onchange="resetScheduleConflictCheck()" class="w-full p-2 border border-slate-300 rounded-lg text-xs font-bold bg-white cursor-pointer">
                                 <option value="0">${isAr ? 'السبت' : 'Saturday'}</option><option value="1">${isAr ? 'الأحد' : 'Sunday'}</option><option value="2">${isAr ? 'الإثنين' : 'Monday'}</option><option value="3">${isAr ? 'الثلاثاء' : 'Tuesday'}</option><option value="4">${isAr ? 'الأربعاء' : 'Wednesday'}</option><option value="5">${isAr ? 'الخميس' : 'Thursday'}</option><option value="6">${isAr ? 'الجمعة' : 'Friday'}</option>
                             </select>
                         </div>
                         <div class="w-full lg:w-2/5">
-                            <label class="block text-[10px] font-bold text-slate-500 mb-1">${isAr ? 'موعد الطالب (بتوقيته المحلي)' : 'Student Local Time'}</label>
+                            <label class="block text-[10px] font-bold text-slate-700 mb-1">${isAr ? 'موعد الطالب (بتوقيته المحلي)' : 'Student Local Time'}</label>
                             <div class="flex gap-1 justify-center w-full" dir="ltr">
                                 <select id="stu-h-${i}" class="flex-1 p-2 border border-blue-300 bg-blue-50 text-blue-900 rounded-lg text-xs font-black text-center" onchange="calcTeacherTime('${studentObj.country_code || studentObj.local_tz || 'America/New_York'}', ${i}); resetScheduleConflictCheck();">${hoursOpts}</select>
                                 <select id="stu-m-${i}" class="flex-1 p-2 border border-blue-300 bg-blue-50 text-blue-900 rounded-lg text-xs font-black text-center" onchange="calcTeacherTime('${studentObj.country_code || studentObj.local_tz || 'America/New_York'}', ${i}); resetScheduleConflictCheck();">${minsOpts}</select>
@@ -1582,7 +1584,7 @@ if (lessonNumInput) {
                             </div>
                         </div>
                         <div class="w-full lg:w-2/5">
-                            <label class="block text-[10px] font-bold text-slate-500 mb-1">${isAr ? 'توقيتك (القاهرة)' : 'Your Time (Cairo)'}</label>
+                            <label class="block text-[10px] font-bold text-slate-700 mb-1">${isAr ? 'توقيتك (القاهرة)' : 'Your Time (Cairo)'}</label>
                             <div class="flex gap-1 justify-center w-full" dir="ltr">
                                 <select id="cairo-h-${i}" disabled class="flex-1 p-2 border border-emerald-300 bg-emerald-50 text-emerald-900 rounded-lg text-xs font-black text-center opacity-75">${hoursOpts}</select>
                                 <select id="cairo-m-${i}" disabled class="flex-1 p-2 border border-emerald-300 bg-emerald-50 text-emerald-900 rounded-lg text-xs font-black text-center opacity-75">${minsOpts}</select>
@@ -1601,7 +1603,7 @@ if (lessonNumInput) {
                         <span>🔍</span> <span>${isAr ? 'فحص وتأكيد عدم التعارض لكامل مدة الحصص' : 'Verify Conflict-Free Slots for Full Duration'}</span>
                     </button>
                     <div id="schedule-conflict-result" class="hidden mb-4 text-start"></div>
-                    <button id="btn-save-schedule-action" disabled type="button" onclick="saveStudentSchedule()" class="bg-slate-300 text-slate-500 cursor-not-allowed px-6 py-4 rounded-xl text-sm font-bold w-full">
+                    <button id="btn-save-schedule-action" disabled type="button" onclick="saveStudentSchedule()" class="bg-slate-300 text-slate-700 cursor-not-allowed px-6 py-4 rounded-xl text-sm font-bold w-full">
                         ${isAr ? '💾 حفظ واعتماد المواعيد وتظليلها' : '💾 Save & Confirm Schedule Slots'}
                     </button>
                 </div>
@@ -1951,7 +1953,7 @@ BarakAllahu feek 🤍`;
                             <thead class="sticky top-0 z-30 bg-[#0f172a]">
                                 <tr><th class="p-3 sticky right-0 bg-[#0f172a] z-40 w-24 text-slate-300 font-black text-[11px]">${isAr ? 'التوقيت' : 'TIME'}</th>`;
                 
-                for(let d = 0; d < 7; d++) html += `<th class="p-3 w-32 font-black text-sm text-amber-300">${isAr ? daysAr[d] : daysEn[d]}</th>`;
+                for(let d = 0; d < 7; d++) html += `<th class="p-3 w-32 font-black text-sm text-amber-700">${isAr ? daysAr[d] : daysEn[d]}</th>`;
                 html += `</tr></thead><tbody>`;
 
                 for(let hIdx = 0; hIdx < 48; hIdx++) {
@@ -2109,7 +2111,7 @@ BarakAllahu feek 🤍`;
             container.innerHTML = sorted.map(s => `
                 <label class="flex items-center gap-3 bg-slate-900/80 border border-white/10 px-3.5 py-3 rounded-xl text-xs font-bold cursor-pointer">
                     <input type="checkbox" value="${s.name}" onchange="updateSelectedCount()" class="exam-target-cb w-4 h-4 accent-emerald-500 rounded">
-                    <span class="truncate text-slate-200">${s.name}</span>
+                    <span class="truncate text-slate-700">${s.name}</span>
                 </label>
             `).join('');
             updateSelectedCount();
@@ -2129,9 +2131,21 @@ BarakAllahu feek 🤍`;
         window.broadcastExamLink = async function(e) {
             e.preventDefault();
             const title = document.getElementById('exam-broadcast-title').value.trim();
-            const url = document.getElementById('exam-broadcast-url').value.trim();
+            let url = document.getElementById('exam-broadcast-url').value.trim();
             const expiry = document.getElementById('exam-broadcast-expiry').value;
             const checkedBoxes = document.querySelectorAll('.exam-target-cb:checked');
+
+            // [Safwat Exam PDF] لو المعلم رفع ملف بدل الرابط: نرفعه على نفس بكيت documents وناخد اللينك العام
+            const pdfInput = document.getElementById('exam-broadcast-file');
+            if (pdfInput && pdfInput.files && pdfInput.files[0]) {
+                const pdfFile = pdfInput.files[0];
+                showToast(currentLang === 'ar' ? '⏳ جاري رفع ملف الاختبار PDF...' : '⏳ Uploading exam PDF...', 'info');
+                const pdfName = `exam_${Date.now()}.${(pdfFile.name.split('.').pop() || 'pdf')}`;
+                const { error: pdfErr } = await supabaseClient.storage.from('documents').upload(pdfName, pdfFile, { contentType: pdfFile.type || 'application/pdf' });
+                if (pdfErr) return showToast('❌ ' + pdfErr.message, 'error');
+                url = supabaseClient.storage.from('documents').getPublicUrl(pdfName).data.publicUrl;
+            }
+            if (!url) return showToast(currentLang === 'ar' ? '⚠️ ضع رابط الاختبار أو ارفع ملف PDF!' : '⚠️ Add an exam link or upload a PDF file!', 'warning');
 
             if (checkedBoxes.length === 0) return showToast(currentLang === 'ar' ? '⚠️ يرجى تحديد طالب واحد على الأقل!' : '⚠️ Select at least one student!', 'warning');
 
@@ -2911,9 +2925,6 @@ BarakAllahu feek 🤍`;
                     });
                 }
 
-                const statAttEl = document.getElementById('stat-attendance-sum');
-                if (statAttEl) statAttEl.innerText = totalAttendanceSum;
-
                 let grandTotalMoney = 0;
                 let grandTotalMinutes = 0;
 
@@ -3173,10 +3184,70 @@ BarakAllahu feek 🤍`;
             setInterval(updateMonthlyResetTimer, 1000);
         }
 
+        /* ---------- [Safwat Hours] ساعات الحضور الفعلية للشهر ---------- */
+        // يستخرج عدد الدقائق من نص حر: "60 دقيقة" / "60 mins" / "01:15" / "Actual"
+        function safwatParseMinutes(raw) {
+            if (raw === null || raw === undefined) return null;
+            const s = String(raw).trim();
+            if (!s) return null;
+            const hm = s.match(/^(\d{1,2})\s*:\s*(\d{1,2})$/);
+            if (hm) {
+                const hh = parseInt(hm[1], 10), mm = parseInt(hm[2], 10);
+                if (isFinite(hh) && isFinite(mm) && (hh > 0 || mm > 0)) return hh * 60 + mm;
+            }
+            const num = s.match(/(\d+(?:[.,]\d+)?)/);
+            if (!num) return null;
+            const v = parseFloat(num[1].replace(',', '.'));
+            return (isFinite(v) && v > 0) ? v : null;
+        }
+
+        // مدة الحصة: من تقرير الحضور (notes كـ JSON) ثم خطة الطالب ثم 60 دقيقة
+        function safwatSessionMinutes(row, stu) {
+            let payload = null;
+            if (row && row.notes) {
+                try { payload = JSON.parse(row.notes); } catch (e) { payload = null; }
+                if (!payload || typeof payload !== 'object') payload = null;
+            }
+            const fromReport = payload ? safwatParseMinutes(payload.duration) : null;
+            if (fromReport) return fromReport;
+            const planned = stu ? safwatParseMinutes(stu.session_duration) : null;
+            return planned || 60;
+        }
+
+        // كارت «ساعات الحضور (الشهر)»: مجموع مدة الحصص المحضورة هذا الشهر ÷ 60
+        window.renderMonthlyHoursStat = async function() {
+            const el = document.getElementById('stat-attendance-sum');
+            if (!el || !currentTeacherId) return;
+            const now = new Date();
+            const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const startOfMonth = `${ym}-01`;
+            const endOfMonth = `${ym}-${String(new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()).padStart(2, '0')}`;
+            const stuById = {};
+            (dbStudents || []).forEach(s => { stuById[String(s.id)] = s; });
+            try {
+                const { data } = await supabaseClient.from('attendance')
+                    .select('student_id,status,date,notes')
+                    .eq('teacher_id', currentTeacherId)
+                    .gte('date', startOfMonth)
+                    .lte('date', endOfMonth);
+                let totalMins = 0;
+                (data || []).forEach(row => {
+                    if (row.status === 'present' || row.status === 'حضور منتظم') {
+                        totalMins += safwatSessionMinutes(row, stuById[String(row.student_id)]);
+                    }
+                });
+                const hours = totalMins / 60;
+                el.innerText = (hours % 1 === 0) ? String(Math.round(hours)) : hours.toFixed(1);
+            } catch (e) {
+                el.innerText = '0';
+            }
+        };
+
         window.renderAllDataDynamic = async function() {
             const isAr = currentLang === "ar";
             dbStudents = sortStudentsAlphabetically(dbStudents || []);
             if (document.getElementById('stat-students-count')) document.getElementById('stat-students-count').innerText = dbStudents.length;
+            if (typeof window.renderMonthlyHoursStat === 'function') { try { window.renderMonthlyHoursStat(); } catch (e) {} }
 
             const stdContainer = document.getElementById('live-students-list');
             const selectDropdown = document.getElementById('form-student-select');
@@ -3453,7 +3524,7 @@ BarakAllahu feek 🤍`;
             if(!container) return;
             const student = dbStudents.find(s => String(s.id) === String(studentId));
             if(!student || !student.active_khatmas || student.active_khatmas.length === 0) {
-                container.innerHTML = `<p class="text-xs text-slate-400 font-bold text-center py-4 bg-white rounded-xl border">${currentLang === 'ar' ? 'لا توجد ختمات معتمدة لهذا الطالب حتى الآن.' : 'No approved Khatmas for this student yet.'}</p>`;
+                container.innerHTML = `<p class="text-xs text-slate-600 font-bold text-center py-4 bg-white rounded-xl border">${currentLang === 'ar' ? 'لا توجد ختمات معتمدة لهذا الطالب حتى الآن.' : 'No approved Khatmas for this student yet.'}</p>`;
                 return;
             }
             container.innerHTML = student.active_khatmas.map((k, idx) => `<div class="bg-white p-4 rounded-xl border-l-4 border-l-amber-500 shadow-sm"><span class="text-[10px] font-black bg-amber-50 text-amber-700 px-2 py-0.5 rounded">#${idx + 1}</span><h5 class="font-black text-slate-800 text-sm mt-1">${k.qiraa} (${k.rewayah})</h5><p class="text-[11px] font-bold text-emerald-600 mt-1">${k.matn}</p></div>`).join('');
@@ -3884,7 +3955,7 @@ BarakAllahu feek 🤍`;
                     <div class="bg-white p-3.5 rounded-2xl border shadow-2xs space-y-1.5">
                         <div class="flex justify-between items-center">
                             <span class="text-[10px] font-black px-2 py-0.5 rounded-full border ${catObj.cardBadge}">${isEnMode ? catObj.en : catObj.ar}</span>
-                            <div class="flex items-center gap-1.5"><span class="text-[10px] font-bold text-slate-400">${isEnMode ? 'Surah' : 'سورة'} ${sName} • ${isEnMode ? 'Ayah' : 'آية'} ${m.ayahNum}</span><button onclick="deleteMistakeByIndex(${idx})" class="text-rose-600 text-xs cursor-pointer">🗑️</button></div>
+                            <div class="flex items-center gap-1.5"><span class="text-[10px] font-bold text-slate-600">${isEnMode ? 'Surah' : 'سورة'} ${sName} • ${isEnMode ? 'Ayah' : 'آية'} ${m.ayahNum}</span><button onclick="deleteMistakeByIndex(${idx})" class="text-rose-600 text-xs cursor-pointer">🗑️</button></div>
                         </div>
                         <div class="flex justify-between bg-slate-50 px-3 py-1.5 rounded-xl text-sm">
                             <div><span class="text-[9px] text-emerald-600 block">${isEnMode ? 'Correct:' : 'الصواب:'}</span><strong class="text-emerald-800">${escHtml(m.wordText)}</strong></div>
@@ -3892,7 +3963,7 @@ BarakAllahu feek 🤍`;
                         </div>
                         ${(isEnMode ? m.noteEn : m.note) ? `<p class="text-[11px] font-bold text-amber-900 bg-amber-50 px-2.5 py-1 rounded-lg">💡 ${escHtml(isEnMode ? m.noteEn : m.note)}</p>` : ''}
                     </div>`;
-            }).join('') || `<div class="text-center py-12 opacity-60"><span class="text-4xl block mb-2">✨</span><p class="text-xs font-black text-slate-500">${isEnMode ? 'No mistakes logged yet.. MashaAllah!' : 'لم يتم رصد أخطاء حتى الآن.. قراءة موفقة!'}</p></div>`;
+            }).join('') || `<div class="text-center py-12 opacity-60"><span class="text-4xl block mb-2">✨</span><p class="text-xs font-black text-slate-700">${isEnMode ? 'No mistakes logged yet.. MashaAllah!' : 'لم يتم رصد أخطاء حتى الآن.. قراءة موفقة!'}</p></div>`;
         }
 
         window.deleteMistakeByIndex = function(idx) {
@@ -4155,7 +4226,7 @@ BarakAllahu feek 🤍`;
                 const { data: logs } = await supabaseClient.from('reward_orders').select('*').in('student_id', dbStudents.map(s => s.id)).order('created_at', { ascending: false }).limit(20);
                 tbody.innerHTML = (logs || []).map(log => `
                     <tr class="border-b"><td class="p-3 text-xs font-mono">${new Date(log.created_at).toLocaleDateString(isAr ? 'ar-EG' : 'en-US')}</td><td class="p-3 font-black text-blue-900">${log.student_name}</td><td class="p-3 font-bold">${log.reward_name}</td><td class="p-3 text-center">⭐ ${log.cost}</td><td class="p-3 text-center text-xs">${log.status === 'approved' ? (isAr ? 'تم التسليم ✔️' : 'Delivered ✔️') : (isAr ? 'قيد المعالجة ⏳' : 'Pending ⏳')}</td></tr>
-                `).join('') || `<tr><td colspan="5" class="p-6 text-center text-slate-400 font-bold">${isAr ? 'لا توجد جوائز مسجلة بعد.' : 'No reward orders yet.'}</td></tr>`;
+                `).join('') || `<tr><td colspan="5" class="p-6 text-center text-slate-600 font-bold">${isAr ? 'لا توجد جوائز مسجلة بعد.' : 'No reward orders yet.'}</td></tr>`;
             } catch (e) {}
         };
 
@@ -4166,7 +4237,7 @@ BarakAllahu feek 🤍`;
             const content = document.getElementById('teacher-reports-history-content');
             modal.classList.remove('hidden');
             const { data: reports } = await supabaseClient.from('attendance').select('*').eq('student_id', studentId).in('status', ['present', 'حضور منتظم']).order('date', { ascending: false }).limit(15);
-            content.innerHTML = (reports || []).map(rep => `<div class="p-3 bg-slate-50 border rounded-xl flex justify-between items-center mb-2"><b>📅 ${rep.date}</b><button onclick="editAcademicReport('${rep.id}', '${rep.date}')" class="bg-slate-800 text-white px-3 py-1.5 rounded-xl text-xs font-black cursor-pointer">✏️ ${currentLang === 'ar' ? 'تعديل' : 'Edit'}</button></div>`).join('') || `<p class="text-center py-6 text-slate-400">${currentLang === 'ar' ? 'لا توجد تقارير سابقة.' : 'No past reports.'}</p>`;
+            content.innerHTML = (reports || []).map(rep => `<div class="p-3 bg-slate-50 border rounded-xl flex justify-between items-center mb-2"><b>📅 ${rep.date}</b><button onclick="editAcademicReport('${rep.id}', '${rep.date}')" class="bg-slate-800 text-white px-3 py-1.5 rounded-xl text-xs font-black cursor-pointer">✏️ ${currentLang === 'ar' ? 'تعديل' : 'Edit'}</button></div>`).join('') || `<p class="text-center py-6 text-slate-600">${currentLang === 'ar' ? 'لا توجد تقارير سابقة.' : 'No past reports.'}</p>`;
         };
 
         window.editAcademicReport = async function(reportId, reportDate) {
@@ -4186,7 +4257,7 @@ BarakAllahu feek 🤍`;
             document.getElementById('points-modal-total').innerText = currentBalance || 0;
             modal.classList.remove('hidden');
             const { data: notifs } = await supabaseClient.from('student_notifications').select('*').eq('target', studentName).order('created_at', { ascending: false }).limit(15);
-            content.innerHTML = (notifs || []).map(n => `<div class="bg-slate-800/70 p-3.5 rounded-2xl border border-slate-700 flex justify-between items-center"><div class="text-xs"><b>${n.title}</b><p class="text-slate-400 mt-0.5">${n.body}</p></div></div>`).join('') || `<p class="text-center py-8 text-slate-400">${currentLang === 'ar' ? 'لا توجد سجلات بعد.' : 'No records yet.'}</p>`;
+            content.innerHTML = (notifs || []).map(n => `<div class="bg-slate-800/70 p-3.5 rounded-2xl border border-slate-700 flex justify-between items-center"><div class="text-xs"><b>${n.title}</b><p class="text-slate-400 mt-0.5">${n.body}</p></div></div>`).join('') || `<p class="text-center py-8 text-slate-600">${currentLang === 'ar' ? 'لا توجد سجلات بعد.' : 'No records yet.'}</p>`;
         };
 
         // ================= 📲 محرك الواتساب (يرسل دائماً بلغة الطالب المختار `is_arab`) =================
@@ -4312,6 +4383,10 @@ window.sendSilentCloudWhatsApp = async function(studentObj, messageText) {
         // ================= 📡 رادار نشاط الطلاب (مرتب أبجدياً + الجهاز والـ IP والدولة + الحصاد الأسبوعي بلغة الطالب) =================
         window.filterActivityList = function(filterType) {
             currentActivityFilter = filterType;
+            ['all', 'online', 'today', 'inactive'].forEach(function(k){
+                var b = document.getElementById('act-flt-' + k);
+                if (b) b.classList.toggle('is-active', k === filterType);
+            });
             renderStudentActivityMonitor();
         };
 
@@ -4408,7 +4483,7 @@ window.renderStudentActivityMonitor = async function() {
 
             const deviceBadge = devObj.device
                 ? `<span class="bg-slate-100 text-slate-800 border border-slate-300 text-[10px] font-black px-2.5 py-0.5 rounded-md">${devObj.device}</span>`
-                : `<span class="bg-slate-50 text-slate-400 text-[10px] px-2 py-0.5 rounded">📱 ${isAr ? 'بانتظار الدخول' : 'Awaiting Login'}</span>`;
+                : `<span class="bg-slate-50 text-slate-600 text-[10px] px-2 py-0.5 rounded">📱 ${isAr ? 'بانتظار الدخول' : 'Awaiting Login'}</span>`;
 
             const locText = devObj.location || s.country_code || 'Global';
             const ipText = devObj.ip ? ` | IP: ${devObj.ip}` : '';
@@ -4642,7 +4717,7 @@ function setupLiveStudentPresenceChannel() {
             try {
                 const { data: slots } = await supabaseClient.from('teacher_slots').select('*').eq('teacher_id', currentTeacherId).neq('status', 'closed').order('day_index').order('hour_index');
                 if (!slots || !slots.length) {
-                    if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">${isAr ? 'لا توجد مواعيد مسكنة حالياً.' : 'No scheduled slots.'}</td></tr>`;
+                    if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-600">${isAr ? 'لا توجد مواعيد مسكنة حالياً.' : 'No scheduled slots.'}</td></tr>`;
                     activeTodayPrivateSlots = []; /* [Safwat TimelinePrivate] */
                     updateNextSessionCountdown([]);
                     return;
@@ -4718,7 +4793,7 @@ function setupLiveStudentPresenceChannel() {
                             ${item.isPrivate ? '<div class="w-11 h-11 rounded-2xl border border-rose-500/50 bg-gradient-to-br from-[#4c0519] to-[#1f2937] flex items-center justify-center text-lg">🔒</div>' : `<img src="${safeUrl(item.student.avatar_url || 'https://ui-avatars.com/api/?name='+encodeURIComponent(item.student.name), '#', true)}" class="w-11 h-11 rounded-2xl border border-white/20">`}
                             <div>
                                 <h4 class="font-black text-sm text-white">${item.student.name} ${isLiveNow ? `<span class="bg-rose-600 text-white text-[10px] px-2 py-0.5 rounded-full ml-1 animate-pulse">${isAr ? 'جارية الآن 🔴' : 'LIVE NOW 🔴'}</span>` : ''}</h4>
-                                <p class="text-[11px] text-emerald-400 font-mono mt-0.5" dir="ltr">${item.timeLabel} → ${item.endTimeLabel} (${item.durationMins}m)</p>
+                                <p class="text-[11px] text-emerald-700 font-mono mt-0.5" dir="ltr">${item.timeLabel} → ${item.endTimeLabel} (${item.durationMins}m)</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5">
@@ -4800,41 +4875,9 @@ function setupLiveStudentPresenceChannel() {
                     </div>
                     <div class="flex gap-2 mt-4 pt-3 border-t">
                         <a href="${safeUrl(b.file_url, '#')}" target="_blank" class="flex-1 bg-teal-600 text-white text-xs font-black py-2.5 rounded-xl text-center" rel="noopener noreferrer">📖 ${isAr ? 'فتح PDF' : 'Open PDF'}</a>
-                        <button onclick="deleteLibraryBook('${b.id}')" class="px-3 bg-rose-50 text-rose-600 rounded-xl text-xs font-black cursor-pointer">🗑️</button>
                     </div>
-                </div>`).join('') || `<p class="col-span-full text-center py-10 text-slate-400 font-bold">${isAr ? 'لا توجد كتب مرفوعة بعد.' : 'No books uploaded yet.'}</p>`;
+                </div>`).join('') || `<p class="col-span-full text-center py-10 text-slate-600 font-bold">${isAr ? 'لا توجد كتب مرفوعة بعد.' : 'No books uploaded yet.'}</p>`;
         }
-
-        window.submitNewLibraryBook = async function(e) {
-            e.preventDefault();
-            const title = document.getElementById('book-title-input').value.trim();
-            const audience = document.getElementById('book-audience-select').value;
-            const category = document.getElementById('book-category-select').value;
-            const fileInput = document.getElementById('book-file-input');
-            let fileUrl = document.getElementById('book-url-input').value.trim();
-
-            if (fileInput && fileInput.files[0]) {
-                const file = fileInput.files[0];
-                const fileName = `lib_${Date.now()}.${file.name.split('.').pop()}`;
-                const { error } = await supabaseClient.storage.from('documents').upload(fileName, file);
-                if (!error) fileUrl = supabaseClient.storage.from('documents').getPublicUrl(fileName).data.publicUrl;
-            }
-            const newBook = { id: 'bk_' + Date.now(), teacher_id: currentTeacherId, title, audience, category, file_url: fileUrl, created_at: new Date().toISOString() };
-            try { await supabaseClient.from('library_books').insert([newBook]); } catch (e) {}
-            cachedLibraryBooks.unshift(newBook);
-            localStorage.setItem('Safwat_Academy_Library_Books', JSON.stringify(cachedLibraryBooks));
-            document.getElementById('add-book-modal').classList.add('hidden');
-            e.target.reset();
-            renderLibraryBooksGrid();
-            showToast(currentLang === 'ar' ? '✅ تم رفع الكتاب بنجاح!' : '✅ Book uploaded!', 'success');
-        };
-
-        window.deleteLibraryBook = async function(bookId) {
-            cachedLibraryBooks = cachedLibraryBooks.filter(b => String(b.id) !== String(bookId));
-            localStorage.setItem('Safwat_Academy_Library_Books', JSON.stringify(cachedLibraryBooks));
-            try { await supabaseClient.from('library_books').delete().eq('id', bookId); } catch (e) {}
-            renderLibraryBooksGrid();
-        };
 
        // ================= 🎓 المحرك الاحترافي المتكامل لإدارة الدورات عند المعلم (LMS Pro) =================
         window.activeTeacherCourseId = null;
@@ -4847,37 +4890,18 @@ function setupLiveStudentPresenceChannel() {
             if (input) input.value = code;
         };
 
+        /* [Safwat] إنشاء الدورات وحذفها من لوحة الأكاديمية فقط — لا مسار للمعلم */
         window.openCreateCourseModal = function() {
-            generateRandomCourseCode();
-            document.getElementById('add-course-modal').classList.remove('hidden');
+            showToast(currentLang === 'ar' ? 'إنشاء الدورات من لوحة الأكاديمية فقط.' : 'Courses are created from the academy panel only.', 'info');
         };
 
-        window.submitNewAcademyCourse = async function(e) {
-            e.preventDefault();
-            const newCourse = {
-                id: 'crs_' + Date.now(),
-                teacher_id: currentTeacherId,
-                title: document.getElementById('course-title-input').value.trim(),
-                audience: document.getElementById('course-audience-select').value,
-                sessions_count: parseInt(document.getElementById('course-sessions-input').value) || 8,
-                price: parseFloat(document.getElementById('course-price-input').value) || 0,
-                access_code: document.getElementById('course-access-code-input').value.trim().toUpperCase(),
-                description: document.getElementById('course-desc-input').value.trim(),
-                created_at: new Date().toISOString()
-            };
-            try { await supabaseClient.from('academy_courses').insert([newCourse]); } catch (err) {}
-            document.getElementById('add-course-modal').classList.add('hidden');
-            e.target.reset();
-            await renderAcademyCoursesSection();
-            showToast(currentLang === 'ar' ? `✅ تم إنشاء الدورة بنجاح!` : `✅ Course created!`, 'success');
+        window.submitNewAcademyCourse = function(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            showToast(currentLang === 'ar' ? 'إنشاء الدورات من لوحة الأكاديمية فقط.' : 'Courses are created from the academy panel only.', 'info');
         };
 
-        window.deleteAcademyCourse = async function(crsId) {
-            if (!confirm(currentLang === 'ar' ? 'هل أنت متأكد من حذف هذه الدورة بالكامل؟' : 'Delete this course completely?')) return;
-            await supabaseClient.from('academy_courses').delete().eq('id', crsId);
-            if (String(window.activeTeacherCourseId) === String(crsId)) closeTeacherCourseClassroom();
-            await renderAcademyCoursesSection();
-            showToast(currentLang === 'ar' ? '🗑️ تم حذف الدورة.' : '🗑️ Course deleted.', 'info');
+        window.deleteAcademyCourse = function() {
+            showToast(currentLang === 'ar' ? 'حذف الدورات من لوحة الأكاديمية فقط.' : 'Courses are deleted from the academy panel only.', 'info');
         };
 
         window.openAddCourseMaterialModal = function(crsId = '') {
@@ -5063,8 +5087,10 @@ function setupLiveStudentPresenceChannel() {
             const isAr = (currentLang === 'ar');
 
             try {
+                // الدورات المسندة لهذا المعلم فقط — الإنشاء والإسناد من لوحة الأكاديمية
+                const _crsScoped = supabaseClient.from('academy_courses').select('*').eq('teacher_id', currentTeacherId || '__none__');
                 const [crsRes, matRes, assRes, enrRes] = await Promise.all([
-                    supabaseClient.from('academy_courses').select('*').order('created_at', { ascending: false }),
+                    _crsScoped.order('created_at', { ascending: false }),
                     supabaseClient.from('course_materials').select('*').order('created_at', { ascending: true }),
                     supabaseClient.from('course_assignments').select('*').order('created_at', { ascending: false }),
                     supabaseClient.from('course_enrollments').select('*')
@@ -5086,24 +5112,24 @@ function setupLiveStudentPresenceChannel() {
 
                     return `
                         <div class="bg-white rounded-[2rem] border-2 border-slate-200 hover:border-indigo-400 shadow-lg overflow-hidden flex flex-col justify-between transition-all hover-lift">
-                            <div class="bg-gradient-to-r from-[#041d15] via-[#064e3b] to-slate-900 p-6 text-white">
+                            <div class="mt-brand-head p-6 text-white border-b border-amber-400/20">
                                 <div class="flex justify-between items-start gap-2">
                                     <div>
-                                        <span class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black px-3 py-0.5 rounded-full">
+                                        <span class="bg-amber-400/20 border border-amber-300/70 text-amber-100 text-[10px] font-black px-3 py-0.5 rounded-full">
                                             🎓 ${crs.sessions_count || 8} ${isAr ? 'محاضرات' : 'Lectures'} • $${crs.price || 0}
                                         </span>
-                                        <h4 class="font-black text-amber-300 text-xl font-diwani mt-2">${crs.title}</h4>
+                                        <h4 class="font-black mt-gold text-xl font-diwani mt-2">${crs.title}</h4>
                                     </div>
-                                    <button type="button" onclick="deleteAcademyCourse('${crs.id}')" class="bg-rose-500/20 hover:bg-rose-600 text-rose-200 hover:text-white p-2 rounded-xl text-xs cursor-pointer transition" title="حذف الدورة">🗑️</button>
+                                    
                                 </div>
-                                <p class="text-xs text-slate-300 font-bold mt-2 line-clamp-2">${crs.description || ''}</p>
+                                <p class="text-xs mt-soft font-bold mt-2 line-clamp-2">${crs.description || ''}</p>
                             </div>
 
                             <div class="p-6 space-y-4">
                                 <div class="bg-slate-900 text-white p-3.5 rounded-2xl flex flex-wrap justify-between items-center gap-2 text-xs">
                                     <div>
                                         <span class="text-[10px] text-indigo-300 block">${isAr ? 'كود التفعيل السري:' : 'Secret Access Code:'}</span>
-                                        <strong class="font-mono text-amber-300 text-sm tracking-widest" dir="ltr">${escHtml(secretCode)}</strong>
+                                        <strong class="font-mono text-amber-700 text-sm tracking-widest" dir="ltr">${escHtml(secretCode)}</strong>
                                     </div>
                                     <button type="button" onclick="openEnrollStudentCourseModal('${escJsAttr(crs.id)}', '${escJsAttr(crs.title||'')}', '${escJsAttr(secretCode)}', ${Number(crs.price)||0})" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-3.5 py-2 rounded-xl cursor-pointer text-[11px]">
                                         🔑 ${isAr ? 'تفعيل طالب / إرسال الكود' : 'Enroll & Send Code'}
@@ -5113,19 +5139,19 @@ function setupLiveStudentPresenceChannel() {
                                 <div class="grid grid-cols-4 gap-2 text-center">
                                     <div class="bg-emerald-50 border border-emerald-200 p-2.5 rounded-2xl">
                                         <strong class="text-sm font-black text-emerald-900 block">${lectures.length}</strong>
-                                        <span class="text-[10px] font-bold text-slate-500">${isAr ? 'محاضرات' : 'Lectures'}</span>
+                                        <span class="text-[10px] font-bold text-slate-700">${isAr ? 'محاضرات' : 'Lectures'}</span>
                                     </div>
                                     <div class="bg-amber-50 border border-amber-200 p-2.5 rounded-2xl">
                                         <strong class="text-sm font-black text-amber-900 block">${assignments.length}</strong>
-                                        <span class="text-[10px] font-bold text-slate-500">${isAr ? 'تكليفات' : 'Tasks'}</span>
+                                        <span class="text-[10px] font-bold text-slate-700">${isAr ? 'تكليفات' : 'Tasks'}</span>
                                     </div>
                                     <div class="bg-indigo-50 border border-indigo-200 p-2.5 rounded-2xl">
                                         <strong class="text-sm font-black text-indigo-900 block">${exams.length}</strong>
-                                        <span class="text-[10px] font-bold text-slate-500">${isAr ? 'امتحانات' : 'Exams'}</span>
+                                        <span class="text-[10px] font-bold text-slate-700">${isAr ? 'امتحانات' : 'Exams'}</span>
                                     </div>
                                     <div class="bg-purple-50 border border-purple-200 p-2.5 rounded-2xl">
                                         <strong class="text-sm font-black text-purple-900 block">${enrolled.length}</strong>
-                                        <span class="text-[10px] font-bold text-slate-500">${isAr ? 'مشتركون' : 'Students'}</span>
+                                        <span class="text-[10px] font-bold text-slate-700">${isAr ? 'مشتركون' : 'Students'}</span>
                                     </div>
                                 </div>
 
@@ -5135,7 +5161,7 @@ function setupLiveStudentPresenceChannel() {
                                 </button>
                             </div>
                         </div>`;
-                }).join('') || `<p class="col-span-full text-center py-10 text-slate-400 font-bold bg-white rounded-3xl border">${isAr ? 'لا توجد دورات مضافة بعد.' : 'No courses added yet.'}</p>`;
+                }).join('') || `<p class="col-span-full text-center py-10 text-slate-600 font-bold bg-white rounded-3xl border">${isAr ? 'لا توجد دورات مضافة بعد.' : 'No courses added yet.'}</p>`;
 
                 if (window.activeTeacherCourseId) {
                     renderTeacherClassroomDetails(window.activeTeacherCourseId);
@@ -5242,7 +5268,7 @@ function setupLiveStudentPresenceChannel() {
         lecEl.innerHTML = lectures.map((m, i) => `
             <div class="bg-white border border-slate-200 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-2xs">
                 <div class="flex items-center gap-3">
-                    <span class="w-9 h-9 rounded-xl bg-emerald-700 text-amber-300 font-mono font-black text-xs flex items-center justify-center">${i + 1}</span>
+                    <span class="w-9 h-9 rounded-xl bg-emerald-700 text-amber-700 font-mono font-black text-xs flex items-center justify-center">${i + 1}</span>
                     <div>
                         <h5 class="font-black text-slate-900 text-sm">${m.cleanTitle}</h5>
                         <span class="text-[10px] font-bold text-emerald-700">📄 ${m.file_type || 'PDF'} • متاح للمشتركين للقراءة والتحميل</span>
@@ -5294,7 +5320,7 @@ function setupLiveStudentPresenceChannel() {
                         <button type="button" onclick="deleteCourseMaterial('${ex.id}')" class="bg-rose-50 text-rose-600 font-black text-xs px-3 py-2 rounded-xl cursor-pointer">🗑️</button>
                     </div>
                 </div>`;
-        }).join('') || `<p class="text-center py-6 text-xs text-slate-400 font-bold bg-white rounded-2xl border">${isAr ? 'لا توجد امتحانات مرفوعة في هذه الدورة.' : 'No exams uploaded yet.'}</p>`;
+        }).join('') || `<p class="text-center py-6 text-xs text-slate-600 font-bold bg-white rounded-2xl border">${isAr ? 'لا توجد امتحانات مرفوعة في هذه الدورة.' : 'No exams uploaded yet.'}</p>`;
     }
 
     // عرض النتائج المرصودة
@@ -5309,7 +5335,7 @@ function setupLiveStudentPresenceChannel() {
                 </div>
                 <button type="button" onclick="deleteCourseMaterial('${r.id}')" class="bg-rose-100 text-rose-700 font-black text-xs px-3 py-2 rounded-xl cursor-pointer">🗑️</button>
             </div>
-        `).join('') || `<p class="text-center py-6 text-xs text-slate-400 font-bold bg-white rounded-2xl border">${isAr ? 'لم يتم رصد نتائج بعد.' : 'No results recorded yet.'}</p>`;
+        `).join('') || `<p class="text-center py-6 text-xs text-slate-600 font-bold bg-white rounded-2xl border">${isAr ? 'لم يتم رصد نتائج بعد.' : 'No results recorded yet.'}</p>`;
     }
 
     // عرض الشهادات الصادرة
@@ -5495,6 +5521,39 @@ window.submitCourseCertificateFromClassroom = async function(e) {
             updateCertificateLivePreview();
         };
 
+
+        /* [Safwat Seals] نص الأختام على القوس — عربي/إنجليزي كل واحد باتجاهه */
+        window.safwatPaintCertificateSeals = function(isEn) {
+            const arc = (textId, pathId, text, size, family) => {
+                const t = document.getElementById(textId);
+                const p = document.getElementById(pathId);
+                if (!t || !p) return;
+                t.setAttribute('font-size', String(size));
+                t.setAttribute('font-family', family);
+                const tp = t.querySelector('textPath');
+                if (tp) {
+                    // النص لازم يتحط جوه الـ textPath نفسه — لو حطيناه على <text> الـ textPath بيتشال
+                    tp.setAttribute('href', '#' + pathId);
+                    tp.textContent = text;
+                } else {
+                    t.textContent = text;
+                }
+            };
+            const latin = 'Quicksand, Arial, sans-serif';
+            const arabic = "'Aref Ruqaa', 'Amiri', 'Tajawal', serif";
+            // ختم المعلم
+            arc('seal-t-top', isEn ? 'seal-t-top-en' : 'seal-t-top-ar',
+                isEn ? 'SAFWAT AL-HUFFAZ' : 'أكاديمية صفوة الحفاظ',
+                isEn ? 7.4 : 7.2, isEn ? latin : arabic);
+            arc('seal-t-bot', isEn ? 'seal-t-bot-en' : 'seal-t-bot-ar',
+                isEn ? 'CERTIFIED TEACHER' : 'معتمد ومجاز للإقراء',
+                isEn ? 6.8 : 7.0, isEn ? latin : arabic);
+            // ختم الأكاديمية
+            arc('seal-a-top', isEn ? 'seal-a-top-en' : 'seal-a-top-ar',
+                isEn ? 'SAFWAT AL-HUFFAZ' : 'أكاديمية صفوة الحفاظ',
+                isEn ? 7.4 : 7.2, isEn ? latin : arabic);
+        };
+
         window.updateCertificateLivePreview = function() {
             const stdId = document.getElementById('cert-student-select')?.value;
             const std = dbStudents.find(s => String(s.id) === String(stdId)) || dbStudents[0];
@@ -5517,6 +5576,7 @@ window.submitCourseCertificateFromClassroom = async function(e) {
             document.getElementById('prev-cert-academy-seal-sub').innerText = isEn ? 'OFFICIAL SEAL' : 'ختم الاعتماد الرسمي';
             document.getElementById('prev-cert-date-lbl').innerText = isEn ? 'Issue Date & Verification' : 'تاريخ الإصدار والتوثيق';
             document.getElementById('prev-cert-date').innerText = new Date().toISOString().split('T')[0];
+            if (typeof window.safwatPaintCertificateSeals === 'function') window.safwatPaintCertificateSeals(isEn);
         };
 
         window.printRoyalCertificate = function() {
@@ -5603,7 +5663,7 @@ window.submitCourseCertificateFromClassroom = async function(e) {
     if (!logEl) return;
     const myStudentNames = (dbStudents || []).map(s => s.name).filter(Boolean);
     if (myStudentNames.length === 0) {
-        logEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">لا توجد إشعارات مرسلة بعد.</p>`;
+        logEl.innerHTML = `<p class="text-xs text-slate-600 text-center py-4">لا توجد إشعارات مرسلة بعد.</p>`;
         return;
     }
     const { data } = await supabaseClient
@@ -5613,11 +5673,20 @@ window.submitCourseCertificateFromClassroom = async function(e) {
         .order('created_at', { ascending: false })
         .limit(20);
 
-    logEl.innerHTML = (data || []).map(n => `
-        <div class="p-2.5 bg-slate-50 rounded-xl border text-xs">
-            <b>👤 ${escHtml(n.target)}:</b> ${escHtml(n.title)}
-        </div>
-    `).join('') || `<p class="text-xs text-slate-400 text-center py-4">لا توجد إشعارات مرسلة بعد.</p>`;
+    logEl.innerHTML = (data || []).map(n => {
+        const icon = n.type === 'success' ? '🌟' : (n.type === 'warning' ? '⚠️' : '🔔');
+        const isRead = (n.is_read === true || n.read === true || n.read_at != null);
+        const when = n.created_at ? new Date(n.created_at).toLocaleString(currentLang === 'ar' ? 'ar-EG' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+        const readLbl = isRead ? (currentLang === 'ar' ? 'مقروء' : 'Read') : (currentLang === 'ar' ? 'غير مقروء' : 'Unread');
+        return `<div class="p-3 mt-cream rounded-xl border border-amber-200/70 text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2">
+                <b class="text-emerald-950">${icon} ${escHtml(n.title || '')}</b>
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-lg ${isRead ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${readLbl}</span>
+            </div>
+            ${n.body ? `<p class="text-[11px] text-slate-700 font-bold line-clamp-2">${escHtml(n.body)}</p>` : ''}
+            <div class="flex items-center justify-between text-[10px] text-slate-500 font-bold"><span>👤 ${escHtml(n.target || '')}</span><span dir="ltr">${when}</span></div>
+        </div>`;
+    }).join('') || `<p class="text-xs text-slate-600 text-center py-4">لا توجد إشعارات مرسلة بعد.</p>`;
 };
 
         // 🤖 محرك الطيار الآلي الشامل (يرسل التذكيرات بلغة كل طالب `is_arab` تلقائياً)
@@ -6724,31 +6793,50 @@ window.syncGlobalTeacherState = function() {
             tbody.innerHTML = filtered.map(item => {
                 const s = item.std;
                 const info = window.extractAccurateDeviceAndIP(s);
-                let statusBadge = item.isOnline
-                    ? `<span class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-xs font-black">🟢 ${isAr ? 'متصل الآن' : 'Online'}</span>`
-                    : (item.isToday ? `<span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-bold">⚡ ${isAr ? 'نشط اليوم' : 'Active Today'}</span>` : `<span class="bg-rose-100 text-rose-800 px-3 py-1 rounded-full text-xs font-bold">⚠️ ${isAr ? 'خامل' : 'Inactive'}</span>`);
+                const nm = String(s.name || '').trim();
+                const parts = nm.split(/\s+/).filter(Boolean);
+                const avatarText = (((parts[0] ? parts[0].charAt(0) : '') + (parts[1] ? parts[1].charAt(0) : '')) || '؟').toUpperCase();
+                const safeTitle = String(item.actionText || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+                const devFull = String(info.deviceText || '');
+                const devShort = (devFull.indexOf(':') > -1 ? devFull.slice(devFull.indexOf(':') + 1) : devFull.replace(/^[^\p{L}\p{N}]+/u, '')).trim() || devFull;
+                const safeDev = devShort.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+                const dot = (c, live) => `<span class="act-dot${live ? ' act-dot-live' : ''}" style="background:${c};"></span>`;
+                const rowState = item.isOnline ? 'on' : (item.isToday ? 'today' : 'off');
+                const statusPill = item.isOnline
+                    ? `<span class="act-pill act-pill-on">${dot('#0e6b57', true)}${isAr ? 'متصل الآن' : 'Online'}</span>`
+                    : (item.isToday
+                        ? `<span class="act-pill act-pill-today">${dot('#b8912f')}${isAr ? 'نشط اليوم' : 'Active Today'}</span>`
+                        : `<span class="act-pill act-pill-off">${dot('#9f1239')}${isAr ? 'بحاجة لتذكير' : 'Inactive'}</span>`);
 
                 return `
-                    <tr class="hover:bg-slate-50 transition">
-                        <td class="p-4">
-                            <div class="font-black text-slate-900 text-sm mb-1.5">👤 ${s.name}</div>
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="bg-emerald-50 text-emerald-950 border border-emerald-300 text-[11px] font-black px-2.5 py-1 rounded-lg shadow-2xs">${info.deviceText}</span>
-                                <span class="bg-slate-900 text-amber-300 border border-slate-700 text-[11px] font-mono font-black px-2.5 py-1 rounded-lg shadow-2xs" dir="ltr">🌐 IP: ${info.ip}</span>
-                                <span class="bg-indigo-50 text-indigo-900 border border-indigo-200 text-[10px] font-black px-2.5 py-1 rounded-lg" dir="ltr">📍 ${info.country}</span>
+                    <tr class="act-row act-row-${rowState}">
+                        <td class="act-cell">
+                            <div style="display:flex;align-items:center;gap:.7rem;min-width:0;">
+                                <span class="act-avatar">${avatarText}</span>
+                                <div style="min-width:0;">
+                                    <div class="act-name">${nm}</div>
+                                    <div style="display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.3rem;">
+                                        <span class="act-chip act-chip-dev" title="${safeDev}">${safeDev}</span>
+                                        <span class="act-chip act-chip-ip" dir="ltr">${info.ip}</span>
+                                        <span class="act-chip act-chip-country">${info.country}</span>
+                                    </div>
+                                </div>
                             </div>
                         </td>
-                        <td class="p-4 text-center">${statusBadge}</td>
-                        <td class="p-4 text-center font-bold text-xs">${formatRelativeTime(item.lastDate)}</td>
-                        <td class="p-4 text-xs font-bold text-slate-700">${item.actionText}</td>
-                        <td class="p-4 text-center">
-                            <div class="flex justify-center gap-1.5">
-                                <button type="button" onclick="sendActivityCheckInWhatsApp('${s.id}', false)" class="bg-emerald-600 text-white text-[10px] font-black px-2.5 py-1.5 rounded-xl cursor-pointer">📲 ${isAr ? 'تذكير' : 'Remind'}</button>
-                                <button type="button" onclick="sendWeeklyParentDigest('${s.id}')" class="bg-amber-500 text-slate-950 text-[10px] font-black px-2.5 py-1.5 rounded-xl cursor-pointer">📊 ${isAr ? 'حصاد الأسبوع' : 'Weekly Digest'}</button>
+                        <td class="act-cell" style="text-align:center;">${statusPill}</td>
+                        <td class="act-cell" style="text-align:center;font-weight:800;font-size:12px;color:#475569;white-space:nowrap;">${formatRelativeTime(item.lastDate)}</td>
+                        <td class="act-cell"><div class="act-activity" title="${safeTitle}">${item.actionText}</div></td>
+                        <td class="act-cell" style="text-align:center;">
+                            <div style="display:flex;justify-content:center;gap:.35rem;flex-wrap:wrap;">
+                                <button type="button" onclick="sendActivityCheckInWhatsApp('${s.id}', false)" class="act-act-btn act-act-remind">📲 ${isAr ? 'تذكير' : 'Remind'}</button>
+                                <button type="button" onclick="sendWeeklyParentDigest('${s.id}')" class="act-act-btn act-act-digest">📊 ${isAr ? 'حصاد' : 'Digest'}</button>
                             </div>
                         </td>
                     </tr>`;
             }).join('');
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center" style="color:#8a9a93;font-weight:800;">${isAr ? 'لا يوجد طالب مطابق لهذا الفلتر' : 'No student matches this filter'}</td></tr>`;
+            }
         } catch (err) {}
     };
 
@@ -6944,7 +7032,7 @@ window.syncGlobalTeacherState = function() {
                 <div class="flex flex-wrap justify-between items-center gap-3 bg-white p-4 rounded-2xl border border-emerald-200">
                     <div>
                         <h4 class="font-black text-emerald-950 text-sm">📥 قسم إجابات وحلول التكليفات المرفوعة من الطلاب</h4>
-                        <p class="text-[11px] text-slate-500 font-bold">مرتبة بوضوح مع اسم الطالب، وعنوان التكليف، وأزرار قراءة وتحميل الحل واعتماد الدرجة</p>
+                        <p class="text-[11px] text-slate-700 font-bold">مرتبة بوضوح مع اسم الطالب، وعنوان التكليف، وأزرار قراءة وتحميل الحل واعتماد الدرجة</p>
                     </div>
                 </div>
                 <div id="tc-cls-submissions-list" class="space-y-3"></div>
@@ -6959,8 +7047,10 @@ window.syncGlobalTeacherState = function() {
         const isAr = (currentLang === 'ar');
 
         try {
+            // الدورات المسندة لهذا المعلم فقط — الإنشاء والإسناد من لوحة الأكاديمية
+            const _crsScoped = supabaseClient.from('academy_courses').select('*').eq('teacher_id', currentTeacherId || '__none__');
             const [crsRes, matRes, assRes, enrRes] = await Promise.all([
-                supabaseClient.from('academy_courses').select('*').order('created_at', { ascending: false }),
+                _crsScoped.order('created_at', { ascending: false }),
                 supabaseClient.from('course_materials').select('*').order('created_at', { ascending: true }),
                 supabaseClient.from('course_assignments').select('*').order('created_at', { ascending: false }),
                 supabaseClient.from('course_enrollments').select('*')
@@ -6996,30 +7086,30 @@ window.syncGlobalTeacherState = function() {
                                 <button type="button" onclick="removeStudentFromCourse('${crs.id}', '${e.student_id}', '${safeName}')" class="w-4 h-4 rounded-full bg-rose-100 hover:bg-rose-600 text-rose-600 hover:text-white flex items-center justify-center text-[10px] cursor-pointer transition" title="${isAr ? 'حذف المشترك من الدورة' : 'Remove student'}">✕</button>
                             </span>`;
                     }).join('')
-                    : `<span class="text-[11px] text-slate-400 font-bold">${isAr ? 'لا يوجد طلاب مشتركين حالياً' : 'No enrolled students yet'}</span>`;
+                    : `<span class="text-[11px] text-slate-600 font-bold">${isAr ? 'لا يوجد طلاب مشتركين حالياً' : 'No enrolled students yet'}</span>`;
 
                 return `
                     <div class="bg-white rounded-[2rem] border-2 border-slate-200 hover:border-indigo-400 shadow-lg overflow-hidden flex flex-col justify-between transition-all hover-lift">
-                        <div class="bg-gradient-to-r from-[#041d15] via-[#064e3b] to-slate-900 p-6 text-white">
+                        <div class="mt-brand-head p-6 text-white border-b border-amber-400/20">
                             <div class="flex justify-between items-start gap-2">
                                 <div>
-                                    <span class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black px-3 py-0.5 rounded-full">
+                                    <span class="bg-amber-400/20 border border-amber-300/70 text-amber-100 text-[10px] font-black px-3 py-0.5 rounded-full">
                                         🎓 ${crs.sessions_count || 8} ${isAr ? 'محاضرات' : 'Lectures'} • $${crs.price || 0}
                                     </span>
-                                    <h4 class="font-black text-amber-300 text-xl font-diwani mt-2">${crs.title}</h4>
+                                    <h4 class="font-black mt-gold text-xl font-diwani mt-2">${crs.title}</h4>
                                 </div>
-                                <button type="button" onclick="deleteAcademyCourse('${crs.id}')" class="bg-rose-500/20 hover:bg-rose-600 text-rose-200 hover:text-white p-2 rounded-xl text-xs cursor-pointer transition" title="حذف الدورة">🗑️</button>
+                                
                             </div>
-                            <p class="text-xs text-slate-300 font-bold mt-2 line-clamp-2">${crs.description || ''}</p>
+                            <p class="text-xs mt-soft font-bold mt-2 line-clamp-2">${crs.description || ''}</p>
                         </div>
 
                         <div class="p-6 space-y-4">
                             <div class="bg-slate-900 text-white p-3.5 rounded-2xl flex flex-wrap justify-between items-center gap-2 text-xs">
                                 <div>
                                     <span class="text-[10px] text-indigo-300 block">${isAr ? 'كود التفعيل السري:' : 'Secret Access Code:'}</span>
-                                    <strong class="font-mono text-amber-300 text-sm tracking-widest" dir="ltr">${escHtml(secretCode)}</strong>
+                                    <strong class="font-mono text-amber-700 text-sm tracking-widest" dir="ltr">${escHtml(secretCode)}</strong>
                                 </div>
-                                <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-xl font-black text-[11px]">
+                                <span class="bg-emerald-500/20 text-emerald-700 border border-emerald-500/30 px-3 py-1 rounded-xl font-black text-[11px]">
                                     👥 ${isAr ? 'المشتركون:' : 'Enrolled:'} ${enrolled.length}
                                 </span>
                             </div>
@@ -7043,19 +7133,19 @@ window.syncGlobalTeacherState = function() {
                             <div class="grid grid-cols-4 gap-2 text-center">
                                 <div class="bg-emerald-50 border border-emerald-200 p-2.5 rounded-2xl">
                                     <strong class="text-sm font-black text-emerald-900 block">${lectures.length}</strong>
-                                    <span class="text-[10px] font-bold text-slate-500">${isAr ? 'محاضرات' : 'Lectures'}</span>
+                                    <span class="text-[10px] font-bold text-slate-700">${isAr ? 'محاضرات' : 'Lectures'}</span>
                                 </div>
                                 <div class="bg-amber-50 border border-amber-200 p-2.5 rounded-2xl">
                                     <strong class="text-sm font-black text-amber-900 block">${assignments.length}</strong>
-                                    <span class="text-[10px] font-bold text-slate-500">${isAr ? 'تكليفات' : 'Tasks'}</span>
+                                    <span class="text-[10px] font-bold text-slate-700">${isAr ? 'تكليفات' : 'Tasks'}</span>
                                 </div>
                                 <div class="bg-indigo-50 border border-indigo-200 p-2.5 rounded-2xl">
                                     <strong class="text-sm font-black text-indigo-900 block">${exams.length}</strong>
-                                    <span class="text-[10px] font-bold text-slate-500">${isAr ? 'امتحانات' : 'Exams'}</span>
+                                    <span class="text-[10px] font-bold text-slate-700">${isAr ? 'امتحانات' : 'Exams'}</span>
                                 </div>
                                 <div class="bg-purple-50 border border-purple-200 p-2.5 rounded-2xl">
                                     <strong class="text-sm font-black text-purple-900 block">${enrolled.length}</strong>
-                                    <span class="text-[10px] font-bold text-slate-500">${isAr ? 'مشتركون' : 'Students'}</span>
+                                    <span class="text-[10px] font-bold text-slate-700">${isAr ? 'مشتركون' : 'Students'}</span>
                                 </div>
                             </div>
 
@@ -7065,7 +7155,7 @@ window.syncGlobalTeacherState = function() {
                             </button>
                         </div>
                     </div>`;
-            }).join('') || `<p class="col-span-full text-center py-10 text-slate-400 font-bold bg-white rounded-3xl border">${isAr ? 'لا توجد دورات مضافة بعد.' : 'No courses added yet.'}</p>`;
+            }).join('') || `<p class="col-span-full text-center py-10 text-slate-600 font-bold bg-white rounded-3xl border">${isAr ? 'لا توجد دورات مضافة بعد.' : 'No courses added yet.'}</p>`;
 
             if (window.activeTeacherCourseId) {
                 window.renderTeacherClassroomDetails(window.activeTeacherCourseId);
@@ -7177,7 +7267,7 @@ window.syncGlobalTeacherState = function() {
             lecEl.innerHTML = pureLectures.map((m, i) => `
                 <div class="bg-white border border-slate-200 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-2xs">
                     <div class="flex items-center gap-3">
-                        <span class="w-9 h-9 rounded-xl bg-emerald-700 text-amber-300 font-mono font-black text-xs flex items-center justify-center">${i + 1}</span>
+                        <span class="w-9 h-9 rounded-xl bg-emerald-700 text-amber-700 font-mono font-black text-xs flex items-center justify-center">${i + 1}</span>
                         <div>
                             <h5 class="font-black text-slate-900 text-sm">${m.cleanTitle || m.title}</h5>
                             <span class="text-[10px] font-bold text-emerald-700">📄 ${m.file_type || 'PDF'} • متاح للمشتركين للقراءة والتحميل</span>
@@ -7252,7 +7342,7 @@ window.syncGlobalTeacherState = function() {
                         </div>
                         ${subsHtml}
                     </div>`;
-            }).join('') || `<p class="text-center py-8 text-xs text-slate-400 font-bold bg-white rounded-2xl border">${isAr ? 'لا توجد تكليفات مضافة بعد.' : 'No assignments added yet.'}</p>`;
+            }).join('') || `<p class="text-center py-8 text-xs text-slate-600 font-bold bg-white rounded-2xl border">${isAr ? 'لا توجد تكليفات مضافة بعد.' : 'No assignments added yet.'}</p>`;
         }
 
         const subsEl = document.getElementById('tc-cls-submissions-list');
@@ -7261,7 +7351,7 @@ window.syncGlobalTeacherState = function() {
                 <div class="bg-white border-2 ${sub.status === 'reviewed' ? 'border-emerald-300' : 'border-amber-300'} p-5 rounded-2xl shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div class="space-y-1.5">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="w-8 h-8 rounded-xl bg-emerald-800 text-amber-300 font-mono font-black text-xs flex items-center justify-center">${i + 1}</span>
+                            <span class="w-8 h-8 rounded-xl bg-emerald-800 text-amber-700 font-mono font-black text-xs flex items-center justify-center">${i + 1}</span>
                             <span class="bg-indigo-100 text-indigo-950 border border-indigo-200 font-black text-xs px-3 py-1 rounded-xl">👤 الطالب: ${sub.studentName}</span>
                             <span class="bg-amber-100 text-amber-950 border border-amber-300 font-black text-xs px-3 py-1 rounded-xl">📝 التكليف: ${sub.assignmentTitle}</span>
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black ${sub.status === 'reviewed' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
@@ -7269,7 +7359,7 @@ window.syncGlobalTeacherState = function() {
                             </span>
                         </div>
                         ${sub.answerText ? `<p class="text-xs font-bold text-slate-800 bg-slate-50 p-3 rounded-xl border border-slate-200 mt-2">💬 إجابة الطالب: ${sub.answerText}</p>` : ''}
-                        <p class="text-[10px] text-slate-400 font-mono">🕒 وقت التسليم: ${sub.submittedAt ? new Date(sub.submittedAt).toLocaleString(isAr ? 'ar-EG' : 'en-US') : ''}</p>
+                        <p class="text-[10px] text-slate-600 font-mono">🕒 وقت التسليم: ${sub.submittedAt ? new Date(sub.submittedAt).toLocaleString(isAr ? 'ar-EG' : 'en-US') : ''}</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 shrink-0">
                         ${sub.fileUrl && sub.fileUrl !== '#' ? `
@@ -7299,7 +7389,7 @@ window.syncGlobalTeacherState = function() {
                             <button type="button" onclick="deleteCourseMaterial('${ex.id}')" class="bg-rose-50 text-rose-600 font-black text-xs px-3 py-2 rounded-xl cursor-pointer">🗑️</button>
                         </div>
                     </div>`;
-            }).join('') || `<p class="text-center py-6 text-xs text-slate-400 font-bold bg-white rounded-2xl border">${isAr ? 'لا توجد امتحانات مرفوعة في هذه الدورة.' : 'No exams uploaded yet.'}</p>`;
+            }).join('') || `<p class="text-center py-6 text-xs text-slate-600 font-bold bg-white rounded-2xl border">${isAr ? 'لا توجد امتحانات مرفوعة في هذه الدورة.' : 'No exams uploaded yet.'}</p>`;
         }
 
         const resEl = document.getElementById('tc-cls-results-list');
@@ -7313,7 +7403,7 @@ window.syncGlobalTeacherState = function() {
                     </div>
                     <button type="button" onclick="deleteCourseMaterial('${r.id}')" class="bg-rose-100 text-rose-700 font-black text-xs px-3 py-2 rounded-xl cursor-pointer">🗑️</button>
                 </div>
-            `).join('') || `<p class="text-center py-6 text-xs text-slate-400 font-bold bg-white rounded-2xl border">${isAr ? 'لم يتم رصد نتائج بعد.' : 'No results recorded yet.'}</p>`;
+            `).join('') || `<p class="text-center py-6 text-xs text-slate-600 font-bold bg-white rounded-2xl border">${isAr ? 'لم يتم رصد نتائج بعد.' : 'No results recorded yet.'}</p>`;
         }
 
         const certEl = document.getElementById('tc-cls-certificates-list');
@@ -7633,7 +7723,7 @@ window.syncGlobalTeacherState = function() {
         if (!logEl) return;
         const myStudentNames = (dbStudents || []).map(s => s.name).filter(Boolean);
         if (myStudentNames.length === 0) {
-            logEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">لا توجد إشعارات مرسلة بعد.</p>`;
+            logEl.innerHTML = `<p class="text-xs text-slate-600 text-center py-4">لا توجد إشعارات مرسلة بعد.</p>`;
             return;
         }
         const { data } = await supabaseClient
@@ -7647,7 +7737,7 @@ window.syncGlobalTeacherState = function() {
             <div class="p-2.5 bg-slate-50 rounded-xl border text-xs">
                 <b>👤 ${escHtml(n.target)}:</b> ${escHtml(n.title)}
             </div>
-        `).join('') || `<p class="text-xs text-slate-400 text-center py-4">لا توجد إشعارات مرسلة بعد.</p>`;
+        `).join('') || `<p class="text-xs text-slate-600 text-center py-4">لا توجد إشعارات مرسلة بعد.</p>`;
     };
 
     window.fetchTeacherStudentsRewardsLog = async function() {
@@ -7660,7 +7750,7 @@ window.syncGlobalTeacherState = function() {
             if (stuData) dbStudents = stuData;
         }
         if (!dbStudents || dbStudents.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400 font-bold">${isAr ? 'لا يوجد طلاب مسجلين حالياً.' : 'No students enrolled.'}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-600 font-bold">${isAr ? 'لا يوجد طلاب مسجلين حالياً.' : 'No students enrolled.'}</td></tr>`;
             return;
         }
 
@@ -7740,8 +7830,8 @@ window.syncGlobalTeacherState = function() {
                 const dateFormatted = log.date ? new Date(log.date).toLocaleDateString(isAr ? 'ar-EG' : 'en-US') : '---';
                 const isApproved = (log.status === 'approved' || log.status === 'delivered');
                 return `
-                    <tr class="border-b border-slate-100 hover:bg-amber-50/30 transition">
-                        <td class="p-3.5 text-xs font-mono font-bold text-slate-500">${dateFormatted}</td>
+                    <tr class="border-b border-slate-200 hover:bg-amber-50/30 transition">
+                        <td class="p-3.5 text-xs font-mono font-bold text-slate-700">${dateFormatted}</td>
                         <td class="p-3.5 font-black text-blue-900">👤 ${log.student_name}</td>
                         <td class="p-3.5 font-black text-emerald-800"><span class="bg-amber-50 border border-amber-200 px-3 py-1 rounded-xl text-xs">${log.reward_name}</span></td>
                         <td class="p-3.5 text-center font-black text-xs text-purple-700">${log.cost}</td>
@@ -7751,7 +7841,7 @@ window.syncGlobalTeacherState = function() {
                             </span>
                         </td>
                     </tr>`;
-            }).join('') || `<tr><td colspan="5" class="p-6 text-center text-slate-400 font-bold">${isAr ? 'لا توجد جوائز مسجلة بعد.' : 'No reward orders yet.'}</td></tr>`;
+            }).join('') || `<tr><td colspan="5" class="p-6 text-center text-slate-600 font-bold">${isAr ? 'لا توجد جوائز مسجلة بعد.' : 'No reward orders yet.'}</td></tr>`;
         } catch (e) {}
     };
 
@@ -7875,10 +7965,10 @@ window.syncGlobalTeacherState = function() {
             document.body.insertAdjacentHTML('beforeend', `
             <div id="quick-command-modal" class="hidden fixed inset-0 bg-slate-950/75 z-[700] flex items-start justify-center pt-16 p-4 backdrop-blur-xs">
                 <div class="bg-white rounded-3xl border-2 border-emerald-500 w-full max-w-xl shadow-2xl overflow-hidden">
-                    <div class="p-4 border-b border-slate-100 flex items-center gap-3 bg-slate-50">
+                    <div class="p-4 border-b border-slate-200 flex items-center gap-3 bg-slate-50">
                         <span class="text-xl">🔍</span>
                         <input type="text" id="quick-cmd-input" oninput="renderQuickCommandResults(this.value)" placeholder="اكتب اسم الطالب للانتقال الفوري (تقرير، مصحف، تحضير، مكافأة)..." class="w-full bg-transparent text-sm font-black text-slate-900 outline-none">
-                        <button type="button" onclick="document.getElementById('quick-command-modal').classList.add('hidden')" class="text-xs font-bold text-slate-400 bg-white px-2.5 py-1 rounded-lg border cursor-pointer">ESC</button>
+                        <button type="button" onclick="document.getElementById('quick-command-modal').classList.add('hidden')" class="text-xs font-bold text-slate-600 bg-white px-2.5 py-1 rounded-lg border cursor-pointer">ESC</button>
                     </div>
                     <div id="quick-cmd-results" class="max-h-80 overflow-y-auto custom-scrollbar p-3 space-y-2 divide-y divide-slate-100"></div>
                 </div>
@@ -7909,11 +7999,11 @@ window.syncGlobalTeacherState = function() {
 
                     <div class="flex flex-wrap items-center gap-1.5">
                         <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-xl">
-                            <span class="text-[10px] text-slate-500 font-black">👤 الطالب:</span>
+                            <span class="text-[10px] text-slate-700 font-black">👤 الطالب:</span>
                             <select id="wb-target-student" class="bg-transparent text-slate-900 text-xs font-black outline-none cursor-pointer max-w-[130px]"></select>
                         </div>
                         <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-xl">
-                            <span class="text-[10px] text-slate-500 font-black">🎓 الدورة:</span>
+                            <span class="text-[10px] text-slate-700 font-black">🎓 الدورة:</span>
                             <select id="wb-target-course" class="bg-transparent text-slate-900 text-xs font-black outline-none cursor-pointer max-w-[145px]"></select>
                         </div>
 
@@ -7954,7 +8044,7 @@ window.syncGlobalTeacherState = function() {
                                 <button type="button" onclick="rotateMswbRuler(15)" class="bg-slate-800 text-white text-[10px] font-black px-2 py-1 rounded cursor-pointer">↻ +15°</button>
                                 <button type="button" onclick="rotateMswbRuler(0, true)" class="bg-amber-500 text-slate-950 text-[10px] font-black px-2 py-1 rounded cursor-pointer">0°</button>
                             </div>
-                            <span class="text-[10px] text-slate-500 font-bold">ارسم بالقلم بمحاذاة الحافة</span>
+                            <span class="text-[10px] text-slate-700 font-bold">ارسم بالقلم بمحاذاة الحافة</span>
                         </div>
                     </div>
 
@@ -8036,7 +8126,7 @@ window.syncGlobalTeacherState = function() {
                         <img src="${safeUrl(s.avatar_url || 'https://ui-avatars.com/api/?name='+encodeURIComponent(s.name), '#', true)}" class="w-9 h-9 rounded-xl border">
                         <div>
                             <h5 class="font-black text-xs text-slate-900">${s.name}</h5>
-                            <span class="text-[10px] font-bold text-slate-400">${s.subject || 'القرآن الكريم'}</span>
+                            <span class="text-[10px] font-bold text-slate-600">${s.subject || 'القرآن الكريم'}</span>
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
@@ -8045,7 +8135,7 @@ window.syncGlobalTeacherState = function() {
                         <button type="button" onclick="document.getElementById('quick-command-modal').classList.add('hidden'); awardStudentStars('${s.id}', '${safeName}');" class="bg-purple-100 text-purple-900 text-[10px] font-black px-2.5 py-1.5 rounded-lg cursor-pointer">⭐ نجوم</button>
                     </div>
                 </div>`;
-        }).join('') || `<p class="text-center py-6 text-xs text-slate-400 font-bold">لا يوجد طالب مطابق للبحث.</p>`;
+        }).join('') || `<p class="text-center py-6 text-xs text-slate-600 font-bold">لا يوجد طالب مطابق للبحث.</p>`;
     };
 
     function initMswbCoreEvents() {
@@ -8313,7 +8403,7 @@ window.syncGlobalTeacherState = function() {
 
         if (panelType === 'notes') {
             drawer.innerHTML = `
-                <div class="flex justify-between items-center mb-3 pb-2 border-b"><h4 class="text-xs font-black text-slate-800">🟨 إضافة ملاحظة لاصقة</h4><button type="button" onclick="document.getElementById('mswb-side-drawer').classList.add('hidden')" class="text-xs text-slate-400 cursor-pointer">✕</button></div>
+                <div class="flex justify-between items-center mb-3 pb-2 border-b"><h4 class="text-xs font-black text-slate-800">🟨 إضافة ملاحظة لاصقة</h4><button type="button" onclick="document.getElementById('mswb-side-drawer').classList.add('hidden')" class="text-xs text-slate-600 cursor-pointer">✕</button></div>
                 <div class="grid grid-cols-3 gap-2.5">
                     <button type="button" onclick="addStickyNoteCard('#fef08a', '#854d0e')" class="h-16 rounded-2xl bg-[#fef08a] border border-yellow-400 font-black text-xs text-yellow-900 cursor-pointer">أصفر</button>
                     <button type="button" onclick="addStickyNoteCard('#bbf7d0', '#166534')" class="h-16 rounded-2xl bg-[#bbf7d0] border border-emerald-400 font-black text-xs text-emerald-900 cursor-pointer">أخضر</button>
@@ -8325,7 +8415,7 @@ window.syncGlobalTeacherState = function() {
         } else if (panelType === 'quran') {
             const surahOpts = (window.quranSurahs || quranSurahs || []).map(s => `<option value="${s.id}">${s.id}. ${s.ar}</option>`).join('');
             drawer.innerHTML = `
-                <div class="flex justify-between items-center mb-3 pb-2 border-b"><h4 class="text-xs font-black text-emerald-900">📖 إدراج بطاقة آية قرآنية</h4><button type="button" onclick="document.getElementById('mswb-side-drawer').classList.add('hidden')" class="text-xs text-slate-400 cursor-pointer">✕</button></div>
+                <div class="flex justify-between items-center mb-3 pb-2 border-b"><h4 class="text-xs font-black text-emerald-900">📖 إدراج بطاقة آية قرآنية</h4><button type="button" onclick="document.getElementById('mswb-side-drawer').classList.add('hidden')" class="text-xs text-slate-600 cursor-pointer">✕</button></div>
                 <div class="space-y-3 text-xs">
                     <select id="mswb-surah-picker" class="w-full p-2.5 rounded-xl border font-black bg-slate-50">${surahOpts}</select>
                     <div class="grid grid-cols-2 gap-2">
@@ -8336,7 +8426,7 @@ window.syncGlobalTeacherState = function() {
                 </div>`;
         } else if (panelType === 'templates') {
             drawer.innerHTML = `
-                <div class="flex justify-between items-center mb-3 pb-2 border-b"><h4 class="text-xs font-black text-purple-900">🗺️ القوالب والخلفيات</h4><button type="button" onclick="document.getElementById('mswb-side-drawer').classList.add('hidden')" class="text-xs text-slate-400 cursor-pointer">✕</button></div>
+                <div class="flex justify-between items-center mb-3 pb-2 border-b"><h4 class="text-xs font-black text-purple-900">🗺️ القوالب والخلفيات</h4><button type="button" onclick="document.getElementById('mswb-side-drawer').classList.add('hidden')" class="text-xs text-slate-600 cursor-pointer">✕</button></div>
                 <div class="space-y-2 text-xs">
                     <div class="grid grid-cols-2 gap-1.5">
                         <button type="button" onclick="setMswbBackground('mswb-bg-dots')" class="p-2 rounded-xl border font-bold cursor-pointer">⚪ شبكة نقاط</button>
@@ -8352,7 +8442,7 @@ window.syncGlobalTeacherState = function() {
         } else if (panelType === 'stickers') {
             const stickers = ['🌟 ممتاز بارك الله فيك', '👑 تلاوة متقنة', '✅ أحسنت الضبط', '🎯 انتبه للغنة حركتين', '🔴 انتبه لمقدار المد', '💎 حفظ متين'];
             drawer.innerHTML = `
-                <div class="flex justify-between items-center mb-3 pb-2 border-b"><h4 class="text-xs font-black text-rose-900">⭐ ملصقات تشجيعية</h4><button type="button" onclick="document.getElementById('mswb-side-drawer').classList.add('hidden')" class="text-xs text-slate-400 cursor-pointer">✕</button></div>
+                <div class="flex justify-between items-center mb-3 pb-2 border-b"><h4 class="text-xs font-black text-rose-900">⭐ ملصقات تشجيعية</h4><button type="button" onclick="document.getElementById('mswb-side-drawer').classList.add('hidden')" class="text-xs text-slate-600 cursor-pointer">✕</button></div>
                 <div class="grid grid-cols-1 gap-1.5">${stickers.map(st => `<button type="button" onclick="addStickerBadgeCard('${st}')" class="p-2 rounded-xl bg-slate-50 hover:bg-amber-50 border text-xs font-black text-slate-800 cursor-pointer text-right">${st}</button>`).join('')}</div>`;
         }
     };
@@ -8472,7 +8562,7 @@ window.syncGlobalTeacherState = function() {
             card.style.left = `${Math.round((-panX + 220) / zoom)}px`;
             card.style.top = `${Math.round((-panY + 120) / zoom)}px`;
             card.innerHTML = `
-                <div class="mswb-card-handle flex justify-between items-center text-[10px] font-bold text-slate-500 pb-1">
+                <div class="mswb-card-handle flex justify-between items-center text-[10px] font-bold text-slate-700 pb-1">
                     <span>🖼️ صورة مرفقة (اسحب من هنا)</span>
                     <button type="button" onclick="this.closest('.mswb-floating-card').remove()" class="mswb-card-controls text-rose-600 font-black cursor-pointer">✕</button>
                 </div>
@@ -9087,11 +9177,11 @@ window.syncGlobalTeacherState = function() {
             <div id="live-mcq-arena-card" class="bg-white rounded-[2.2rem] border-2 border-indigo-500/40 shadow-2xl overflow-hidden mb-8">
                 <div class="bg-gradient-to-r from-[#041d15] via-[#093528] to-indigo-950 p-6 sm:p-8 text-white border-b border-amber-500/30 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
                     <div>
-                        <span class="bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[11px] font-black px-3.5 py-1 rounded-full">⚡ بث حي وتصحيح فوري تلقائي</span>
-                        <h3 class="text-2xl sm:text-3xl font-black text-amber-300 font-diwani mt-2">استوديو الأسئلة الفورية والمسابقات (اختيار من متعدد)</h3>
-                        <p class="text-xs text-slate-300 mt-1">أرسل سؤالاً واحداً سريعاً أو مسابقة كاملة (جماعي أو فردي)، وشاهد فوراً من أجاب صح ✅ ومن أخطأ ❌ مع منصة التتويج.</p>
+                        <span class="bg-amber-500/20 text-amber-700 border border-amber-400/40 text-[11px] font-black px-3.5 py-1 rounded-full">⚡ بث حي وتصحيح فوري تلقائي</span>
+                        <h3 class="text-2xl sm:text-3xl font-black text-amber-700 font-diwani mt-2">استوديو الأسئلة الفورية والمسابقات (اختيار من متعدد)</h3>
+                        <p class="text-xs text-slate-600 mt-1">أرسل سؤالاً واحداً سريعاً أو مسابقة كاملة (جماعي أو فردي)، وشاهد فوراً من أجاب صح ✅ ومن أخطأ ❌ مع منصة التتويج.</p>
                     </div>
-                    <button type="button" onclick="fillReadyQuranTajweedQuestion()" class="bg-white/10 hover:bg-white/20 text-amber-300 border border-amber-400/40 text-xs font-black px-4 py-3 rounded-2xl cursor-pointer transition flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="fillReadyQuranTajweedQuestion()" class="bg-white/10 hover:bg-white/20 text-amber-700 border border-amber-400/40 text-xs font-black px-4 py-3 rounded-2xl cursor-pointer transition flex items-center gap-1.5 shrink-0">
                         <span>🪄</span> <span>توليد سؤال قرآن/تجويد تلقائي</span>
                     </button>
                 </div>
@@ -9173,7 +9263,7 @@ window.syncGlobalTeacherState = function() {
                                 </label>
                             </div>
 
-                            <div id="mcq-draft-questions-list" class="hidden space-y-2 pt-2 border-t border-slate-100"></div>
+                            <div id="mcq-draft-questions-list" class="hidden space-y-2 pt-2 border-t border-slate-200"></div>
 
                             <div class="flex flex-wrap gap-2.5 pt-2">
                                 <button type="button" onclick="addQuestionToMcqDraft()" class="bg-slate-800 hover:bg-slate-900 text-amber-300 font-black text-xs px-4 py-3.5 rounded-2xl cursor-pointer transition">➕ إضافة سؤال آخر للمسابقة</button>
@@ -9188,8 +9278,8 @@ window.syncGlobalTeacherState = function() {
                                 <div class="flex items-center gap-2">
                                     <span class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
                                     <div>
-                                        <h4 class="font-black text-sm text-amber-300">📡 لوحة رصد الإجابات الفورية</h4>
-                                        <p id="mcq-active-quiz-title-lbl" class="text-[11px] text-slate-400 font-bold">تظهر هنا إجابات الطلاب لحظة بلحظة</p>
+                                        <h4 class="font-black text-sm text-amber-700">📡 لوحة رصد الإجابات الفورية</h4>
+                                        <p id="mcq-active-quiz-title-lbl" class="text-[11px] text-slate-600 font-bold">تظهر هنا إجابات الطلاب لحظة بلحظة</p>
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-1.5">
@@ -9200,18 +9290,18 @@ window.syncGlobalTeacherState = function() {
                             </div>
 
                             <div class="grid grid-cols-3 gap-2.5 text-center">
-                                <div class="bg-emerald-950/80 border border-emerald-500/40 p-3 rounded-2xl"><span class="text-[10px] text-emerald-300 font-bold block">أجابوا صح ✅</span><strong id="mcq-stat-correct" class="text-2xl font-mono font-black text-emerald-400">0</strong></div>
+                                <div class="bg-emerald-950/80 border border-emerald-500/40 p-3 rounded-2xl"><span class="text-[10px] text-emerald-300 font-bold block">أجابوا صح ✅</span><strong id="mcq-stat-correct" class="text-2xl font-mono font-black text-emerald-700">0</strong></div>
                                 <div class="bg-rose-950/80 border border-rose-500/40 p-3 rounded-2xl"><span class="text-[10px] text-rose-300 font-bold block">أجابوا خطأ ❌</span><strong id="mcq-stat-wrong" class="text-2xl font-mono font-black text-rose-400">0</strong></div>
                                 <div class="bg-slate-800/90 border border-slate-700 p-3 rounded-2xl"><span class="text-[10px] text-slate-300 font-bold block">قيد الحل ⏳</span><strong id="mcq-stat-pending" class="text-2xl font-mono font-black text-amber-300">0</strong></div>
                             </div>
 
                             <div id="mcq-live-responses-list" class="space-y-2.5 max-h-[380px] overflow-y-auto custom-scrollbar pr-1">
-                                <div class="text-center py-14 text-slate-500 font-bold text-xs">أرسل سؤالاً للطلاب لتظهر هنا نتائجهم وإجاباتهم بالتفصيل لحظة بلحظة.</div>
+                                <div class="text-center py-14 text-slate-700 font-bold text-xs">أرسل سؤالاً للطلاب لتظهر هنا نتائجهم وإجاباتهم بالتفصيل لحظة بلحظة.</div>
                             </div>
                         </div>
 
                         <div class="pt-3 border-t border-slate-800 mt-4 flex items-center gap-2 text-xs">
-                            <span class="text-slate-400 font-bold shrink-0">📜 مسابقات سابقة:</span>
+                            <span class="text-slate-600 font-bold shrink-0">📜 مسابقات سابقة:</span>
                             <select id="mcq-history-picker" onchange="loadPreviousMcqQuizResults(this.value)" class="flex-1 bg-slate-950 border border-slate-700 text-amber-200 p-2 rounded-xl font-bold outline-none cursor-pointer"></select>
                         </div>
                     </div>
@@ -9228,8 +9318,8 @@ window.syncGlobalTeacherState = function() {
                         <div class="flex items-center gap-3">
                             <span class="text-3xl">👑</span>
                             <div>
-                                <h3 class="text-xl sm:text-2xl font-black text-amber-300 font-diwani">منصة تتويج فرسان المسابقة القرآنية</h3>
-                                <p id="podium-quiz-title-sub" class="text-xs text-emerald-300 font-bold">الترتيب حسب أعلى درجة ثم أسرع وقت إجابة ⚡</p>
+                                <h3 class="text-xl sm:text-2xl font-black text-amber-700 font-diwani">منصة تتويج فرسان المسابقة القرآنية</h3>
+                                <p id="podium-quiz-title-sub" class="text-xs text-emerald-700 font-bold">الترتيب حسب أعلى درجة ثم أسرع وقت إجابة ⚡</p>
                             </div>
                         </div>
                         <button type="button" onclick="document.getElementById('royal-podium-modal').classList.add('hidden')" class="w-9 h-9 rounded-full bg-white/10 hover:bg-rose-600 text-white font-black cursor-pointer">✕</button>
@@ -9478,17 +9568,17 @@ window.syncGlobalTeacherState = function() {
             if (item.status === 'pending') {
                 return `
                     <div class="bg-slate-800/60 border border-slate-700 p-3.5 rounded-2xl flex items-center justify-between text-xs">
-                        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span><strong class="font-black text-slate-200">👤 ${item.studentName}</strong></div>
-                        <span class="bg-slate-700 text-amber-300 text-[10px] font-black px-2.5 py-1 rounded-full">⏳ جاري الحل...</span>
+                        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span><strong class="font-black text-slate-700">👤 ${item.studentName}</strong></div>
+                        <span class="bg-slate-700 text-amber-700 text-[10px] font-black px-2.5 py-1 rounded-full">⏳ جاري الحل...</span>
                     </div>`;
             }
             const isFullRight = item.status === 'correct';
             return `
-                <div class="p-3.5 rounded-2xl border-2 ${isFullRight ? 'bg-emerald-950/70 border-emerald-500/60' : 'bg-rose-950/70 border-rose-500/60'} space-y-1.5 text-xs transition">
+                <div class="p-3.5 rounded-2xl border-2 ${isFullRight ? 'bg-slate-950/75 border-emerald-500/60' : 'bg-rose-950/70 border-rose-500/60'} space-y-1.5 text-xs transition">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2"><span class="text-base">${isFullRight ? '✅' : '❌'}</span><strong class="font-black text-white text-sm">${item.studentName}</strong></div>
                         <div class="flex items-center gap-2">
-                            <span class="text-[10px] font-mono text-slate-300">${item.answeredAt || ''}</span>
+                            <span class="text-[10px] font-mono text-slate-600">${item.answeredAt || ''}</span>
                             <span class="px-2.5 py-0.5 rounded-full font-mono font-black text-xs ${isFullRight ? 'bg-emerald-500 text-slate-950' : 'bg-rose-500 text-white'}">${item.score} / ${item.max}</span>
                         </div>
                     </div>
@@ -9628,7 +9718,7 @@ window.syncGlobalTeacherState = function() {
             runnersEl.innerHTML = rest.map((r, i) => `
                 <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-white/5">
                     <span class="font-bold">#${i + 4} — 👤 ${r.studentName}</span>
-                    <span class="font-mono font-black text-amber-300">${r.score}/${r.maxScore} (⚡ ${r.elapsedSecs}s)</span>
+                    <span class="font-mono font-black text-amber-700">${r.score}/${r.maxScore} (⚡ ${r.elapsedSecs}s)</span>
                 </div>`).join('');
         }
     };
@@ -9944,11 +10034,11 @@ window.syncGlobalTeacherState = function() {
 
                     <div class="flex flex-wrap items-center gap-1.5">
                         <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-xl">
-                            <span class="text-[10px] text-slate-500 font-black">👤 الطالب:</span>
+                            <span class="text-[10px] text-slate-700 font-black">👤 الطالب:</span>
                             <select id="wb-target-student" class="bg-transparent text-slate-900 text-xs font-black outline-none cursor-pointer max-w-[130px]"></select>
                         </div>
                         <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-xl">
-                            <span class="text-[10px] text-slate-500 font-black">🎓 الدورة:</span>
+                            <span class="text-[10px] text-slate-700 font-black">🎓 الدورة:</span>
                             <select id="wb-target-course" class="bg-transparent text-slate-900 text-xs font-black outline-none cursor-pointer max-w-[145px]"></select>
                         </div>
 
@@ -9991,7 +10081,7 @@ window.syncGlobalTeacherState = function() {
                                 <button type="button" onclick="rotateMswbRuler(15)" class="bg-slate-800 text-white text-[10px] font-black px-2 py-1 rounded cursor-pointer">↻ +15°</button>
                                 <button type="button" onclick="rotateMswbRuler(0, true)" class="bg-amber-500 text-slate-950 text-[10px] font-black px-2 py-1 rounded cursor-pointer">0°</button>
                             </div>
-                            <span class="text-[10px] text-slate-500 font-bold">ارسم بالقلم بمحاذاة الحافة</span>
+                            <span class="text-[10px] text-slate-700 font-bold">ارسم بالقلم بمحاذاة الحافة</span>
                         </div>
                     </div>
 
@@ -11263,14 +11353,14 @@ document.getElementById('exam-student-select')?.addEventListener('change', funct
         const box = document.getElementById('duel-bank-list'); if (!box) return;
         if (admBroken) { box.innerHTML = ''; return; }
         if (!admBank || !admBank.length) {
-            box.innerHTML = '<p class="text-center text-slate-400 text-xs font-bold py-6">' + tT('البنك فاضي — أضف أول سؤال من الأسفل 👇', 'The bank is empty — add your first question below 👇') + '</p>';
+            box.innerHTML = '<p class="text-center text-slate-600 text-xs font-bold py-6">' + tT('البنك فاضي — أضف أول سؤال من الأسفل 👇', 'The bank is empty — add your first question below 👇') + '</p>';
             duelAdminCount(); return;
         }
         box.innerHTML = admBank.map(q =>
-            '<label class="flex items-start gap-3 p-3 rounded-2xl border border-slate-100 hover:border-emerald-300 cursor-pointer transition">' +
+            '<label class="flex items-start gap-3 p-3 rounded-2xl border border-slate-200 hover:border-emerald-300 cursor-pointer transition">' +
                 '<input type="checkbox" class="duel-q-check mt-1 accent-emerald-600 w-4 h-4 shrink-0" value="' + q.id + '" onchange="duelAdminCount()">' +
                 '<span class="flex-1 text-xs font-bold text-slate-700">' + tEsc(q.q) +
-                    '<span class="block text-[10px] text-slate-400 font-bold mt-0.5">' + (q.opts || []).map(tEsc).join(' • ') + '</span></span>' +
+                    '<span class="block text-[10px] text-slate-600 font-bold mt-0.5">' + (q.opts || []).map(tEsc).join(' • ') + '</span></span>' +
                 '<button type="button" onclick="event.preventDefault(); duelAdminDelQ(' + q.id + ')" class="text-rose-400 hover:text-rose-600 text-xs font-black px-2 cursor-pointer" title="' + tT('حذف', 'Delete') + '">✕</button>' +
             '</label>').join('');
         duelAdminCount();
@@ -11331,7 +11421,7 @@ document.getElementById('exam-student-select')?.addEventListener('change', funct
         const box = document.getElementById('duel-admin-list'); if (!box) return;
         if (!admDuels) { box.innerHTML = ''; return; }
         if (!admDuels.length) {
-            box.innerHTML = '<p class="text-center text-slate-400 text-xs font-bold py-4">' + tT('لسه مفيش مبارزات', 'No duels yet') + '</p>';
+            box.innerHTML = '<p class="text-center text-slate-600 text-xs font-bold py-4">' + tT('لسه مفيش مبارزات', 'No duels yet') + '</p>';
             return;
         }
         const nm = id => { const s = (admStudents || []).find(x => String(x.id) === String(id)); return s ? tEsc(s.name) : ('…' + String(id).slice(0, 6)); };
@@ -11341,7 +11431,7 @@ document.getElementById('exam-student-select')?.addEventListener('change', funct
                 ? '<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-black px-3 py-1 rounded-full">' + tT('مكتملة', 'Done') + '</span>'
                 : '<span class="bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-black px-3 py-1 rounded-full animate-pulse">' + tT('جارية', 'Live') + '</span>';
             const score = done ? '<span class="font-mono font-black text-sm text-slate-700" dir="ltr">' + (d.challenger_score ?? 0) + ' : ' + (d.opponent_score ?? 0) + '</span>' : '';
-            return '<div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl border border-slate-100 bg-slate-50/50">' +
+            return '<div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl border border-slate-200 bg-slate-50/50">' +
                 '<div class="flex items-center gap-2 text-xs font-black text-slate-700"><span>' + nm(d.challenger_id) + '</span><span class="text-amber-500">⚔️</span><span>' + nm(d.opponent_id) + '</span></div>' +
                 '<div class="flex items-center gap-2">' + score + chip +
                 '<button type="button" onclick="duelAdminDelete(' + d.id + ')" class="bg-rose-50 hover:bg-rose-100 text-rose-500 border border-rose-200 text-[10px] font-black px-3 py-1.5 rounded-xl cursor-pointer transition">' + tT('حذف', 'Delete') + '</button></div></div>';
@@ -11518,7 +11608,7 @@ window.smRenderSessions = async function(){
     const dateEl = document.getElementById('sm-date');
     if(!tbody || !dateEl) return;
     const tid = window.currentTeacherId;
-    if(!tid){ tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400 font-bold">...</td></tr>'; return; }
+    if(!tid){ tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-600 font-bold">...</td></tr>'; return; }
     if(!dateEl.value) dateEl.value = smCairoDateStr();
     await smFillStudentSelect();
     const dateVal = dateEl.value;
@@ -11539,7 +11629,7 @@ window.smRenderSessions = async function(){
     const rows = slots.filter(sl => sl.day_index === dayIndex && (!selSid || sl.student_id === selSid))
         .sort((a,b) => a.hour_index - b.hour_index);
     if(!rows.length){
-        tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400 font-bold">${smIsAr()?'لا توجد حصص محجوزة في هذا اليوم 🌿':'No booked sessions on this day 🌿'}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-600 font-bold">${smIsAr()?'لا توجد حصص محجوزة في هذا اليوم 🌿':'No booked sessions on this day 🌿'}</td></tr>`;
         return;
     }
     tbody.innerHTML = rows.map((sl, idx) => {
@@ -11562,7 +11652,7 @@ window.smRenderSessions = async function(){
         const gearBtn = `<button class="sm-act sm-act-ghost" onclick="switchTab('schedule')" title="${smIsAr()?'إعدادات المواعيد':'Schedule settings'}">⚙️</button>`;
         const histBtn = `<button class="sm-act sm-act-doc" onclick="window.smShowHistory('${sl.student_id}')" title="${smIsAr()?'سجل تقارير الطالب':'Student reports'}">👁️</button>`;
         return `<tr class="sm-row-${stKey}">
-            <td class="font-mono font-bold text-slate-400">${idx+1}</td>
+            <td class="font-mono font-bold text-slate-600">${idx+1}</td>
             <td class="font-black text-slate-700" dir="ltr">${smFmtTime(sl.hour_index)}</td>
             <td class="font-black text-slate-800">${smEsc(name)}</td>
             <td><span class="font-bold text-slate-600">${smIsAr()?'قرآن وتجويد':'Quran & Tajweed'}</span> <span class="sm-dur" dir="ltr">${dur} ${smIsAr()?'د':'min'}</span></td>
@@ -11668,7 +11758,7 @@ window.smRenderPulse = async function(){
     const tid = window.currentTeacherId;
     if(!tid) return;
     const students = await smLoadStudents();
-    if(!students.length){ body.innerHTML = `<p class="text-center text-slate-400 font-bold py-4 text-sm">${smIsAr()?'لا يوجد طلاب بعد.':'No students yet.'}</p>`; return; }
+    if(!students.length){ body.innerHTML = `<p class="text-center text-slate-600 font-bold py-4 text-sm">${smIsAr()?'لا يوجد طلاب بعد.':'No students yet.'}</p>`; return; }
     const ids = students.map(s => s.id);
     const todayStr = smCairoDateStr();
     const weekStart = smCairoDateStr(new Date(Date.now() - 6*86400000));
@@ -11696,9 +11786,9 @@ window.smRenderPulse = async function(){
     });
     body.innerHTML = students.map(s => {
         const p = per[s.id];
-        const duelTxt = p.duel ? `⚔️ <b dir="ltr">${p.duel.my} - ${p.duel.their}</b> ${p.duel.tie ? (smIsAr()?'تعادل':'Tie') : (p.duel.win ? (smIsAr()?'فاز 🏆':'Won 🏆') : (smIsAr()?'خسر':'Lost'))}` : `<span class="text-slate-300">${smIsAr()?'لا مبارزات':'No duels'}</span>`;
-        const audioTxt = p.audio > 0 ? `<span class="text-rose-500 font-black">🎙️ ${p.audio} ${smIsAr()?'بانتظار مراجعتك':'awaiting review'}</span>` : `<span class="text-slate-300">🎙️ 0</span>`;
-        return `<div class="flex flex-wrap items-center gap-3 p-3 rounded-2xl border border-slate-100 bg-slate-50/60 hover:bg-slate-50 transition">
+        const duelTxt = p.duel ? `⚔️ <b dir="ltr">${p.duel.my} - ${p.duel.their}</b> ${p.duel.tie ? (smIsAr()?'تعادل':'Tie') : (p.duel.win ? (smIsAr()?'فاز 🏆':'Won 🏆') : (smIsAr()?'خسر':'Lost'))}` : `<span class="text-slate-600">${smIsAr()?'لا مبارزات':'No duels'}</span>`;
+        const audioTxt = p.audio > 0 ? `<span class="text-rose-500 font-black">🎙️ ${p.audio} ${smIsAr()?'بانتظار مراجعتك':'awaiting review'}</span>` : `<span class="text-slate-600">🎙️ 0</span>`;
+        return `<div class="flex flex-wrap items-center gap-3 p-3 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-slate-50 transition">
             <div class="flex-1 min-w-[130px] font-black text-slate-800 text-sm">${smEsc(s.name || '—')}</div>
             <div class="text-[11px] font-bold text-emerald-700">✅ ${smIsAr()?'مهام اليوم':'Today'}: ${p.today}</div>
             <div class="text-[11px] font-bold text-amber-600">⭐ ${smIsAr()?'٧ أيام':'7d'}: ${p.stars}</div>
@@ -11752,7 +11842,7 @@ window.smOpenMistakesLog = async function(){
     const nm = document.getElementById('sm-log-student-name');
     if(!modal || !list) return;
     if(nm) nm.innerText = (isEn ? 'Student: ' : 'الطالب: ') + (st.name || st.student_name || st.id);
-    list.innerHTML = '<p class="text-center text-slate-400 text-sm font-bold py-10">' + (isEn?'Loading...':'جاري التحميل...') + '</p>';
+    list.innerHTML = '<p class="text-center text-slate-600 text-sm font-bold py-10">' + (isEn?'Loading...':'جاري التحميل...') + '</p>';
     modal.classList.remove('hidden');
     try {
         const { data, error } = await supabaseClient.from('recitation_mistakes')
@@ -11778,7 +11868,7 @@ window.smOpenMistakesLog = async function(){
                     '<span class="text-base font-black text-slate-800 dark:text-slate-100" style="font-family:\'Amiri Quran\',serif">' + esc(r.word_text||'') + '</span>' +
                     '<span class="text-[10px] font-black px-2.5 py-1 rounded-lg border ' + stx.cls + '">' + stx.t + '</span>' +
                 '</div>' +
-                '<div class="flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-bold text-slate-500 dark:text-slate-400">' +
+                '<div class="flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-bold text-slate-700 dark:text-slate-400">' +
                     (r.surah ? '<span>📖 ' + (isEn?'Surah ':'سورة ') + r.surah + (r.ayah ? ' : ' + r.ayah : '') + '</span>' : '') +
                     (r.category ? '<span>🏷️ ' + esc(r.category) + '</span>' : '') +
                     (r.riwayah && r.riwayah !== 'hafs' ? '<span>📜 ' + (RW[r.riwayah]||r.riwayah) + '</span>' : '') +
@@ -11956,7 +12046,7 @@ const smTimer = setInterval(() => {
             MT.shown += slice.length;
             const moreBtn = document.getElementById('mt-more');
             if (moreBtn) moreBtn.classList.toggle('hidden', MT.shown >= idxs.length);
-            if (!idxs.length) { list.innerHTML = '<p class="text-center text-slate-400 text-sm font-bold py-10">' + T('لا توجد متشابهات مسجلة هنا', 'No mutashabihat recorded here') + '</p>'; return; }
+            if (!idxs.length) { list.innerHTML = '<p class="text-center text-slate-600 text-sm font-bold py-10">' + T('لا توجد متشابهات مسجلة هنا', 'No mutashabihat recorded here') + '</p>'; return; }
             slice.forEach(i => {
                 const en = MT.entries[i];
                 const lbl = mtRefLabel(en.srcAbs);
@@ -12009,7 +12099,7 @@ const smTimer = setInterval(() => {
             const en = MT.entries[idx]; if (!en || !en.muts[mutI]) return;
             const box = document.getElementById('mt-compare'); if (!box) return;
             box.classList.remove('hidden');
-            box.innerHTML = '<p class="text-center text-slate-400 text-sm font-bold py-6">' + T('⏳ جاري تحميل المقارنة...', '⏳ loading compare...') + '</p>';
+            box.innerHTML = '<p class="text-center text-slate-600 text-sm font-bold py-6">' + T('⏳ جاري تحميل المقارنة...', '⏳ loading compare...') + '</p>';
             try {
                 const [wA, wB] = await Promise.all([mtRangeWords(en.srcAbs), mtRangeWords(en.muts[mutI].abs)]);
                 const { ma, mb } = mtDiff(wA, wB);
@@ -12021,7 +12111,7 @@ const smTimer = setInterval(() => {
                 box.innerHTML =
                     '<div class="flex items-center justify-between">' +
                         '<h3 class="text-sm font-black text-slate-700 dark:text-slate-200">⚖️ ' + T('المقارنة — الكلمات المختلفة متظللة بالذهبي', 'Compare — differing words glow gold') + '</h3>' +
-                        '<button type="button" onclick="document.getElementById(\'mt-compare\').classList.add(\'hidden\')" class="text-slate-400 hover:text-slate-600 font-black cursor-pointer">✕</button>' +
+                        '<button type="button" onclick="document.getElementById(\'mt-compare\').classList.add(\'hidden\')" class="text-slate-600 hover:text-slate-600 font-black cursor-pointer">✕</button>' +
                     '</div>' +
                     '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
                         '<div class="mt-card border-2 border-teal-600/40 rounded-2xl p-4 bg-[#fdfaf3] dark:bg-slate-900/60 space-y-2">' +
@@ -12102,25 +12192,28 @@ const smTimer = setInterval(() => {
             const box = document.getElementById('mt-assignments-list'); if (!box || !window.currentTeacherId) return;
             try {
                 const { data, error } = await supabaseClient.from('mutashabihat_assignments')
-                    .select('id,student_id,surah,ayah,note,created_at,students(name)')
+                    .select('id,student_id,surah,ayah,card_id,note,created_at,students(name),mutashabihat_cards(title_ar,title_en,image_url)')
                     .eq('teacher_id', String(window.currentTeacherId))
                     .order('created_at', { ascending: false }).limit(100);
                 if (error) throw error;
                 const rows = data || [];
-                if (!rows.length) { box.innerHTML = '<p class="text-center text-slate-400 text-xs font-bold py-4">' + T('مفيش مهام معيّنة حاليًا', 'No assignments yet') + '</p>'; return; }
+                if (!rows.length) { box.innerHTML = '<p class="text-center mt-muted text-xs font-bold py-4">' + T('مفيش مهام معيّنة حاليًا', 'No assignments yet') + '</p>'; return; }
                 box.innerHTML = rows.map(r =>
-                    '<div class="flex flex-wrap items-center justify-between gap-2 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 bg-slate-50/60 dark:bg-slate-900/50">' +
-                        '<span class="text-xs font-black text-slate-700 dark:text-slate-200">👤 ' + esc((r.students && r.students.name) || r.student_id) + ' ← 📖 ' + esc(mtSurahName(r.surah)) + ' ' + digits(r.surah) + ':' + digits(r.ayah) + '</span>' +
+                    '<div class="flex flex-wrap items-center justify-between gap-2 border border-amber-200/70 rounded-xl px-3.5 py-2.5 mt-cream shadow-xs">' +
+                        '<span class="text-xs font-black text-emerald-950">👤 ' + esc((r.students && r.students.name) || r.student_id) + ' ← ' + (r.card_id
+                            ? ('🗂️ ' + esc((r.mutashabihat_cards && ((currentLang === 'ar' ? (r.mutashabihat_cards.title_ar || r.mutashabihat_cards.title_en) : (r.mutashabihat_cards.title_en || r.mutashabihat_cards.title_ar)))) || T('بطاقة متشابهات', 'Mutashabihat card')))
+                            : ('📖 ' + esc(mtSurahName(r.surah)) + ' ' + digits(r.surah) + ':' + digits(r.ayah))) + '</span>' +
                         '<span class="flex items-center gap-2">' +
-                            (r.note ? '<span class="text-[10px] font-bold text-slate-400">' + esc(r.note) + '</span>' : '') +
-                            '<button type="button" onclick="mtOpenRef(' + r.surah + ',' + r.ayah + ')" class="text-[10px] font-black text-teal-700 dark:text-teal-300 hover:underline cursor-pointer">⚖️</button>' +
+                            (r.note ? '<span class="text-[10px] font-bold text-slate-600">' + esc(r.note) + '</span>' : '') +
+                            (r.card_id ? '' : '<button type="button" onclick="mtOpenRef(' + r.surah + ',' + r.ayah + ')" class="text-[10px] font-black text-teal-700 dark:text-teal-300 hover:underline cursor-pointer">⚖️</button>') +
                             '<button type="button" onclick="mtDelAssign(' + r.id + ')" class="text-[10px] font-black text-rose-500 hover:text-rose-600 cursor-pointer">🗑️</button>' +
                         '</span>' +
                     '</div>').join('');
             } catch (e) {
-                box.innerHTML = '<p class="text-center text-slate-400 text-xs font-bold py-4">' + T('تعذر التحميل — نفّذ SQL V6', 'Could not load — run SQL V6') + '</p>';
+                box.innerHTML = '<p class="text-center text-slate-600 text-xs font-bold py-4">' + T('تعذر التحميل — نفّذ SQL V6', 'Could not load — run SQL V6') + '</p>';
             }
         }
+        window.mtRefreshAssignments = function () { try { mtLoadAssignments(); } catch (e) {} };
         window.mtDelAssign = async function (id) {
             try {
                 await supabaseClient.from('mutashabihat_assignments').delete().eq('id', id);
@@ -12177,7 +12270,7 @@ const smTimer = setInterval(() => {
                     + '<span class="text-emerald-600 dark:text-emerald-400">👀 ' + g.reviewed + ' ' + T('راجعها', 'reviewed') + '</span>'
                     + '<span class="text-teal-600 dark:text-teal-400">🌟 ' + g.mastered + ' ' + T('أتقنها', 'mastered') + '</span>'
                     + '</div></div>'
-                    + '<div class="w-36"><div class="flex items-center justify-between text-[10px] font-black text-slate-500 dark:text-slate-400 mb-1"><span>' + T('نسبة الإتقان', 'Mastery') + '</span><span>' + pct + '%</span></div>'
+                    + '<div class="w-36"><div class="flex items-center justify-between text-[10px] font-black text-slate-700 dark:text-slate-400 mb-1"><span>' + T('نسبة الإتقان', 'Mastery') + '</span><span>' + pct + '%</span></div>'
                     + '<div class="h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-l from-teal-600 to-emerald-500" style="width:' + pct + '%"></div></div></div>'
                     + '<button type="button" onclick="window.ctViewStudent(\'' + escAB(k) + '\')" class="bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-black px-4 py-2 rounded-xl transition cursor-pointer shadow-sm">' + T('📋 السجل الكامل', '📋 Full log') + '</button>'
                     + '</div>';
@@ -12204,11 +12297,14 @@ const smTimer = setInterval(() => {
         list.innerHTML = sklRow + sklRow;
         try {
             if (!window.currentTeacherId) throw new Error('no-auth');
-            var since = new Date(Date.now() - 7 * 86400000).toISOString().split('T')[0];
+            // [Safwat Monthly] نافذة التقرير بقت الشهر الحالي بدل آخر 7 أيام (بنفس حساب الشهر المحلي المستخدم في باقي أرقام المنصة)
+            var nowPR = new Date();
+            var monthStartPR = new Date(nowPR.getFullYear(), nowPR.getMonth(), 1);
+            var since = nowPR.getFullYear() + '-' + String(nowPR.getMonth() + 1).padStart(2, '0') + '-01';
             var att = await supabaseClient.from('attendance').select('student_id,status,notes,date')
                 .eq('teacher_id', String(window.currentTeacherId)).gte('date', since).order('date', { ascending: false }).limit(1000);
             var mis = await supabaseClient.from('recitation_mistakes').select('student_id,status,created_at')
-                .eq('teacher_id', String(window.currentTeacherId)).gte('created_at', new Date(Date.now() - 7 * 86400000).toISOString()).limit(1000);
+                .eq('teacher_id', String(window.currentTeacherId)).gte('created_at', monthStartPR.toISOString()).limit(1000);
             if (att.error) throw att.error;
             var attRows = att.data || [], misRows = (mis && !mis.error && mis.data) ? mis.data : [];
             prCache = {};
@@ -12225,13 +12321,13 @@ const smTimer = setInterval(() => {
                 };
             });
             var studs = studentsAB();
-            if (!studs.length) { list.innerHTML = '<p class="text-center text-slate-400 text-sm font-bold py-10">' + T('مفيش طلاب متسجلين', 'No students yet') + '</p>'; return; }
+            if (!studs.length) { list.innerHTML = '<p class="text-center text-slate-600 text-sm font-bold py-10">' + T('مفيش طلاب متسجلين', 'No students yet') + '</p>'; return; }
             list.innerHTML = studs.map(function (st) {
                 var id = String(st.id), d = prCache[id] || { sessions: 0, achievement: '', misNew: 0, misReviewed: 0, misMastered: 0 };
                 return '<div class="border border-amber-200/70 dark:border-amber-800/40 rounded-2xl p-4 bg-gradient-to-br from-amber-50/70 to-white dark:from-amber-950/20 dark:to-slate-900 space-y-2.5 shadow-sm">'
                     + '<p class="font-black text-slate-800 dark:text-slate-100 text-sm">👤 ' + escAB(st.name || id) + '</p>'
                     + '<div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] font-bold text-slate-600 dark:text-slate-300">'
-                    + '<span>✅ ' + d.sessions + ' ' + T('حلقات الأسبوع', 'sessions this week') + '</span>'
+                    + '<span>✅ ' + d.sessions + ' ' + T('حلقات الشهر', 'sessions this month') + '</span>'
                     + '<span>✍️ ' + d.misNew + ' ' + T('تصويب جديد', 'new corrections') + '</span>'
                     + '<span>🌟 ' + d.misMastered + ' ' + T('أتقنها', 'mastered') + '</span>'
                     + '<span>⭐ ' + (st.stars_balance || 0) + ' ' + T('نجمة', 'stars') + '</span>'
@@ -12254,8 +12350,8 @@ const smTimer = setInterval(() => {
             var st = studs[i], d = prCache[String(st.id)] || { sessions: 0, achievement: '', misNew: 0, misReviewed: 0, misMastered: 0 };
             var isEn = (typeof getStudentPreferredLang === 'function') && getStudentPreferredLang(st) === 'en';
             var msg = isEn
-                ? '🕌 *Safwat Al-Huffaz Academy*\n📊 *Weekly Parent Report*\n━━━━━━━━━━━━━━━━━━\n👤 *Student:* ' + st.name + '\n✅ *Sessions this week:* ' + d.sessions + '\n📖 *Latest achievement:* ' + (d.achievement || 'Active revision') + '\n✍️ *Recitation corrections:* ' + d.misNew + ' new, ' + d.misReviewed + ' reviewed, ' + d.misMastered + ' mastered 🌟\n⭐ *Merit stars:* ' + (st.stars_balance || 0) + '\n━━━━━━━━━━━━━━━━━━\n✨ *Jazakum Allahu Khairan for your follow-up!*'
-                : '🕌 *أكاديمية صفوة الحفاظ للقرآن الكريم*\n📊 *تقرير الأسبوع لولي الأمر*\n━━━━━━━━━━━━━━━━━━\n👤 *الطالب البطل:* ' + st.name + '\n✅ *حلقات الأسبوع:* ' + d.sessions + ' حلقة\n📖 *آخر إنجاز:* ' + (d.achievement || 'مراجعة وتثبيت') + '\n✍️ *تصويبات التلاوة:* ' + d.misNew + ' جديدة، ' + d.misReviewed + ' راجعها، ' + d.misMastered + ' أتقنها 🌟\n⭐ *نجوم الشرف:* ' + (st.stars_balance || 0) + ' نجمة\n━━━━━━━━━━━━━━━━━━\n✨ *شكر الله حرصكم ومتابعتكم الطيبة لبطل القرآن!*';
+                ? '🕌 *Safwat Al-Huffaz Academy*\n📊 *Monthly Parent Report*\n━━━━━━━━━━━━━━━━━━\n👤 *Student:* ' + st.name + '\n✅ *Sessions this month:* ' + d.sessions + '\n📖 *Latest achievement:* ' + (d.achievement || 'Active revision') + '\n✍️ *Recitation corrections:* ' + d.misNew + ' new, ' + d.misReviewed + ' reviewed, ' + d.misMastered + ' mastered 🌟\n⭐ *Merit stars:* ' + (st.stars_balance || 0) + '\n━━━━━━━━━━━━━━━━━━\n✨ *Jazakum Allahu Khairan for your follow-up!*'
+                : '🕌 *أكاديمية صفوة الحفاظ للقرآن الكريم*\n📊 *تقرير الشهر لولي الأمر*\n━━━━━━━━━━━━━━━━━━\n👤 *الطالب البطل:* ' + st.name + '\n✅ *حلقات الشهر:* ' + d.sessions + ' حلقة\n📖 *آخر إنجاز:* ' + (d.achievement || 'مراجعة وتثبيت') + '\n✍️ *تصويبات التلاوة:* ' + d.misNew + ' جديدة، ' + d.misReviewed + ' راجعها، ' + d.misMastered + ' أتقنها 🌟\n⭐ *نجوم الشرف:* ' + (st.stars_balance || 0) + ' نجمة\n━━━━━━━━━━━━━━━━━━\n✨ *شكر الله حرصكم ومتابعتكم الطيبة لبطل القرآن!*';
             try { await dispatchMessageViaFreeWhatsAppGatewayOrDirect(st, msg); } catch (e) {}
         }
         if (typeof showToast === 'function') showToast(T('✅ التقارير اتبعتت', '✅ Reports sent'), 'success');
@@ -12492,11 +12588,11 @@ const smTimer = setInterval(() => {
                     '<button type="button" data-lc-pres="' + id + '" class="lc-pres text-[11px] font-black px-3 py-1.5 rounded-full border transition cursor-pointer ' + (r.present ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-rose-100 text-rose-700 border-rose-300') + '">' + (r.present ? '✅ حاضر' : '❌ غائب') + '</button>' +
                 '</div>' +
                 '<div class="flex items-center justify-between gap-2">' +
-                    '<span class="text-[10px] font-black text-slate-400">التسميع:</span>' +
+                    '<span class="text-[10px] font-black text-slate-600">التسميع:</span>' +
                     '<button type="button" data-lc-rec="' + id + '" class="lc-rec text-[11px] font-black px-3 py-1.5 rounded-full border transition cursor-pointer ' + REC_CLS[r.rec] + '">' + REC[r.rec] + '</button>' +
                 '</div>' +
                 '<div class="flex items-center justify-between gap-2">' +
-                    '<span class="text-[10px] font-black text-slate-400">الأخطاء:</span>' +
+                    '<span class="text-[10px] font-black text-slate-600">الأخطاء:</span>' +
                     '<span class="flex items-center gap-2">' +
                         '<button type="button" data-lc-m="' + id + '" data-d="-1" class="lc-mist w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-black text-slate-600 border border-slate-200 transition cursor-pointer">−</button>' +
                         '<span id="lc-mc-' + id + '" class="font-black text-lg min-w-[2ch] text-center ' + (r.mistakes > 0 ? 'text-rose-600' : 'text-emerald-700') + '">' + r.mistakes + '</span>' +
@@ -12505,7 +12601,7 @@ const smTimer = setInterval(() => {
                 '</div>';
             g.appendChild(card);
         });
-        if (!g.children.length) g.innerHTML = '<div class="col-span-full text-center font-black text-slate-400 text-sm py-8">مفيش طلاب ظاهرين — اتأكد إن الطلاب اتحملوا في تبويب الطلاب الأول</div>';
+        if (!g.children.length) g.innerHTML = '<div class="col-span-full text-center font-black text-slate-600 text-sm py-8">مفيش طلاب ظاهرين — اتأكد إن الطلاب اتحملوا في تبويب الطلاب الأول</div>';
     }
     document.addEventListener('click', function(e){
         var t = e.target.closest('[data-lc-pres],[data-lc-rec],[data-lc-m]');
@@ -12693,11 +12789,11 @@ const smTimer = setInterval(() => {
         var champs = document.getElementById('comp-t-champions');
         if (cdTimer) clearInterval(cdTimer);
         tickCountdown(); cdTimer = setInterval(tickCountdown, 30000);
-        list.innerHTML = '<p class="text-center text-slate-400 text-xs font-bold py-4">⏳ جاري حساب النقاط...</p>';
+        list.innerHTML = '<p class="text-center text-slate-600 text-xs font-bold py-4">⏳ جاري حساب النقاط...</p>';
         var scores = [];
         try { scores = monthScores(await fetchMonthRows(thisMonthStart(), null)); } catch(e){}
         if (!scores.length) {
-            list.innerHTML = '<p class="text-center text-slate-400 text-xs font-bold py-4">مفيش نقاط لطلابك الشهر ده لسه — أول تقرير أو حضور هيظهر هنا فوراً 💪</p>';
+            list.innerHTML = '<p class="text-center text-slate-600 text-xs font-bold py-4">مفيش نقاط لطلابك الشهر ده لسه — أول تقرير أو حضور هيظهر هنا فوراً 💪</p>';
         } else {
             list.innerHTML = scores.map(function(s, i){
                 var medal = i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : '#' + (i+1)));
@@ -12713,7 +12809,7 @@ const smTimer = setInterval(() => {
                     '</div></div>';
             }).join('');
         }
-        champs.innerHTML = '<p class="text-center text-slate-500 text-xs font-bold py-3">⏳ ...</p>';
+        champs.innerHTML = '<p class="text-center text-slate-700 text-xs font-bold py-3">⏳ ...</p>';
         try {
             await crownIfNeeded();
             var lm = mStr(new Date(new Date().getFullYear(), new Date().getMonth()-1, 1));
@@ -12724,10 +12820,10 @@ const smTimer = setInterval(() => {
                 champs.innerHTML = w.data.map(function(c){
                     return '<div class="flex items-center justify-between gap-2 bg-white/5 border border-amber-400/20 rounded-2xl px-4 py-2.5">' +
                         '<span class="flex items-center gap-2 min-w-0"><span class="text-lg">' + (medals[c.rank-1] || '🏅') + '</span><span class="font-black text-xs text-amber-100 truncate">' + (c.student_name || 'بطل') + '</span></span>' +
-                        '<span class="font-mono font-black text-sm text-amber-400 shrink-0">' + c.score + ' ⭐</span></div>';
+                        '<span class="font-mono font-black text-sm text-amber-700 shrink-0">' + c.score + ' ⭐</span></div>';
                 }).join('');
             } else {
-                champs.innerHTML = '<p class="text-center text-slate-500 text-xs font-bold py-3">التتويج الأول هيحصل آخر الشهر ده 👑</p>';
+                champs.innerHTML = '<p class="text-center text-slate-700 text-xs font-bold py-3">التتويج الأول هيحصل آخر الشهر ده 👑</p>';
             }
         } catch(e){
             champs.innerHTML = '<p class="text-center text-amber-200/80 text-[11px] font-bold py-3 bg-amber-500/10 border border-amber-400/30 rounded-xl">⚠️ عرض الأبطال محتاج تشغيل سكريبت V9 (آخر نسخة) في Supabase</p>';
@@ -12806,16 +12902,16 @@ const smTimer = setInterval(() => {
         const list = document.getElementById('wame-list');
         if (!list) return;
         if (!WQ.length) {
-            list.innerHTML = '<p class="text-center text-slate-400 text-xs font-bold py-10">' + wT('📭 مفيش رسايل مستنية — أي إشعار جديد هيظهر هنا جاهز للإرسال', '📭 No pending messages — every new notification lands here ready to send') + '</p>';
+            list.innerHTML = '<p class="text-center text-slate-600 text-xs font-bold py-10">' + wT('📭 مفيش رسايل مستنية — أي إشعار جديد هيظهر هنا جاهز للإرسال', '📭 No pending messages — every new notification lands here ready to send') + '</p>';
             return;
         }
         list.innerHTML = WQ.map(it =>
             '<div class="border border-amber-200 dark:border-amber-800/60 bg-amber-50/60 dark:bg-slate-900/60 rounded-2xl p-3.5 space-y-2">' +
                 '<div class="flex items-center justify-between gap-2">' +
-                    '<span class="text-xs font-black text-slate-700 dark:text-slate-200 min-w-0 truncate">👤 ' + wEsc(it.name || wT('ولي أمر', 'Guardian')) + (it.phone ? ' <span class="text-slate-400 font-bold" dir="ltr">+' + wEsc(it.phone) + '</span>' : '') + '</span>' +
-                    '<button type="button" onclick="waMeDone(\'' + it.id + '\')" class="shrink-0 text-[10px] font-black text-slate-400 hover:text-rose-500 cursor-pointer">✕ ' + wT('اتبعتت', 'Sent') + '</button>' +
+                    '<span class="text-xs font-black text-slate-700 dark:text-slate-200 min-w-0 truncate">👤 ' + wEsc(it.name || wT('ولي أمر', 'Guardian')) + (it.phone ? ' <span class="text-slate-600 font-bold" dir="ltr">+' + wEsc(it.phone) + '</span>' : '') + '</span>' +
+                    '<button type="button" onclick="waMeDone(\'' + it.id + '\')" class="shrink-0 text-[10px] font-black text-slate-600 hover:text-rose-500 cursor-pointer">✕ ' + wT('اتبعتت', 'Sent') + '</button>' +
                 '</div>' +
-                '<p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 whitespace-pre-line max-h-24 overflow-y-auto">' + wEsc(it.msg) + '</p>' +
+                '<p class="text-[11px] font-bold text-slate-700 dark:text-slate-400 whitespace-pre-line max-h-24 overflow-y-auto">' + wEsc(it.msg) + '</p>' +
                 '<div class="flex gap-2">' +
                     '<button type="button" onclick="waMeSend(\'' + it.id + '\')" class="flex-1 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-[11px] font-black py-2 rounded-xl cursor-pointer transition">✉️ ' + wT('فتح واتساب', 'Open WhatsApp') + '</button>' +
                     '<button type="button" onclick="waMeCopy(\'' + it.id + '\')" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-black py-2 rounded-xl cursor-pointer transition">📋 ' + wT('نسخ للجروب', 'Copy for group') + '</button>' +
@@ -13443,5 +13539,465 @@ const smTimer = setInterval(() => {
             return w;
         }
         return _open.apply(window, arguments);
+    };
+})();/* ============================================================================
+   [Safwat Tajweed] لوحة نتائج اختبار التجويد (اللامات الساكنة) للمعلم
+   بلوك مستقل: يقرأ من exam_grades ويعرض نتائج طلاب المعلم فقط،
+   مع إجابات الأسئلة المقالية ونموذج الإجابة بجانبها.
+   22 سؤالاً — الموضوعي 18 درجة، المقالي 12 درجة، الكلي 30.
+   ============================================================================ */
+(function () {
+    if (window.__safwatTajweedLamTeacher) return;
+    window.__safwatTajweedLamTeacher = true;
+
+    var PREFIX = 'اختبار التجويد — أحكام اللامات';
+    var TOTAL_MARKS = 30;
+    var ESSAY_MARKS = 12;
+    var OBJ_MARKS = 18;
+    var TOPIC_AR = { lam_def: 'لام التعريف', lam_fil: 'لام الفعل', lam_ism: 'لام الاسم', lam_harf: 'لام الحرف', lam_amr: 'لام الأمر', shamsi: 'اللام الشمسية', qamari: 'اللام القمرية' };
+    var ESSAYS = [{"q": "اذكر أنواع اللامات الساكنة الخمسة، وعرّف كل نوع، وأعطِ مثالاً واحداً لكل نوع.", "en": "Name the five types of the silent lām (lām sākinah), define each type, and give one example of each.", "model": "خمسة أنواع: (1) لام التعريف — لام «ال» الداخلة على الأسماء، ونوعاها: القمرية تُظهر نحو «الْحَمْدُ»، والشمسية تُدغم نحو «الصِّرَاطَ». (2) لام الفعل — اللام الساكنة الأصلية في بنية الفعل، نحو «قُلْ». (3) لام الاسم — اللام الساكنة الأصلية في بنية الاسم، نحو «سُلْطَانًا». (4) لام الحرف — اللام الساكنة في أداة، نحو «بَلْ» و«هَلْ». (5) لام الأمر — اللام الداخلة على الفعل المضارع للطلب والجزم، نحو «فَلْيَضْحَكُوا» و«لِيُنفِقْ».", "marks": 4}, {"q": "ما لام الفعل؟ وما أحكامها مع مثال؟", "en": "What is the lam of the verb (lām al-fiʿl)? State its rules and give an example.", "model": "هي اللام الساكنة الأصلية في بنية الفعل، ليست لام تعريف ولا لام أمر. وحكمها: الإظهار في جميع الحروف، وتُدغم في اللام والراء فقط. مثال الإظهار: «قُلْ هُوَ اللَّهُ أَحَدٌ» (الإخلاص 1). ومثال الإدغام: «قُل رَّبِّ زِدْنِي عِلْمًا» (طه 114)، و«قُل لَّهُمَا» — تُدغم بغير غنة. والإدغام ثابت لرواية حفص عن عاصم، ومن القراء من يُظهر في بعض المواضع، فالحكم مبني على الرواية.", "marks": 3}, {"q": "بيّن ما لام الأمر، وما علامتها، وما حكمها؟ (مع مثال)", "en": "Explain the lam of command (lām al-amr): what it is, its sign (sukun or kasra), and its tajweed rule. Give an example.", "model": "لام الأمر حرف زائد يدخل على الفعل المضارع فيجزمه ويفيد الطلب. علامتها: تُسكَّن إذا سبقها حرف متحرك — الواو أو الفاء أو ثم — نحو «وَلْيَكْتُبْ» (البقرة 282)، و«فَلْيَضْحَكُوا» (التوبة 82)، و«ثُمَّ لْيَقْضُوا» (الحج 29). وتُكسر إذا ابتُئد بها أو سبقها ساكن، نحو «لِيُنفِقْ» (الطلاق 7) و«لِيَسْتَأْذِنكُمُ» (النور 58). حكمها في التجويد: الإظهار دائماً إذا سكنت؛ لأنها لا تقع إلا قبل حرف من حروف المضارعة (الهمزة والنون والتاء والياء)، فلا تُدغم في لام ولا راء لعدم وقوعهما بعدها.", "marks": 3}, {"q": "ما الفرق بين اللام الشمسية واللام القمرية؟ وكيف تعرف نوع اللام في كلمة مبدوءة بـ«ال» بالنظر إلى الحرف الذي بعدها؟", "en": "What is the difference between the solar lam and the lunar lam? How do you identify the type of lam in a word beginning with \"al-\" by looking at the letter that follows it?", "model": "القمرية تُنطق ساكنة ظاهرة ولا تشديد فيما بعدها، وعلامتها السكون على اللام في المصحف (الْقَمَر). والشمسية لا تُنطق ويُشدَّد الحرف الذي بعدها، وعلامتها خلوّ اللام من السكون ووضع الشدة على الحرف التالي (الشَّمْس). وطريقة المعرفة: إن كان الحرف الذي بعد «ال» من الحروف الشمسية — وعليه شدّة في الرسم — فاللام شمسية مُدغمة، وإن كان من الحروف القمرية — ولا شدّة عليه — فاللام قمرية مُظهرة. والحروف الشمسية أربعة عشر، والقمرية أربعة عشر، ومجموعهما ثمانية وعشرون.", "marks": 2}];
+    var isAr = function () { return (typeof currentLang === 'undefined' ? 'ar' : currentLang) === 'ar'; };
+    var rows = [];
+
+    function sb() {
+        try { if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient; } catch (e) {}
+        return window.supabaseClient || null;
+    }
+    function myStudents() { try { return Array.isArray(window.dbStudents) ? window.dbStudents : []; } catch (e) { return []; } }
+    function label(g) {
+        var hit = myStudents().filter(function (s) { return String(s.id) === String(g.student_id); })[0];
+        if (hit) return hit.name_ar || hit.name || hit.name_en || ('#' + String(g.student_id).slice(0, 6));
+        return null;
+    }
+    function parse(n) {
+        var o = { obj: '', weak: '', attempt: '', essays: ['', '', '', ''] };
+        String(n || '').split('|').forEach(function (p) {
+            var i = p.indexOf('='); if (i < 0) return;
+            var k = p.slice(0, i).trim(), v = p.slice(i + 1).trim();
+            if (k === 'obj') o.obj = v;
+            if (k === 'weak') o.weak = v;
+            if (k === 'attempt') o.attempt = v;
+            if (k === 'E1') o.essays[0] = v;
+            if (k === 'E2') o.essays[1] = v;
+            if (k === 'E3') o.essays[2] = v;
+            if (k === 'E4') o.essays[3] = v;
+        });
+        return o;
+    }
+
+    function load() {
+        var c = sb(); if (!c) return Promise.resolve();
+        return c.from('exam_grades').select('*').like('exam_title', PREFIX + '%').order('created_at', { ascending: false })
+            .then(function (r) { rows = (r && !r.error && Array.isArray(r.data)) ? r.data : []; render(); })
+            .catch(function () { rows = []; render(); });
+    }
+
+    window.toggleTajweedEssay = function (id) {
+        var box = document.getElementById('tj-essay-' + id);
+        if (box) box.classList.toggle('hidden');
+    };
+
+    function render() {
+        var host = document.getElementById('sec-exams'); if (!host) return;
+        var mine = (rows || []).filter(function (g) { return !!label(g); });
+        var byStudent = {};
+        mine.forEach(function (g) {
+            var nm = label(g);
+            var rec = byStudent[g.student_id] || (byStudent[g.student_id] = { name: nm, list: [] });
+            rec.list.push(g);
+        });
+        var ids = Object.keys(byStudent);
+
+        var rowsHtml = ids.map(function (sid) {
+            var rec = byStudent[sid];
+            var best = 0, weak = '', bestTotal = 0;
+            rec.list.forEach(function (g) {
+                var p = parse(g.teacher_notes);
+                var pct = 0;
+                if (p.obj && p.obj.indexOf('/') > 0) {
+                    var parts = p.obj.split('/');
+                    pct = Math.round((Number(parts[0]) / Number(parts[1])) * 1000) / 10;
+                }
+                if (pct > best) { best = pct; weak = p.weak; bestTotal = Math.round((Number(g.score) || 0) * 10) / 10; }
+            });
+            var color = best >= 90 ? 'text-emerald-700' : best >= 70 ? 'text-amber-700' : 'text-rose-700';
+            return '<tr class="border-b border-slate-200">'
+                + '<td class="py-2 px-2 font-bold text-slate-800">' + rec.name + '</td>'
+                + '<td class="py-2 px-2 text-center font-black text-slate-600">' + rec.list.length + '</td>'
+                + '<td class="py-2 px-2 text-center font-black ' + color + '">' + bestTotal + ' / ' + TOTAL_MARKS + '</td>'
+                + '<td class="py-2 px-2 text-center font-black ' + color + '">' + best + '%</td>'
+                + '<td class="py-2 px-2 text-center text-[11px] font-bold text-rose-700">' + (TOPIC_AR[weak] || '—') + '</td>'
+                + '</tr>';
+        }).join('');
+
+        var detailHtml = ids.map(function (sid) {
+            var rec = byStudent[sid];
+            var attempts = rec.list.map(function (g, i) {
+                var p = parse(g.teacher_notes);
+                var uid = String(g.id || (sid + '-' + i));
+                var answers = ESSAYS.map(function (e, k) {
+                    return '<div class="border border-slate-200 rounded-xl p-2 mb-1.5 bg-white">'
+                        + '<p class="text-[10px] font-black text-slate-700 mb-1">سؤال ' + (k + 1) + ' (' + e.marks + ' درجات): ' + e.q + '</p>'
+                        + '<p class="text-[11px] font-bold text-slate-800 mb-1 whitespace-pre-wrap">' + (p.essays[k] || '<span class="text-slate-600">لم يجب</span>') + '</p>'
+                        + '<p class="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg p-1.5">نموذج الإجابة: ' + e.model + '</p>'
+                        + '<p dir="ltr" class="text-[9px] text-slate-600 mt-1 text-left">' + (e.en || '') + '</p>'
+                        + '</div>';
+                }).join('');
+                var d = g.created_at ? new Date(g.created_at).toLocaleString('ar-EG') : '';
+                return '<div class="mb-2">'
+                    + '<button type="button" onclick="window.toggleTajweedEssay(\'' + uid + '\')" class="w-full text-right bg-white border border-slate-200 hover:bg-slate-50 rounded-xl px-3 py-2">'
+                    + '<span class="text-[11px] font-black text-slate-700">محاولة ' + (i + 1) + ' — ' + (p.obj || '—') + ' موضوعي • الدرجة المحفوظة ' + (g.score != null ? g.score : '—') + ' / ' + (g.max_score != null ? g.max_score : TOTAL_MARKS) + '</span>'
+                    + '<span dir="ltr" class="text-[10px] font-bold text-slate-600 block mt-0.5">' + d + '</span>'
+                    + '<span class="text-[10px] font-black text-amber-700 block mt-0.5">اضغط لعرض إجابات المقالي ونموذج الإجابة</span></button>'
+                    + '<div id="tj-essay-' + uid + '" class="hidden mt-1.5">' + answers + '</div>'
+                    + '</div>';
+            }).join('');
+            return '<div class="mt-3"><p class="text-[11px] font-black text-emerald-900 mb-1">' + rec.name + '</p>' + attempts + '</div>';
+        }).join('');
+
+        var card = document.getElementById('safwat-tajweed-teacher-card');
+        if (!card) {
+            card = document.createElement('div');
+            card.id = 'safwat-tajweed-teacher-card';
+            card.className = 'glass-card rounded-3xl border border-amber-300 bg-gradient-to-l from-amber-50 via-white to-emerald-50 shadow-sm p-5';
+            host.insertBefore(card, host.firstChild);
+        }
+        card.innerHTML = '<div class="flex items-center justify-between gap-3 flex-wrap mb-3">'
+            + '<div><h3 class="font-black text-emerald-900 text-base flex items-center gap-2"><span>🕌</span>نتائج اختبار التجويد — اللامات الساكنة</h3>'
+            + '<p class="text-[11px] text-slate-700 font-bold mt-0.5">طلابك فقط • الموضوعي ' + OBJ_MARKS + ' سؤالاً (' + OBJ_MARKS + ' درجة) • المقالي ' + ESSAY_MARKS + ' درجة بجانب نموذج الإجابة • الدرجة الكلية ' + TOTAL_MARKS + '</p></div>'
+            + '<button type="button" onclick="window.refreshTajweedLamTeacher()" class="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-black text-[11px] px-3 py-2 rounded-xl">تحديث</button></div>'
+            + (ids.length
+                ? '<div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-[10px] text-slate-700 font-black border-b border-slate-200">'
+                  + '<th class="text-right py-2 px-2">الطالب</th><th class="py-2 px-2">المحاولات</th><th class="py-2 px-2">الدرجة المحفوظة</th><th class="py-2 px-2">الموضوعي %</th><th class="py-2 px-2">أضعف موضوع</th>'
+                  + '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>'
+                  + '<div class="mt-2 border-t border-slate-200 pt-2">' + detailHtml + '</div>'
+                : '<p class="text-xs font-bold text-slate-700 bg-white/70 border border-slate-200 rounded-xl p-3">لا توجد محاولات من طلابك بعد.</p>');
+    }
+
+    window.refreshTajweedLamTeacher = function () { load(); };
+
+    var lastSig = '';
+    function sig() { return (rows || []).length + ':' + myStudents().length; }
+
+    function tick() {
+        if (!document.getElementById('sec-exams')) return;
+        var s2 = sig();
+        if (!document.getElementById('safwat-tajweed-teacher-card') || s2 !== lastSig) {
+            lastSig = s2;
+            render();
+        }
+    }
+
+    function boot() {
+        load().then(function () { lastSig = sig(); render(); });
+        new MutationObserver(tick).observe(document.body, { childList: true, subtree: true });
+        setInterval(tick, 4000);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+})();
+/* ============================================================================
+   [Safwat CourseCode] قراءة كود الدورة عبر الدالة الآمنة بدل العمود المحجوب
+   ----------------------------------------------------------------------------
+   بعد تشغيل ملف 06 يصبح عمود access_code غير مقروء للمستخدم المسجّل (حمايةً للكود)،
+   وهذه الإضافة تعيد الكود إلى صفحات المعلم والأدمن عن طريق الدالة
+   get_course_access_code دون أي تغيير في بقية الكود.
+   بلوك مستقل تماماً: لو حُذف، تعود الصفحات للسلوك القديم ولا شيء ينكسر.
+   ============================================================================ */
+(function () {
+    if (window.__safwatCourseCodeShim) return;
+    window.__safwatCourseCodeShim = true;
+
+    var cache = {};
+    var pending = {};
+
+    // العميل مُعرَّف بـ const في سكربت الصفحة، لذلك نقرأه كمعرّف مباشر أولاً
+    function client() {
+        try { if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient; } catch (e) {}
+        return window.supabaseClient || null;
+    }
+
+    function getCode(id) {
+        if (cache[id] !== undefined) return Promise.resolve(cache[id]);
+        if (pending[id]) return pending[id];
+        var c = client();
+        if (!c || typeof c.rpc !== 'function') return Promise.resolve('');
+        pending[id] = c.rpc('get_course_access_code', { p_course_id: String(id) })
+            .then(function (r) {
+                var v = (r && !r.error && r.data != null) ? String(r.data) : '';
+                cache[id] = v;
+                delete pending[id];
+                return v;
+            })
+            .catch(function () { cache[id] = ''; delete pending[id]; return ''; });
+        return pending[id];
+    }
+
+    function enrich(res) {
+        var rows = res && res.data;
+        if (!rows || !rows.length || typeof rows[0] !== 'object') return Promise.resolve(res);
+        var need = rows.filter(function (r) { return r && r.id != null && r.access_code == null; });
+        if (!need.length) return Promise.resolve(res);
+        return Promise.all(need.map(function (r) {
+            return getCode(r.id).then(function (code) { r.access_code = code || ''; });
+        })).then(function () { return res; });
+    }
+
+    function patch() {
+        var c = client();
+        if (!c || typeof c.from !== 'function') return false;
+        if (c.__safwatCodeShim) return true;
+        var origFrom = c.from.bind(c);
+        c.from = function (t) {
+            var b = origFrom(t);
+            if (String(t) !== 'academy_courses' || !b || typeof b.select !== 'function') return b;
+            var origSelect = b.select.bind(b);
+            b.select = function () {
+                var q = origSelect.apply(null, arguments);
+                if (q && typeof q.then === 'function') {
+                    var origThen = q.then.bind(q);
+                    q.then = function (ok, fail) {
+                        return origThen(function (res) {
+                            return enrich(res).then(function () { return res; });
+                        }, fail).then(ok, fail);
+                    };
+                }
+                return q;
+            };
+            return b;
+        };
+        c.__safwatCodeShim = true;
+        return true;
+    }
+
+    var tries = 0;
+    var timer = setInterval(function () {
+        tries++;
+        if (patch() || tries > 120) clearInterval(timer);
+    }, 500);
+    patch();
+})();
+
+/* ===== [Safwat] 🗂️ بطاقات المتشابهات التي يرفعها المعلم — V7 ===== */
+(function () {
+    'use strict';
+    var TABLE = 'mutashabihat_cards';
+    var ACADEMY = 'safwat-alhuffaz';
+    var cache = [];
+
+    function isEn() { return (typeof currentLang !== 'undefined' ? currentLang : 'ar') === 'en'; }
+    function T(a, e) { return isEn() ? e : a; }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+    function val(id) { var el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; }
+    function setVal(id, v) { var el = document.getElementById(id); if (el) el.value = (v == null ? '' : v); }
+    function say(msg, kind) { try { if (typeof window.showToast === 'function') window.showToast(msg, kind || 'info'); } catch (e) {} }
+    function tid() { return window.currentTeacherId ? String(window.currentTeacherId) : ''; }
+    window.mtcRender = async function () {
+        var list = document.getElementById('mtc-list');
+        if (!list) return;
+        var me = tid();
+        if (!me) {
+            list.innerHTML = '<p class="col-span-full text-center mt-muted text-xs font-bold py-6">' + T('سجّل الدخول أولًا.', 'Please sign in first.') + '</p>';
+            return;
+        }
+        try {
+            var r = await supabaseClient.from(TABLE).select('*').eq('teacher_id', me).order('created_at', { ascending: false });
+            if (r.error) throw r.error;
+            cache = r.data || [];
+            var cnt = document.getElementById('mtc-count');
+            if (cnt) cnt.textContent = String(cache.length);
+            if (!cache.length) {
+                list.innerHTML = '<p class="col-span-full text-center mt-muted text-xs font-bold py-6">' + T('لا بطاقات بعد — اضغط «بطاقة متشابهات جديدة» وابنِ أول بطاقة.', 'No cards yet — hit "New Mutashabihat Card" to build your first one.') + '</p>';
+                return;
+            }
+            list.innerHTML = cache.map(function (c) {
+                var tAr = c.title_ar || '', tEn = c.title_en || '';
+                var title = isEn() ? (tEn || tAr) : (tAr || tEn);
+                if (!title) title = T('بطاقة بدون عنوان', 'Untitled card');
+                var fAr = c.front_ar || '', fEn = c.front_en || '', bAr = c.back_ar || '', bEn = c.back_en || '';
+                var front = isEn() ? (fEn || fAr) : (fAr || fEn);
+                var back = isEn() ? (bEn || bAr) : (bAr || bEn);
+                var note = isEn() ? (c.note_en || c.note_ar || '') : (c.note_ar || c.note_en || '');
+                var refF = c.ref_front || '', refB = c.ref_back || '';
+                var img = c.image_url ? '<img src="' + esc(c.image_url) + '" alt="" class="w-full h-32 object-cover rounded-xl border border-amber-200">' : '';
+                return '<div class="bg-white rounded-3xl border-2 border-amber-200/70 hover:border-amber-400 shadow-sm overflow-hidden flex flex-col">' +
+                    (img ? '<div class="p-3 pb-0">' + img + '</div>' : '') +
+                    '<div class="p-4 space-y-2.5 flex-1">' +
+                        '<div class="flex items-start justify-between gap-2">' +
+                            '<h4 class="font-black text-emerald-950 text-sm leading-6">' + esc(title) + '</h4>' +
+                            '<span class="text-[10px] font-black bg-emerald-900 text-amber-100 px-2 py-0.5 rounded-lg shrink-0" dir="ltr">' + esc(refF || '•') + '</span>' +
+                        '</div>' +
+                        (front ? '<div class="mt-cream border border-amber-200 rounded-xl p-3"><span class="text-[9px] font-black text-amber-700 block mb-1">' + T('الوجه', 'FRONT') + '</span><p class="text-sm text-emerald-950 font-bold leading-7" style="font-family:\'Amiri Quran\',serif" dir="auto">' + esc(front) + '</p></div>' : '') +
+                        (back ? '<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><span class="text-[9px] font-black text-emerald-700 block mb-1">' + T('الظهر', 'BACK') + (refB ? ' • ' + esc(refB) : '') + '</span><p class="text-sm text-emerald-950 font-bold leading-7" style="font-family:\'Amiri Quran\',serif" dir="auto">' + esc(back) + '</p></div>' : '') +
+                        (note ? '<p class="text-[11px] font-bold text-amber-800">📝 ' + esc(note) + '</p>' : '') +
+                    '</div>' +
+                    '<div class="p-3 pt-0 flex gap-2">' +
+                        '<button type="button" onclick="mtcAssignOpen(\'' + esc(c.id) + '\')" class="flex-1 bg-gradient-to-r from-amber-400 to-yellow-500  text-emerald-950 font-black text-[11px] py-2.5 rounded-xl cursor-pointer">🎯 ' + T('تعيين', 'Assign') + '</button>' +
+                        '<button type="button" onclick="mtcOpenForm(\'' + esc(c.id) + '\')" class="px-3 bg-emerald-50 text-emerald-800 font-black text-[11px] py-2.5 rounded-xl cursor-pointer border border-emerald-200" title="' + T('تعديل', 'Edit') + '">✏️</button>' +
+                        '<button type="button" onclick="mtcDelete(\'' + esc(c.id) + '\')" class="px-3 bg-rose-50 text-rose-600 font-black text-[11px] py-2.5 rounded-xl cursor-pointer border border-rose-200" title="' + T('حذف', 'Delete') + '">🗑️</button>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        } catch (e) {
+            list.innerHTML = '<p class="col-span-full text-center text-rose-600 text-xs font-bold py-6">' + T('تعذر تحميل البطاقات — نفّذ ملف SQL V7 أولًا.', 'Could not load cards — run the SQL V7 file first.') + '</p>';
+        }
+    };
+
+    window.mtcOpenForm = function (id) {
+        var form = document.getElementById('mtc-form');
+        if (!form) return;
+        var row = id ? cache.filter(function (c) { return String(c.id) === String(id); })[0] : null;
+        setVal('mtc-id', row ? row.id : '');
+        setVal('mtc-title-ar', row ? row.title_ar : '');
+        setVal('mtc-title-en', row ? row.title_en : '');
+        setVal('mtc-front-ar', row ? row.front_ar : '');
+        setVal('mtc-front-en', row ? row.front_en : '');
+        setVal('mtc-back-ar', row ? row.back_ar : '');
+        setVal('mtc-back-en', row ? row.back_en : '');
+        setVal('mtc-note-ar', row ? row.note_ar : '');
+        setVal('mtc-ref-front', row ? row.ref_front : '');
+        setVal('mtc-ref-back', row ? row.ref_back : '');
+        setVal('mtc-image-url', row ? row.image_url : '');
+        var fi = document.getElementById('mtc-image'); if (fi) fi.value = '';
+        var nm = document.getElementById('mtc-image-name'); if (nm) nm.textContent = '';
+        var pv = document.getElementById('mtc-image-preview');
+        if (pv) {
+            if (row && row.image_url) { pv.src = row.image_url; pv.classList.remove('hidden'); }
+            else { pv.removeAttribute('src'); pv.classList.add('hidden'); }
+        }
+        var h = document.getElementById('mtc-form-title');
+        if (h) h.textContent = row ? T('✏️ تعديل البطاقة', '✏️ Edit card') : T('➕ بطاقة جديدة', '➕ New Card');
+        form.classList.remove('hidden');
+        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    window.mtcCloseForm = function () {
+        var form = document.getElementById('mtc-form');
+        if (form) form.classList.add('hidden');
+    };
+
+    window.mtcPickImage = function (input) {
+        var f = input && input.files && input.files[0];
+        var pv = document.getElementById('mtc-image-preview');
+        var nm = document.getElementById('mtc-image-name');
+        if (!f) { if (pv) pv.classList.add('hidden'); if (nm) nm.textContent = ''; return; }
+        if (nm) nm.textContent = f.name;
+        if (pv) { pv.src = URL.createObjectURL(f); pv.classList.remove('hidden'); }
+    };
+
+    window.mtcSave = async function () {
+        var me = tid();
+        if (!me) return say(T('سجّل الدخول أولًا.', 'Please sign in first.'), 'warning');
+        var titleAr = val('mtc-title-ar'), titleEn = val('mtc-title-en');
+        var frontAr = val('mtc-front-ar'), frontEn = val('mtc-front-en');
+        var backAr = val('mtc-back-ar'), backEn = val('mtc-back-en');
+        if (!titleAr && !titleEn) return say(T('اكتب عنوان البطاقة أولًا.', 'Give the card a title first.'), 'warning');
+        if (!frontAr && !frontEn && !backAr && !backEn) return say(T('البطاقة فاضية — اكتب الوجه أو الظهر أو ارفع صورة.', 'The card is empty — write a front, a back, or attach an image.'), 'warning');
+
+        var id = val('mtc-id');
+        var imageUrl = val('mtc-image-url');
+        var fileEl = document.getElementById('mtc-image');
+        var file = fileEl && fileEl.files && fileEl.files[0];
+        try {
+            if (file) {
+                var safe = (file.name || 'card.jpg').replace(/[^\w.\-]+/g, '_');
+                var path = 'mutashabihat/' + me + '/' + Date.now() + '-' + safe;
+                var up = await supabaseClient.storage.from('documents').upload(path, file, { contentType: file.type || 'image/jpeg' });
+                if (up && up.error) throw up.error;
+                imageUrl = supabaseClient.storage.from('documents').getPublicUrl(path).data.publicUrl;
+            }
+        } catch (e) {
+            return say(T('تعذر رفع الصورة — جرّب صورة أصغر.', 'Image upload failed — try a smaller image.'), 'error');
+        }
+
+        var payload = {
+            teacher_id: me,
+            academy_id: ACADEMY,
+            title_ar: titleAr || null,
+            title_en: titleEn || null,
+            front_ar: frontAr || null,
+            front_en: frontEn || null,
+            back_ar: backAr || null,
+            back_en: backEn || null,
+            note_ar: val('mtc-note-ar') || null,
+            ref_front: val('mtc-ref-front') || null,
+            ref_back: val('mtc-ref-back') || null,
+            image_url: imageUrl || null,
+            updated_at: new Date().toISOString()
+        };
+        try {
+            var res;
+            if (id) res = await supabaseClient.from(TABLE).update(payload).eq('id', id).eq('teacher_id', me);
+            else res = await supabaseClient.from(TABLE).insert([Object.assign({ id: 'mtc_' + Date.now() }, payload)]);
+            if (res && res.error) throw res.error;
+            say(id ? T('✅ تم تعديل البطاقة.', '✅ Card updated.') : T('✅ تم حفظ البطاقة.', '✅ Card saved.'), 'success');
+            window.mtcCloseForm();
+            await window.mtcRender();
+        } catch (e) {
+            say(T('تعذر الحفظ — تأكد من تنفيذ SQL V7.', 'Could not save — make sure SQL V7 ran.'), 'error');
+        }
+    };
+
+    window.mtcDelete = async function (id) {
+        if (!id) return;
+        if (!confirm(T('حذف البطاقة نهائيًا؟', 'Delete this card permanently?'))) return;
+        try {
+            var r = await supabaseClient.from(TABLE).delete().eq('id', id).eq('teacher_id', tid());
+            if (r && r.error) throw r.error;
+            say(T('🗑️ تم حذف البطاقة.', '🗑️ Card deleted.'), 'info');
+            await window.mtcRender();
+        } catch (e) {
+            say(T('تعذر الحذف.', 'Could not delete.'), 'error');
+        }
+    };
+
+    window.mtcAssignOpen = function (id) {
+        var row = cache.filter(function (c) { return String(c.id) === String(id); })[0];
+        var modal = document.getElementById('mtc-assign-modal');
+        if (!modal || !row) return;
+        setVal('mtc-assign-card-id', row.id);
+        setVal('mtc-assign-note', '');
+        var lbl = document.getElementById('mtc-assign-card-name');
+        if (lbl) lbl.textContent = '🗂️ ' + (isEn() ? (row.title_en || row.title_ar || '') : (row.title_ar || row.title_en || ''));
+        var sel = document.getElementById('mtc-assign-student');
+        if (sel) {
+            var list = (window.dbStudents || []).slice();
+            sel.innerHTML = '<option value="">' + T('— اختر الطالب —', '— pick a student —') + '</option>' +
+                list.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name || s.name_ar || s.id) + '</option>'; }).join('');
+        }
+        modal.classList.remove('hidden');
+    };
+
+    window.mtcSaveAssign = async function () {
+        var cardId = val('mtc-assign-card-id');
+        var sel = document.getElementById('mtc-assign-student');
+        var sid = sel ? sel.value : '';
+        if (!cardId) return;
+        if (!sid) return say(T('اختر الطالب الأول.', 'Pick a student first.'), 'warning');
+        try {
+            var r = await supabaseClient.from('mutashabihat_assignments').insert([{
+                teacher_id: tid(),
+                student_id: String(sid),
+                card_id: String(cardId),
+                surah: null,
+                ayah: null,
+                note: val('mtc-assign-note') || null
+            }]);
+            if (r && r.error) throw r.error;
+            say(T('✅ البطاقة اتعيّنت — الطالب هيشوفها.', '✅ Card assigned — the student will see it.'), 'success');
+            var modal = document.getElementById('mtc-assign-modal');
+            if (modal) modal.classList.add('hidden');
+            if (typeof window.mtRefreshAssignments === 'function') window.mtRefreshAssignments();
+            else if (typeof window.renderMutashabihat === 'function') window.renderMutashabihat();
+        } catch (e) {
+            say(T('تعذر التعيين — تأكد من تنفيذ SQL V7.', 'Could not assign — make sure SQL V7 ran.'), 'error');
+        }
+    };
+
+    // اربط لوحة البطاقات بتبويب المتشابهات بدون لمس منطق الآيات
+    var _origRenderMut = window.renderMutashabihat;
+    window.renderMutashabihat = function () {
+        try { if (typeof _origRenderMut === 'function') _origRenderMut.apply(null, arguments); } catch (e) {}
+        try { window.mtcRender(); } catch (e) {}
     };
 })();
